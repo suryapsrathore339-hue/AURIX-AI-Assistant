@@ -5,7 +5,7 @@ from dataclasses import dataclass
 class Config:
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.1.0"
+    version: str = "0.2.0"
 
     voice_gender: str = "female"
     personality: str = "witty"
