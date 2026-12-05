@@ -6,9 +6,12 @@ venv/
 __pycache__/
 *.pyc
 *.pyo
+.pytest_cache/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Testing
 .pytest_cache/

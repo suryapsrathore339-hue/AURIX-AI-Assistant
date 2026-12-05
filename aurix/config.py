@@ -1,11 +1,40 @@
-from dataclasses import dataclass
+import os
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from aurix.core.exceptions import ConfigurationError
+
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+load_dotenv(BASE_DIR / ".env", override=False)
+
+
+def parse_bool(value: str) -> bool:
+
+    value = value.strip().lower()
+
+    if value in {"true", "1", "yes", "on"}:
+        return True
+
+    if value in {"false", "0", "no", "off"}:
+        return False
+
+    raise ConfigurationError("Invalid Boolean configuration.")
 
 
 @dataclass(frozen=True)
 class Config:
+
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.2.0"
+    version: str = "0.3.0"
+
+    environment: str = "development"
+    debug: bool = False
 
     voice_gender: str = "female"
     personality: str = "witty"
@@ -14,5 +43,122 @@ class Config:
     default_language: str = "en-IN"
     wake_word: str = "Hey Aurix"
 
+    log_level: str = "INFO"
+    log_dir: Path = BASE_DIR / "logs"
 
-config = Config()
+    api_key: str = field(
+        default="",
+        repr=False
+    )
+
+    def __post_init__(self):
+
+        if not self.assistant_name.strip():
+            raise ConfigurationError(
+                "Assistant name cannot be empty."
+            )
+
+        if not self.user_title.strip():
+            raise ConfigurationError(
+                "User title cannot be empty."
+            )
+
+        if self.environment not in {
+            "development",
+            "testing",
+            "production"
+        }:
+            raise ConfigurationError(
+                "Invalid application environment."
+            )
+
+        if self.log_level not in {
+            "DEBUG",
+            "INFO",
+            "WARNING",
+            "ERROR",
+            "CRITICAL"
+        }:
+            raise ConfigurationError(
+                "Invalid logging level."
+            )
+
+        if self.voice_gender not in {
+            "male",
+            "female"
+        }:
+            raise ConfigurationError(
+                "Invalid voice gender."
+            )
+
+        if not isinstance(self.debug, bool):
+            raise ConfigurationError(
+                "Debug must be a Boolean."
+            )
+
+        if self.environment == "production" and self.debug:
+            raise ConfigurationError(
+                "Debug mode is not allowed in production."
+            )
+
+    @property
+    def has_api_key(self) -> bool:
+
+        return bool(self.api_key.strip())
+
+    @classmethod
+    def from_env(cls):
+
+        log_path = Path(
+            os.getenv("AURIX_LOG_DIR", "logs")
+        )
+
+        if not log_path.is_absolute():
+            log_path = BASE_DIR / log_path
+
+        return cls(
+            assistant_name=os.getenv(
+                "AURIX_NAME", "AURIX"
+            ),
+
+            user_title=os.getenv(
+                "AURIX_USER_TITLE", "Sir"
+            ),
+
+            environment=os.getenv(
+                "AURIX_ENV", "development"
+            ).strip().lower(),
+
+            debug=parse_bool(
+                os.getenv("AURIX_DEBUG", "false")
+            ),
+
+            voice_gender=os.getenv(
+                "AURIX_VOICE_GENDER", "female"
+            ).strip().lower(),
+
+            personality=os.getenv(
+                "AURIX_PERSONALITY", "witty"
+            ),
+
+            default_language=os.getenv(
+                "AURIX_LANGUAGE", "en-IN"
+            ),
+
+            wake_word=os.getenv(
+                "AURIX_WAKE_WORD", "Hey Aurix"
+            ),
+
+            log_level=os.getenv(
+                "AURIX_LOG_LEVEL", "INFO"
+            ).strip().upper(),
+
+            log_dir=log_path.resolve(),
+
+            api_key=os.getenv(
+                "AURIX_API_KEY", ""
+            )
+        )
+
+
+config = Config.from_env()
