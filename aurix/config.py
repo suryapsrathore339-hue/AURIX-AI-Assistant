@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.3.0"
+    version: str = "0.4.0"
 
     environment: str = "development"
     debug: bool = False
@@ -50,6 +50,9 @@ class Config:
         default="",
         repr=False
     )
+    audio_sample_rate: int = 16000
+    audio_channels: int = 1
+    audio_duration: float = 5.0
 
     def __post_init__(self):
 
@@ -100,6 +103,21 @@ class Config:
             raise ConfigurationError(
                 "Debug mode is not allowed in production."
             )
+
+        if self.audio_sample_rate <= 0:
+            raise ConfigurationError(
+                "Audio sample rate must be positive."
+            )
+
+        if self.audio_channels != 1:
+            raise ConfigurationError(
+                "Only mono audio is currently supported."
+            )
+
+        if not 0 < self.audio_duration <= 60:
+            raise ConfigurationError(
+                "Audio duration must be between 0 and 60 seconds."
+         )
 
     @property
     def has_api_key(self) -> bool:

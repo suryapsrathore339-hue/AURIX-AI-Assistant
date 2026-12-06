@@ -17,4 +17,14 @@ class PermissionDeniedError(AurixError):
 
 class ConfirmationRequiredError(AurixError):
     """Raised when a command requires user approval."""
-    
+
+class AudioError(AurixError):
+    """Base exception for audio operations."""
+
+
+class AudioDeviceError(AudioError):
+    """Raised when an audio device is unavailable."""
+
+
+class AudioRecordingError(AudioError):
+    """Raised when audio recording fails."""
