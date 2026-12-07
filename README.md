@@ -1,236 +1,192 @@
-# AURIX — Autonomous Unified Response and Intelligence eXecutive
+# AURIX — AI Desktop Assistant
 
-![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
-![Version](https://img.shields.io/badge/Version-0.4.0-blue)
-![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows)
-![NumPy](https://img.shields.io/badge/NumPy-Audio%20Processing-013243?logo=numpy)
-![Testing](https://img.shields.io/badge/Testing-Pytest-green)
-![Security](https://img.shields.io/badge/Security-Enabled-green)
-![Status](https://img.shields.io/badge/Status-Active%20Development-orange)
+Autonomous Unified Response and Intelligence eXecutive
+
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Version](https://img.shields.io/badge/Version-0.5.0-orange)
+![Tests](https://img.shields.io/badge/Tests-143%20Passed-brightgreen)
+![Platform](https://img.shields.io/badge/Platform-Windows-blue)
+![Status](https://img.shields.io/badge/Status-Active%20Development-green)
 
 ## Overview
 
-**AURIX (Autonomous Unified Response and Intelligence eXecutive)** is a modular, intelligent desktop assistant designed to combine artificial intelligence, machine learning, voice interaction, system automation and contextual intelligence into a unified personal assistant.
+AURIX is a modular desktop assistant developed in Python, designed to combine speech recognition, machine learning, system monitoring and desktop automation.
 
-Inspired by futuristic intelligent assistants, AURIX aims to provide a natural, personalised and secure human-computer interaction experience through a planned hybrid offline-online architecture.
+The project focuses on building a personalized assistant capable of interacting through English, Hindi and Hinglish while supporting local and online processing.
 
-The project is being developed incrementally with an emphasis on modular software architecture, security, automated testing, maintainability and practical AI integration.
+Development follows an incremental approach with an emphasis on modular architecture, security, maintainability and automated testing.
 
-## Project Vision
+## Current Release — v0.5.0
 
-AURIX aims to become an intelligent desktop companion capable of:
+The current release introduces local speech recognition and voice-controlled command execution using OpenAI Whisper and PyTorch.
 
-- Understanding English, Hindi and Hinglish commands.
-- Communicating through a natural female voice.
-- Responding with a witty, respectful and personalised personality.
-- Performing secure desktop automation.
-- Understanding user intent using classical machine learning.
-- Maintaining contextual conversation memory.
-- Providing proactive recommendations.
-- Operating through a hybrid offline-online intelligence architecture.
-- Interacting through a modern graphical interface.
+- Local speech-to-text inference.
+- Multilingual transcription.
+- Automatic language detection.
+- Audio resampling using SciPy.
+- Lazy model initialization.
+- Push-to-talk voice activation.
+- Transcription normalization.
+- Inference latency and Real-Time Factor measurement.
+- Security-aware command execution.
+- 143 passing automated tests.
 
-## Current Features
+End-to-end voice-controlled battery monitoring has been successfully verified.
 
-### 1. Core Assistant Engine
+## Features
 
-- Interactive terminal-based interface.
-- Modular command execution architecture.
-- Dynamic command registration.
-- Command alias management.
-- Case-insensitive command recognition.
-- Input validation and normalisation.
-- Centralised exception handling.
-- Graceful application shutdown.
-- Dynamic help and command discovery.
+### Core Assistant
 
-### 2. Personality Engine
+- Modular command registry.
+- Command aliases and normalization.
+- Category-based command organization.
+- Extensible command handlers.
+- Structured exception handling.
+- Interactive terminal interface.
 
-- Time-based personalised greetings.
-- Respectful communication.
-- Witty and humorous responses.
-- Randomised fallback responses.
-- Personalised farewell messages.
-- Configurable assistant identity and user title.
+### System Monitoring
 
-### 3. System Monitoring
-
-- Real-time CPU utilisation.
-- Logical CPU core detection.
-- RAM utilisation and memory statistics.
+- CPU utilization.
+- RAM utilization.
 - Battery percentage and charging status.
-- Disk utilisation and storage information.
-- Operating system information.
-- Processor information.
+- Disk utilization.
+- System information.
 - System uptime.
+- Current date and time.
 
-### 4. Configuration Management
+### Personality Engine
 
-- Environment-based configuration.
-- `.env` integration.
-- Immutable configuration dataclasses.
-- Configuration validation.
-- Environment-specific settings.
-- Protected API key representation.
-- Configurable language, personality and voice preferences.
-- Configurable audio sampling rate and recording duration.
+- Time-based greetings.
+- Configurable personality settings.
+- Personalized user addressing.
+- Humorous responses.
+- Unknown-command handling.
+- Personalized farewell messages.
 
-### 5. Logging Infrastructure
-
-- Centralised application logging.
-- Configurable logging levels.
-- Rotating log files.
-- Timestamped application events.
-- Command execution tracking.
-- Security event logging.
-- Audio recording event logging.
-- Exception monitoring.
-
-### 6. Security Infrastructure
+### Security
 
 - Permission-based command execution.
-- Explicit action allowlisting.
-- Sensitive operation confirmation.
-- Restricted command blocking.
-- Alias-independent security enforcement.
-- Fail-closed confirmation handling.
-- Private configuration protection.
-- Prevention of unapproved sensitive operations.
+- Action allowlisting.
+- Explicit confirmation for sensitive operations.
+- Restricted action prevention.
+- Input validation.
+- Environment-based configuration.
+- Structured application logging.
 
-### 7. Microphone and Audio Infrastructure
+### Audio Processing
 
-Introduced in **v0.4.0**.
-
-- Automatic audio device discovery.
-- Input and output device classification.
-- Default microphone identification.
-- Sampling rate compatibility validation.
-- Configurable microphone selection.
-- Blocking mono audio recording.
-- Float32 NumPy audio representation.
-- Audio recording metadata management.
-- Read-only captured audio buffers.
-- Recording duration validation.
-- Audio-specific exception handling.
-
-### 8. Digital Audio Processing
-
-- Peak amplitude calculation.
-- Root Mean Square (RMS) analysis.
-- Mean amplitude calculation.
-- Digital signal level measurement (dBFS).
+- Microphone device detection.
+- Audio recording and device validation.
+- Mono audio processing.
+- Float32 audio representation.
+- Peak and RMS amplitude calculation.
+- Decibel Full Scale (dBFS) calculation.
 - DC offset removal.
-- Peak amplitude normalisation.
-- Near-clipping detection.
-- Audio sample validation.
-- NaN and infinity detection.
-- Structured audio statistics.
+- Audio normalization.
+- Clipping detection.
+- Frame-based silence detection.
+- Silence trimming.
+- WAV file management.
+- Polyphase audio resampling.
 
-### 9. Silence Detection
+### Speech Recognition
 
-- RMS-based audio activity detection.
-- Configurable silence thresholds.
-- Frame-based audio analysis.
-- Active and silent frame classification.
-- Silence ratio calculation.
-- Leading and trailing silence trimming.
-- Preservation of internal speech pauses.
-- Completely silent recording detection.
+- OpenAI Whisper Base integration.
+- CPU-based PyTorch inference.
+- Automatic language detection.
+- Lazy model loading.
+- Model reuse across commands.
+- Silence-aware inference.
+- Transcription metadata.
+- Real-Time Factor calculation.
+- Dependency injection.
+- Speech recognition exception handling.
 
-### 10. WAV File Management
+### Voice Interaction
 
-- Float32-to-Int16 PCM conversion.
-- Int16-to-Float32 conversion.
-- 16-bit PCM WAV encoding.
-- WAV file decoding.
-- Audio metadata preservation.
-- WAV format validation.
-- Existing recording overwrite prevention.
-- Explicit approval before saving recordings in the audio experiment.
-- Local recording privacy protection through Git exclusions.
+- Push-to-talk activation using `/voice`.
+- On-demand microphone recording.
+- Automatic transcription normalization.
+- Integration with the command registry.
+- Permission-aware command execution.
+- Text input fallback.
+- Local audio processing without automatic recording storage.
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    A[User Input] --> B[Terminal Interface]
-    B --> C[Input Validation]
-    C --> D[Command Registry]
-    D --> E[Security Manager]
-    E --> F{Permission Decision}
-    F -->|Allowed| G[Command Handler]
-    F -->|Confirmation Required| H[User Confirmation]
-    F -->|Denied| I[Security Response]
-    H -->|Approved| G
-    H -->|Rejected| I
-    G --> J[Personality and Response Engine]
-    J --> K[User Response]
-    I --> K
-    D --> L[Logging Infrastructure]
-    E --> L
-    G --> L
+```text
+                  User
+                    |
+          +---------+---------+
+          |                   |
+      Text Input          Voice Input
+          |                   |
+          |            Audio Recorder
+          |                   |
+          |            Audio Resampling
+          |                   |
+          |            Audio Processing
+          |                   |
+          |            Silence Detection
+          |                   |
+          |              Whisper STT
+          |                   |
+          +---------+---------+
+                    |
+            Input Normalization
+                    |
+             AURIX Core Engine
+                    |
+             Command Registry
+                    |
+             Security Manager
+                    |
+             Command Handlers
+                    |
+              Response Engine
+                    |
+              Terminal Output
 ```
 
-## Audio Processing Architecture
-
-```mermaid
-flowchart TD
-    A[Physical Microphone] --> B[Audio Device Manager]
-    B --> C[Audio Recorder]
-    C --> D[Float32 NumPy Samples]
-    D --> E[Audio Validation]
-    E --> F[DC Offset Removal]
-    F --> G[Audio Statistics]
-    G --> H[Silence Detection]
-    H --> I{Audio Activity Detected}
-    I -->|No| J[Silent Recording Response]
-    I -->|Yes| K[Silence Trimming]
-    K --> L[Peak Normalisation]
-    L --> M[Processed Audio]
-    M --> N{Save Recording}
-    N -->|Approved| O[16-bit PCM Conversion]
-    O --> P[Local WAV File]
-    N -->|Rejected| Q[No File Saved]
-    M -. Future Integration .-> R[Speech Recognition]
-```
-
-The audio infrastructure currently operates independently of the terminal command interface. Speech recognition and voice-command integration are planned for subsequent versions.
+The architecture separates audio processing, speech recognition, command execution and security into independent modules.
 
 ## Technology Stack
 
-| Technology | Purpose | Status |
-|---|---|---|
-| Python 3.12 | Core programming language | Implemented |
-| NumPy | Numerical audio processing | Implemented |
-| SoundDevice | Microphone interaction | Implemented |
-| PortAudio | Audio hardware interface | Implemented |
-| Wave | PCM WAV file management | Implemented |
-| Psutil | System monitoring | Implemented |
-| Rich | Terminal interface | Implemented |
-| Python-dotenv | Environment configuration | Implemented |
-| Dataclasses | Structured data models | Implemented |
-| Logging | Application monitoring | Implemented |
-| Pytest | Automated testing | Implemented |
-| Unittest Mock | Hardware-independent testing | Implemented |
-| Faster-Whisper | Speech recognition | Planned |
-| Edge TTS | Female voice synthesis | Planned |
-| OpenWakeWord | Wake-word detection | Planned |
-| Scikit-learn | Intent classification | Planned |
-| SQLite | Contextual memory | Planned |
-| PyAutoGUI | Desktop automation | Planned |
-| PySide6 | Graphical user interface | Planned |
+| Technology | Purpose |
+|---|---|
+| Python 3.12 | Core development |
+| PyTorch | Speech model inference |
+| OpenAI Whisper | Speech recognition |
+| NumPy | Numerical audio processing |
+| SciPy | Digital signal processing |
+| SoundDevice | Microphone recording |
+| Psutil | System monitoring |
+| Rich | Terminal interface |
+| Python-dotenv | Environment configuration |
+| Dataclasses | Structured data models |
+| Pytest | Automated testing |
+| Unittest.mock | Dependency mocking |
+| Git | Version control |
+
+### Planned Technologies
+
+| Technology | Application |
+|---|---|
+| Edge TTS | Voice synthesis |
+| Scikit-learn | Intent classification |
+| TF-IDF | Text feature extraction |
+| Logistic Regression / SVM | Intent prediction |
+| OpenWakeWord | Wake word detection |
+| SQLite | Persistent memory |
+| PyAutoGUI | Desktop automation |
+| PyWin32 | Windows integration |
+| PySide6 | Graphical interface |
+| FastAPI | Optional API integration |
 
 ## Project Structure
 
 ```text
 AURIX/
-│
-├── main.py
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── .env.example
-│
 ├── aurix/
 │   ├── __init__.py
 │   ├── config.py
@@ -240,21 +196,9 @@ AURIX/
 │   │   ├── assistant.py
 │   │   ├── command.py
 │   │   ├── router.py
+│   │   ├── security.py
 │   │   ├── exceptions.py
-│   │   ├── logger.py
-│   │   └── security.py
-│   │
-│   ├── audio/
-│   │   ├── __init__.py
-│   │   ├── devices.py
-│   │   ├── recorder.py
-│   │   ├── processor.py
-│   │   ├── silence.py
-│   │   └── wav_io.py
-│   │
-│   ├── automation/
-│   │   ├── __init__.py
-│   │   └── system.py
+│   │   └── logger.py
 │   │
 │   ├── handlers/
 │   │   ├── __init__.py
@@ -262,9 +206,28 @@ AURIX/
 │   │   ├── system.py
 │   │   └── utility.py
 │   │
-│   └── personality/
+│   ├── personality/
+│   │   ├── __init__.py
+│   │   └── responses.py
+│   │
+│   ├── automation/
+│   │   ├── __init__.py
+│   │   └── system.py
+│   │
+│   ├── audio/
+│   │   ├── __init__.py
+│   │   ├── devices.py
+│   │   ├── recorder.py
+│   │   ├── processor.py
+│   │   ├── silence.py
+│   │   ├── wav_io.py
+│   │   └── resampler.py
+│   │
+│   └── speech/
 │       ├── __init__.py
-│       └── responses.py
+│       ├── models.py
+│       ├── recognizer.py
+│       └── controller.py
 │
 ├── tests/
 │   ├── test_assistant.py
@@ -276,12 +239,17 @@ AURIX/
 │   ├── test_audio_recorder.py
 │   ├── test_audio_processor.py
 │   ├── test_silence.py
-│   └── test_wav_io.py
+│   ├── test_wav_io.py
+│   ├── test_resampler.py
+│   ├── test_speech_models.py
+│   ├── test_recognizer.py
+│   └── test_voice_controller.py
 │
-├── logs/                  # Local, Git ignored
-├── recordings/            # Local, Git ignored
-├── .env                   # Private configuration
-└── .venv/                 # Virtual environment
+├── .env.example
+├── .gitignore
+├── requirements.txt
+├── main.py
+└── README.md
 ```
 
 ## Installation
@@ -291,35 +259,55 @@ AURIX/
 - Python 3.12
 - Git
 - Windows 10 or Windows 11
-- Functional microphone for physical audio recording
-- Internet connection for initial dependency installation
+- Working microphone
+- Internet connection for the initial model download
 
-### Step 1: Clone the repository
+### Clone the repository
 
 ```bash
 git clone https://github.com/suryapsrathore339-hue/AURIX-AI-Assistant.git
 cd AURIX-AI-Assistant
 ```
 
-### Step 2: Create a virtual environment
+### Create a virtual environment
 
 ```powershell
 py -3.12 -m venv .venv
 ```
 
-### Step 3: Activate the virtual environment
+Activate the environment:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Step 4: Install dependencies
+If activation is restricted, the virtual environment's Python executable can be used directly.
+
+### Install dependencies
+
+```powershell
+python -m pip install --upgrade pip
+```
+
+Install CPU-based PyTorch:
+
+```powershell
+python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+Install the remaining dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### Step 5: Configure environment variables
+Verify dependency compatibility:
+
+```powershell
+python -m pip check
+```
+
+### Configure environment variables
 
 ```powershell
 Copy-Item .env.example .env
@@ -341,532 +329,415 @@ AURIX_WAKE_WORD="Hey Aurix"
 AURIX_API_KEY=
 ```
 
-Voice, wake-word and language preferences are configuration foundations for upcoming features.
+Voice gender and wake word settings are reserved for future releases.
 
-### Step 6: Run AURIX
+### Run the application
 
 ```powershell
 python main.py
 ```
 
-## Example Interaction
-
-```text
-============================================
-                 A U R I X
-
-Autonomous Unified Response and
-Intelligence eXecutive
-
-Version: 0.4.0
-Architecture: Hybrid
-Security: Enabled
-Status: Operational
-============================================
-
-AURIX: Good evening, Sir.
-AURIX is online and ready.
-
-You: hello
-
-AURIX: Good evening, Sir.
-AURIX is online and ready.
-
-You: cpu
-
-AURIX: Current CPU utilisation is 12.5%.
-
-You: battery
-
-AURIX: 85% | Charging
-
-You: version
-
-AURIX: AURIX version 0.4.0
-
-You: exit
-
-AURIX: Going offline, Sir.
-Try not to break anything without me.
-```
-
-*Illustrative interaction. Actual system statistics and responses may vary.*
-
 ## Available Commands
 
 | Command | Description |
 |---|---|
-| `hello` | Personalised greeting |
-| `who are you` | Assistant introduction |
-| `cpu` | CPU utilisation |
-| `ram` | RAM utilisation |
-| `battery` | Battery information |
-| `disk` | Disk utilisation |
-| `system status` | Complete system information |
-| `time` | Current system time |
-| `date` | Current date |
-| `uptime` | System uptime |
-| `help` | Available commands |
-| `version` | Current AURIX version |
-| `exit` | Graceful application shutdown |
+| `hello` | Greet the assistant |
+| `who are you` | Display assistant identity |
+| `cpu` | Display CPU utilization |
+| `ram` | Display memory utilization |
+| `battery` | Display battery status |
+| `disk` | Display storage utilization |
+| `system status` | Display system information |
+| `time` | Display current time |
+| `date` | Display current date |
+| `uptime` | Display system uptime |
+| `help` | Display available commands |
+| `version` | Display assistant version |
+| `/voice` | Activate voice input |
+| `exit` | Close the application |
 
-## Audio Module Usage
+Alternative command aliases are supported.
 
-### Discover available microphones
+## Voice Interaction
 
-```python
-from aurix.audio.devices import AudioDeviceManager
-
-manager = AudioDeviceManager()
-
-for device in manager.list_input_devices():
-    print(device.index, device.name)
-```
-
-### Check microphone compatibility
-
-```python
-from aurix.audio.devices import AudioDeviceManager
-
-manager = AudioDeviceManager()
-
-microphone = manager.get_default_input_device()
-
-print(microphone.name)
-
-print(
-    manager.supports_sample_rate(
-        microphone.index,
-        16000
-    )
-)
-```
-
-### Record audio
-
-```python
-from aurix.audio.recorder import AudioRecorder
-
-recorder = AudioRecorder(sample_rate=16000)
-
-recording = recorder.record(duration=5)
-
-print("Sample rate:", recording.sample_rate)
-print("Duration:", recording.duration)
-print("Frames:", recording.frame_count)
-print("Shape:", recording.samples.shape)
-```
-
-If the microphone does not support 16 kHz, select a compatible sampling rate. Automatic resampling is planned for a subsequent version.
-
-### Analyse audio
-
-```python
-from aurix.audio.processor import AudioProcessor
-
-processor = AudioProcessor()
-
-stats = processor.analyse(recording.samples)
-
-print("Peak:", stats.peak)
-print("RMS:", stats.rms)
-print("dBFS:", stats.dbfs)
-print("Clipping ratio:", stats.clipping_ratio)
-```
-
-### Detect silence
-
-```python
-from aurix.audio.silence import SilenceDetector
-
-detector = SilenceDetector(
-    threshold=0.01,
-    frame_duration_ms=30
-)
-
-result = detector.analyse(
-    recording.samples,
-    recording.sample_rate
-)
-
-print("Silent frames:", result.silent_frames)
-print("Active frames:", result.active_frames)
-print("Silence ratio:", result.silence_ratio)
-```
-
-### Save and load a WAV recording
-
-```python
-from aurix.audio.wav_io import WavFileManager
-
-if input("Save recording? (YES/NO): ").strip() == "YES":
-    path = WavFileManager.save(
-        recording,
-        "recordings/sample.wav"
-    )
-
-    loaded = WavFileManager.load(path)
-
-    print(loaded.duration)
-```
-
-The save method rejects existing file paths to prevent accidental overwriting.
-
-## Default Audio Configuration
-
-| Parameter | Default value |
-|---|---|
-| Sampling rate | 16,000 Hz |
-| Audio channels | 1 (Mono) |
-| Recording duration | 5 seconds |
-| Maximum recording duration | 60 seconds |
-| Internal data type | Float32 |
-| WAV encoding | Signed Int16 PCM |
-| Silence threshold | 0.01 RMS |
-| Analysis frame duration | 30 milliseconds |
-| Normalisation target | 0.95 |
-| Near-clipping threshold | 0.999 |
-
-The silence threshold is configurable and may require calibration depending on microphone sensitivity and environmental noise.
-
-## Digital Signal Processing
-
-AURIX implements fundamental digital signal processing operations using NumPy.
-
-| Operation | Mathematical representation |
-|---|---|
-| Frame count | Sample rate × Duration |
-| Peak amplitude | max(abs(x)) |
-| RMS amplitude | sqrt(mean(x²)) |
-| Mean amplitude | mean(x) |
-| Digital signal level | 20 × log10(RMS) |
-| DC offset removal | x − mean(x) |
-| Normalisation | x / peak × target |
-| Silence detection | RMS < threshold |
-| Clipping ratio | Near-full-scale samples / Total samples |
-
-These operations establish the foundation for future speech recognition, voice activity detection and real-time audio processing.
-
-## Security Model
-
-AURIX uses a permission-based security architecture.
-
-| Permission | Behaviour |
-|---|---|
-| READ_ONLY | Informational commands allowed |
-| STANDARD | Requires explicit action allowlisting |
-| SENSITIVE | Requires allowlisting and user confirmation |
-| RESTRICTED | Execution denied |
-
-### Security Principles
-
-- Least privilege.
-- Explicit permission management.
-- Action allowlisting.
-- Sensitive operation confirmation.
-- Fail-closed execution.
-- Protection of environment variables.
-- No unrestricted generated terminal commands.
-- Prevention of accidental recording overwrites.
-- Local-first handling of captured audio.
-
-The current security manager controls application-level command execution. It is not an operating system sandbox.
-
-## Privacy
-
-AURIX is designed with privacy-conscious development practices.
-
-- Audio recordings remain local in the current version.
-- Microphone recording is initiated explicitly.
-- The audio experiment requests approval before saving recordings.
-- Private recordings are excluded from version control.
-- API keys are stored through environment configuration.
-- Application logs do not intentionally contain raw audio samples.
-- Existing recordings are protected against silent overwriting.
-
-The following files and directories should remain excluded from Git:
-
-```gitignore
-.env
-.env.*
-!.env.example
-
-.venv/
-venv/
-
-__pycache__/
-*.pyc
-.pytest_cache/
-
-logs/
-*.log
-
-recordings/
-*.wav
-*.mp3
-
-models/
-*.joblib
-*.pkl
-
-*.db
-*.sqlite3
-```
-
-## Automated Testing
-
-AURIX uses Pytest to maintain software reliability and reduce regressions.
-
-### Test Suite Distribution
-
-| Test module | Designed tests |
-|---|---:|
-| Assistant engine | 20 |
-| Command registry | 17 |
-| Configuration | 10 |
-| Security infrastructure | 15 |
-| Logging infrastructure | 5 |
-| Audio device management | 8 |
-| Audio recording engine | 8 |
-| Digital audio processing | 12 |
-| Silence detection | 8 |
-| WAV file management | 8 |
-| **Total** | **111** |
-
-### Run the complete test suite
+Start the application:
 
 ```powershell
-python -m pytest -v
+python main.py
 ```
 
-### Run concise test results
+Enter `/voice` to activate microphone recording and speak a supported command.
+
+Example:
+
+```text
+AURIX
+Version: 0.5.0
+Text and Voice Interface
+Security: Enabled
+
+Good evening, Sir.
+
+You > /voice
+
+Listening for 5 seconds...
+
+Recognized: Battery status.
+Language: en
+
+AURIX > Battery is at 78%.
+
+You >
+```
+
+The battery percentage is illustrative and depends on the current device.
+
+### Supported Spoken Commands
+
+- Battery status
+- CPU usage
+- RAM usage
+- System status
+- What is the time
+- Current date
+- Hello
+
+The current command interpreter uses registered commands and aliases. General natural-language intent classification is planned for future releases.
+
+## Speech Recognition
+
+AURIX uses the multilingual Whisper Base model for local speech recognition.
+
+| Parameter | Configuration |
+|---|---|
+| Model | Whisper Base |
+| Parameters | Approximately 74 million |
+| Backend | PyTorch |
+| Default device | CPU |
+| Precision | FP32 |
+| CPU threads | 4 |
+| Model input sample rate | 16,000 Hz |
+| Audio channels | Mono |
+| Audio representation | Float32 |
+| Recording duration | 5 seconds |
+| Language detection | Automatic |
+| Model initialization | Lazy loading |
+| Inference mode | Local |
+
+The model is downloaded during its first initialization and reused for subsequent commands.
+
+### Audio Processing Pipeline
+
+```text
+Microphone
+    |
+Raw Audio
+    |
+Sample Rate Conversion
+    |
+DC Offset Removal
+    |
+Frame-Based Silence Detection
+    |
+Whisper Speech Recognition
+    |
+Transcription Result
+    |
+Command Normalization
+    |
+Command Execution
+```
+
+Silent recordings are filtered before model inference to reduce unnecessary computation.
+
+### Real-Time Factor
+
+Real-Time Factor (RTF) is used to measure inference performance.
+
+```text
+RTF = Inference Time / Audio Duration
+```
+
+For example:
+
+```text
+Audio duration = 5 seconds
+Inference time = 2 seconds
+
+RTF = 2 / 5 = 0.4
+```
+
+- RTF < 1: Inference is faster than the audio duration.
+- RTF = 1: Inference time equals the audio duration.
+- RTF > 1: Inference is slower than the audio duration.
+
+The metric excludes recording time, preprocessing and initial model loading.
+
+The current implementation uses fixed-duration recordings rather than continuous streaming recognition.
+
+## Multilingual Support
+
+| Capability | Status |
+|---|---|
+| English speech transcription | Supported |
+| Hindi speech transcription | Supported by model |
+| Hinglish speech transcription | Experimental |
+| English command execution | Implemented |
+| Hindi intent classification | Planned |
+| Hinglish intent classification | Planned |
+| Multilingual voice responses | Planned |
+| Continuous conversation | Planned |
+
+English voice-controlled battery monitoring has been manually verified. Broader multilingual accuracy testing remains pending.
+
+## Testing
+
+The project uses pytest for automated testing and unittest.mock for dependency isolation.
+
+Run the complete test suite:
 
 ```powershell
 python -m pytest -q
 ```
 
-### Run audio-specific tests
+Run tests with detailed output:
 
 ```powershell
-python -m pytest tests/test_audio_devices.py tests/test_audio_recorder.py tests/test_audio_processor.py tests/test_silence.py tests/test_wav_io.py -v
+python -m pytest -v
 ```
 
-### Testing Strategies
+### Current Test Results
 
-- Unit testing.
-- Regression testing.
-- Exception handling validation.
-- Security permission testing.
-- Hardware-independent mocking.
-- Floating-point numerical validation.
-- Temporary file isolation.
-- WAV encoding and decoding round-trip testing.
-- File overwrite prevention testing.
+```text
+143 passed
+```
 
-Mocked audio tests verify software behaviour independently of microphone hardware. Physical microphone compatibility requires separate integration testing.
+### Test Distribution
+
+| Module | Tests |
+|---|---:|
+| Assistant engine | 20 |
+| Command router | 17 |
+| Configuration | 10 |
+| Security | 15 |
+| Logging | 5 |
+| Audio devices | 8 |
+| Audio recording | 8 |
+| Audio processing | 12 |
+| Silence detection | 8 |
+| WAV file management | 8 |
+| Audio resampling | 10 |
+| Speech data models | 5 |
+| Speech recognition engine | 10 |
+| Voice controller | 7 |
+| **Total** | **143** |
+
+Testing includes input validation, exception handling, permission checks, audio processing, model initialization and voice controller behavior.
+
+Mock-based speech recognition tests do not require loading Whisper or accessing a physical microphone.
+
+All 143 automated tests currently pass. This does not imply complete source-code coverage or perfect speech recognition accuracy.
+
+## Security and Privacy
+
+AURIX implements application-level security through a centralized permission management system.
+
+- Commands are evaluated before execution.
+- Sensitive operations require explicit confirmation.
+- Restricted operations are denied.
+- Voice commands follow the same authorization mechanism as typed commands.
+- Arbitrary recognized speech is not directly executed as system code.
+- Microphone recording is activated only on request.
+- Speech inference is performed locally.
+- Audio recordings are not automatically saved.
+- Environment variables are used for private configuration.
+
+Speech recognition is not used as biometric authentication.
+
+The following files and directories are excluded from version control:
+
+```text
+.env
+.venv/
+logs/
+recordings/
+models/
+__pycache__/
+.pytest_cache/
+*.wav
+*.mp3
+*.log
+*.joblib
+*.pkl
+*.db
+*.sqlite3
+```
+
+The permission system is application-level protection and does not replace operating system security controls.
+
+## Windows Compatibility
+
+During development, Faster-Whisper encountered a Windows Application Control restriction affecting the CTranslate2 native library.
+
+The speech recognition backend was changed to original OpenAI Whisper with CPU-based PyTorch inference to maintain compatibility without weakening operating system security.
+
+### Troubleshooting
+
+To inspect available audio devices:
+
+```powershell
+python -m sounddevice
+```
+
+If microphone recording fails, verify that a valid input device is available and Windows microphone permissions are enabled.
+
+To check dependency compatibility:
+
+```powershell
+python -m pip check
+```
+
+The initial Whisper model download requires internet connectivity. Subsequent inference can operate locally using the cached model.
+
+## Development Progress
+
+| Day | Milestone | Version | Tests |
+|---|---|---|---:|
+| 1 | Basic assistant and system monitoring | v0.1.0 | 10 |
+| 2 | Modular command engine | v0.2.0 | 37 |
+| 3 | Security, configuration and logging | v0.3.0 | 67 |
+| 4 | Microphone and audio processing | v0.4.0 | 111 |
+| 5 | Speech recognition and voice interaction | v0.5.0 | 143 |
 
 ## Development Roadmap
 
-### Phase 1 — Foundation
+### Phase 1 — Foundation and Speech Interface
 
-- [x] Project architecture and environment setup
-- [x] Core assistant engine
-- [x] Personality and response system
-- [x] System monitoring
-- [x] Modular command registry
-- [x] Exception handling
-- [x] Configuration management
-- [x] Logging infrastructure
-- [x] Permission-based security
+- [x] Day 1 — Basic assistant and environment setup
+- [x] Day 2 — Modular command registry
+- [x] Day 3 — Security, configuration and logging
+- [x] Day 4 — Microphone and audio processing
+- [x] Day 5 — Speech recognition and voice interaction
+- [ ] Day 6 — Text-to-speech and female voice integration
+- [ ] Day 7 — Wake word and conversational interaction
 
-### Phase 2 — Voice Intelligence
+### Phase 2 — Machine Learning
 
-- [x] Audio device discovery
-- [x] Microphone recording infrastructure
-- [x] Digital audio processing
-- [x] Silence detection
-- [x] WAV file management
-- [ ] Audio resampling
-- [ ] Offline speech recognition
-- [ ] Multilingual transcription
-- [ ] Female voice synthesis
-- [ ] Wake-word detection
-- [ ] Continuous audio streaming
-- [ ] Conversational voice interaction
+- [ ] Day 8 — Multilingual intent dataset
+- [ ] Day 9 — Classical machine learning intent classifier
+- [ ] Day 10 — Entity extraction and confidence scoring
+- [ ] Day 11 — Hybrid intelligence and contextual understanding
 
-### Phase 3 — Machine Learning Intelligence
+### Phase 3 — Desktop Automation
 
-- [ ] Multilingual intent dataset
-- [ ] Text preprocessing
-- [ ] TF-IDF feature extraction
-- [ ] Classical ML intent classification
-- [ ] Model evaluation
-- [ ] Confidence-based routing
-- [ ] Entity extraction
-- [ ] Hybrid offline-online intelligence
-- [ ] Context-aware responses
+- [ ] Day 12 — Application and window management
+- [ ] Day 13 — File and folder operations
+- [ ] Day 14 — System control and automation
+- [ ] Day 15 — Browser and hardware interaction
 
-### Phase 4 — Desktop Automation
+### Phase 4 — Memory and Personalization
 
-- [ ] Application launching
-- [ ] Window management
-- [ ] File management
-- [ ] Browser automation
-- [ ] System control
-- [ ] Secure automation handlers
-- [ ] User confirmation workflows
+- [ ] Day 16 — Persistent contextual memory
+- [ ] Day 17 — Personality and humor
+- [ ] Day 18 — Proactive recommendations
 
-### Phase 5 — Contextual Intelligence
+### Phase 5 — Graphical Interface
 
-- [ ] SQLite-based memory
-- [ ] Conversation history
-- [ ] User preference management
-- [ ] Contextual memory retrieval
-- [ ] Advanced personality engine
-- [ ] Proactive recommendations
+- [ ] Day 19 — Desktop graphical interface
+- [ ] Day 20 — Animated assistant core and voice visualization
+- [ ] Day 21 — System integration
 
-### Phase 6 — User Experience
+### Phase 6 — Release Preparation
 
-- [ ] Modern graphical interface
-- [ ] Animated intelligence core
-- [ ] Voice activity visualisation
-- [ ] Real-time system dashboard
-- [ ] Integrated assistant experience
+- [ ] Day 22 — Testing and security review
+- [ ] Day 23 — Performance optimization
+- [ ] Day 24 — Documentation, demonstration and final release
 
-### Phase 7 — Finalisation
+## Project Objectives
 
-- [ ] End-to-end integration
-- [ ] Security auditing
-- [ ] Performance optimisation
-- [ ] Comprehensive testing
-- [ ] Technical documentation
-- [ ] Demonstration video
-- [ ] Stable v1.0.0 release
+The long-term objectives of AURIX include:
+
+- Natural multilingual conversations.
+- Female voice responses.
+- English, Hindi and Hinglish interaction.
+- Context-aware assistance.
+- Secure desktop automation.
+- Persistent personalized memory.
+- Proactive suggestions.
+- Hybrid online and offline processing.
+- Graphical desktop interaction.
+- Classical machine learning-based intent classification.
+
+## Current Limitations
+
+- Voice activation requires the `/voice` command.
+- Text-to-speech is not yet implemented.
+- Wake word detection is not available.
+- Command interpretation remains primarily rule-based.
+- Hindi and Hinglish intent classification is pending.
+- Speech recognition accuracy depends on microphone quality and environmental noise.
+- CPU inference may introduce noticeable latency.
+- Desktop automation capabilities remain limited.
+- Persistent memory and online intelligence are planned features.
 
 ## Version History
 
-### v0.4.0 — Audio Intelligence Infrastructure
+### v0.5.0 — Speech Recognition and Voice Interaction
 
-**6 December 2026**
+December 7, 2026
 
-- Introduced modular audio architecture.
-- Implemented audio device discovery.
-- Added microphone compatibility validation.
-- Developed configurable audio recording.
-- Implemented NumPy-based digital signal processing.
-- Added RMS and dBFS calculations.
-- Implemented DC offset removal and normalisation.
-- Added near-clipping detection.
-- Developed frame-based silence detection.
-- Implemented silence trimming.
-- Added 16-bit PCM WAV encoding and decoding.
-- Introduced recording privacy protections.
-- Designed 44 audio-specific automated tests.
-- Established the foundation for multilingual speech recognition.
+- Whisper Base integration.
+- Local PyTorch inference.
+- Audio resampling.
+- Reusable speech recognition engine.
+- Voice controller.
+- Push-to-talk interface.
+- Transcription normalization.
+- Inference performance metrics.
+- 143 passing automated tests.
 
-### v0.3.0 — Security and Configuration
+### v0.4.0 — Digital Audio Processing
 
-**5 December 2026**
+- Microphone device management.
+- Audio recording.
+- Audio statistics.
+- Silence detection.
+- WAV file management.
 
-- Introduced environment-based configuration.
-- Implemented configuration validation.
-- Developed centralised logging.
-- Added rotating log files.
-- Introduced permission-based command execution.
-- Implemented action allowlisting.
-- Added sensitive operation confirmation.
-- Expanded the automated test suite.
+### v0.3.0 — Security and Reliability
 
-### v0.2.0 — Modular Command Architecture
+- Permission management.
+- Action allowlisting.
+- Environment configuration.
+- Structured logging.
+- Custom exceptions.
 
-**4 December 2026**
+### v0.2.0 — Modular Assistant Engine
 
-- Introduced command registration.
-- Implemented command aliases.
-- Developed modular command handlers.
-- Improved exception handling.
-- Added dynamic command discovery.
-- Enhanced input validation.
+- Command registry.
+- Command categories and aliases.
+- Modular command handlers.
 - Expanded automated testing.
 
 ### v0.1.0 — Initial Foundation
 
-**3 December 2026**
-
-- Initial project setup.
-- Basic assistant implementation.
-- Interactive terminal interface.
-- Personality engine.
+- Terminal-based assistant.
 - System monitoring.
+- Personality engine.
 - Date and time utilities.
-- Initial automated test suite.
-
-## Current Limitations
-
-- Speech-to-text is not yet integrated.
-- Text-to-speech is not yet implemented.
-- Wake-word detection is planned.
-- Audio recording currently uses blocking capture.
-- Automatic audio resampling is not yet available.
-- Silence detection uses an energy-based heuristic rather than a trained speech detection model.
-- Physical microphone performance depends on hardware and driver compatibility.
-- The hybrid intelligence architecture remains under development.
-- Desktop automation and persistent contextual memory are planned features.
-
-## Engineering Principles
-
-AURIX follows these core engineering principles:
-
-- Modular architecture.
-- Separation of concerns.
-- Clean and maintainable code.
-- Security-first development.
-- Privacy-conscious design.
-- Test-driven reliability.
-- Hardware-independent testing.
-- Incremental feature development.
-- Extensible AI/ML integration.
-- Responsible automation.
-
-## Project Timeline
-
-| Milestone | Date |
-|---|---|
-| Development started | 3 December 2026 |
-| Core architecture | 4 December 2026 |
-| Security infrastructure | 5 December 2026 |
-| Audio infrastructure | 6 December 2026 |
-| Target stable release | 26 December 2026 |
+- Initial project architecture.
 
 ## Author
 
 **Kunwar Surya Pratap Singh Rathore**
 
-B.Tech — Smart Manufacturing  
-Indian Institute of Information Technology, Design and Manufacturing, Jabalpur
+B.Tech, Smart Manufacturing  
+PDPM Indian Institute of Information Technology, Design and Manufacturing, Jabalpur
 
-Areas of interest:
-
-- Artificial Intelligence
-- Machine Learning
-- Deep Learning
-- Intelligent Automation
-- Software Engineering
-- Open Source Development
-- Robotics
+Areas of interest: Artificial Intelligence, Machine Learning, Software Engineering, Robotics and Open Source Development.
 
 GitHub: [suryapsrathore339-hue](https://github.com/suryapsrathore339-hue)
 
-## Project Status
+## Contributions
 
-**Active Development — v0.4.0**
-
-AURIX is an independently developed personal AI assistant project focused on practical artificial intelligence, machine learning, secure automation and intelligent human-computer interaction.
-
-The project is continuously evolving toward a multilingual, voice-enabled and context-aware desktop intelligence system.
-
----
-
-**AURIX — Intelligence with Personality.**
-
-*Beyond commands. Towards intelligence.*
+The project is under active development. Feedback, bug reports and technical suggestions are welcome through GitHub Issues.

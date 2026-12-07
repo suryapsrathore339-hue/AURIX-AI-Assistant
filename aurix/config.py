@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.4.0"
+    version: str = "0.5.0"
 
     environment: str = "development"
     debug: bool = False
@@ -54,6 +54,10 @@ class Config:
     audio_channels: int = 1
     audio_duration: float = 5.0
 
+    speech_model: str = "base"
+    speech_device: str = "cpu"
+    speech_threads: int = 4
+    speech_sample_rate: int = 16000
     def __post_init__(self):
 
         if not self.assistant_name.strip():
@@ -117,7 +121,34 @@ class Config:
         if not 0 < self.audio_duration <= 60:
             raise ConfigurationError(
                 "Audio duration must be between 0 and 60 seconds."
-         )
+            )
+
+        if self.speech_model not in {
+            "tiny",
+            "base",
+            "small",
+            "medium",
+            "large",
+            "turbo"
+        }:
+            raise ConfigurationError(
+                "Invalid speech recognition model."
+            )
+
+        if self.speech_device not in {"cpu", "cuda"}:
+            raise ConfigurationError(
+                "Invalid speech recognition device."
+            )
+
+        if self.speech_threads <= 0:
+            raise ConfigurationError(
+                "Speech threads must be positive."
+            )
+
+        if self.speech_sample_rate != 16000:
+            raise ConfigurationError(
+                "Whisper requires 16000 Hz audio."
+            )
 
     @property
     def has_api_key(self) -> bool:

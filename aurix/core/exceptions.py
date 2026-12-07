@@ -28,3 +28,14 @@ class AudioDeviceError(AudioError):
 
 class AudioRecordingError(AudioError):
     """Raised when audio recording fails."""
+
+class SpeechRecognitionError(AurixError):
+    """Base exception for speech recognition."""
+
+
+class SpeechModelLoadError(SpeechRecognitionError):
+    """Raised when the speech model cannot be loaded."""
+
+
+class TranscriptionError(SpeechRecognitionError):
+    """Raised when audio transcription fails."""
