@@ -6,6 +6,7 @@ charset-normalizer==3.5.3
 click==8.5.1
 colorama==0.4.6
 dotenv==0.9.9
+edge-tts
 filelock==4.3.3
 flatbuffers==25.12.19
 fsspec==2026.9.0
@@ -35,6 +36,8 @@ psutil==7.2.2
 pycparser==3.12
 Pygments==2.21.0
 pytest==9.2.0
+pyttsx3
+pygame
 python-dotenv==1.2.4
 PyYAML==6.0.4
 regex==2026.12.6

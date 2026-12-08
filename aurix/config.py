@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.5.0"
+    version: str = "0.6.0"
 
     environment: str = "development"
     debug: bool = False
@@ -58,6 +58,37 @@ class Config:
     speech_device: str = "cpu"
     speech_threads: int = 4
     speech_sample_rate: int = 16000
+
+    # Text-to-speech configuration
+
+    tts_enabled: bool = True
+
+    tts_online_enabled: bool = False
+
+    tts_english_voice: str = "en-IN-NeerjaNeural"
+
+    tts_hindi_voice: str = "hi-IN-SwaraNeural"
+
+    tts_rate: int = -5
+
+    tts_pitch: int = -5
+
+    tts_volume: int = 0
+
+    tts_timeout: float = 20.0
+
+    tts_max_text_length: int = 2000
+
+    tts_offline_rate: int = 175
+
+    tts_offline_volume: float = 1.0
+
+    tts_offline_voice: str = ""
+
+    tts_prefer_female: bool = True
+
+    tts_fallback_enabled: bool = True
+
     def __post_init__(self):
 
         if not self.assistant_name.strip():
@@ -150,6 +181,27 @@ class Config:
                 "Whisper requires 16000 Hz audio."
             )
 
+        if not -50 <= self.tts_rate <= 50:
+            raise ConfigurationError("Invalid TTS rate.")
+
+        if not -50 <= self.tts_pitch <= 50:
+            raise ConfigurationError("Invalid TTS pitch.")
+
+        if not -100 <= self.tts_volume <= 50:
+            raise ConfigurationError("Invalid TTS volume.")
+
+        if not 0 < self.tts_timeout <= 120:
+            raise ConfigurationError("Invalid TTS timeout.")
+
+        if not 0 < self.tts_max_text_length <= 10000:
+            raise ConfigurationError("Invalid TTS text limit.")
+
+        if not 50 <= self.tts_offline_rate <= 400:
+            raise ConfigurationError("Invalid offline speech rate.")
+
+        if not 0 <= self.tts_offline_volume <= 1:
+            raise ConfigurationError("Invalid offline volume.")
+
     @property
     def has_api_key(self) -> bool:
 
@@ -164,6 +216,22 @@ class Config:
 
         if not log_path.is_absolute():
             log_path = BASE_DIR / log_path
+
+        tts_enabled=parse_bool(
+            os.getenv("AURIX_TTS_ENABLED", "true")
+        ),
+
+        tts_online_enabled=parse_bool(
+            os.getenv("AURIX_TTS_ONLINE_ENABLED", "false")
+        ),
+
+        tts_fallback_enabled=parse_bool(
+            os.getenv("AURIX_TTS_FALLBACK_ENABLED", "true")
+        ),
+
+        tts_offline_voice=os.getenv(
+            "AURIX_TTS_OFFLINE_VOICE", ""
+        ),
 
         return cls(
             assistant_name=os.getenv(

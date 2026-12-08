@@ -39,3 +39,18 @@ class SpeechModelLoadError(SpeechRecognitionError):
 
 class TranscriptionError(SpeechRecognitionError):
     """Raised when audio transcription fails."""
+
+class TTSError(AurixError):
+    """Base exception for text-to-speech errors."""
+
+
+class SpeechSynthesisError(TTSError):
+    """Raised when speech generation fails."""
+
+
+class AudioPlaybackError(TTSError):
+    """Raised when generated audio cannot be played."""
+
+
+class VoiceConfigurationError(TTSError):
+    """Raised when voice configuration is invalid."""
