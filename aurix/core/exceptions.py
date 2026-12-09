@@ -54,3 +54,25 @@ class AudioPlaybackError(TTSError):
 
 class VoiceConfigurationError(TTSError):
     """Raised when voice configuration is invalid."""
+
+class AudioStreamError(AudioError):
+    """Raised when continuous audio streaming fails."""
+
+
+class WakeWordError(AurixError):
+    """Base exception for wake word detection."""
+
+
+class WakeWordModelError(WakeWordError):
+    """Raised when a wake word model cannot be loaded."""
+
+
+class WakeWordDetectionError(WakeWordError):
+    """Raised when wake word inference fails."""
+
+class ConversationError(AurixError):
+    """Base conversation exception."""
+
+
+class InvalidStateTransitionError(ConversationError):
+    """Raised when an invalid state transition occurs."""

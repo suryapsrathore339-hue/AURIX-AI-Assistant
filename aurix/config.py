@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.6.0"
+    version: str = "0.7.0"
 
     environment: str = "development"
     debug: bool = False
@@ -52,7 +52,7 @@ class Config:
     )
     audio_sample_rate: int = 16000
     audio_channels: int = 1
-    audio_duration: float = 5.0
+    audio_duration: float = 8.0
 
     speech_model: str = "base"
     speech_device: str = "cpu"
@@ -88,6 +88,22 @@ class Config:
     tts_prefer_female: bool = True
 
     tts_fallback_enabled: bool = True
+
+    wake_sample_rate: int = 16000
+    wake_chunk_ms: int = 80
+    wake_queue_size: int = 32
+
+    wake_threshold: float = 0.60
+    wake_cooldown: float = 2.0
+
+    wake_model: str = "hey_jarvis"
+
+    wake_enabled: bool = False
+
+    conversation_timeout: float = 30.0
+    conversation_max_turns: int = 5
+    conversation_followup: bool = True
+    wake_activation_timeout: float = 300.0
 
     def __post_init__(self):
 
@@ -202,6 +218,50 @@ class Config:
         if not 0 <= self.tts_offline_volume <= 1:
             raise ConfigurationError("Invalid offline volume.")
 
+        if self.wake_sample_rate != 16000:
+            raise ConfigurationError(
+                "Wake word detection requires 16 kHz audio."
+            )
+
+        if self.wake_chunk_ms != 80:
+            raise ConfigurationError(
+                "Wake word chunks must be 80 milliseconds."
+            )
+
+        if not 1 <= self.wake_queue_size <= 256:
+            raise ConfigurationError(
+                "Invalid wake word queue capacity."
+            )
+
+        if not 0.0 < self.wake_threshold <= 1.0:
+            raise ConfigurationError(
+                "Wake word threshold must be between 0 and 1."
+            )
+
+        if not 0.0 <= self.wake_cooldown <= 60.0:
+            raise ConfigurationError(
+                "Invalid wake word cooldown."
+            )
+
+        if not self.wake_model.strip():
+            raise ConfigurationError(
+                "Wake word model cannot be empty."
+            )
+
+        if not 5.0 <= self.conversation_timeout <= 300.0:
+            raise ConfigurationError(
+                "Invalid conversation timeout."
+            )
+
+        if not 1 <= self.conversation_max_turns <= 20:
+            raise ConfigurationError(
+                "Invalid maximum conversation turns."
+            )
+
+        if not 10.0 <= self.wake_activation_timeout <= 3600.0:
+            raise ConfigurationError(
+                "Invalid wake monitoring timeout."
+            )
     @property
     def has_api_key(self) -> bool:
 

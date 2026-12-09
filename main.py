@@ -1,9 +1,9 @@
+
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
 
 from aurix.config import config
-
 from aurix.core.assistant import Aurix
 from aurix.core.command import Command
 from aurix.core.logger import setup_logging
@@ -18,6 +18,10 @@ from aurix.speech.controller import VoiceController
 
 from aurix.tts.manager import TTSManager
 from aurix.tts.controller import ResponseController
+
+from aurix.conversation.controller import (
+    ConversationController
+)
 
 
 console = Console()
@@ -70,9 +74,8 @@ def handle_tts_command(
     if command == "/tts online":
 
         console.print(
-            "Online speech synthesis sends "
-            "permitted response text to an "
-            "external service."
+            "Online speech synthesis sends permitted "
+            "response text to an external service."
         )
 
         answer = console.input(
@@ -119,13 +122,11 @@ def handle_tts_command(
         )
 
         console.print(
-            f"Online permitted: "
-            f"{manager.online_enabled}"
+            f"Online permitted: {manager.online_enabled}"
         )
 
         console.print(
-            f"Fallback enabled: "
-            f"{manager.fallback_enabled}"
+            f"Fallback enabled: {manager.fallback_enabled}"
         )
 
         if manager.last_result is not None:
@@ -141,8 +142,7 @@ def handle_tts_command(
             )
 
             console.print(
-                f"Last duration: "
-                f"{result.total_time:.3f}s"
+                f"Last duration: {result.total_time:.3f}s"
             )
 
         else:
@@ -166,13 +166,143 @@ def handle_tts_command(
     if command.startswith("/tts"):
 
         console.print(
-            "Available TTS commands:\n"
+            "\nAvailable TTS commands:\n"
             "/tts on\n"
             "/tts off\n"
             "/tts online\n"
             "/tts offline\n"
             "/tts status\n"
             "/tts test"
+        )
+
+        return True
+
+    return False
+
+
+def handle_wake_command(
+    user_input: str,
+    conversation: ConversationController
+) -> bool:
+
+    command = user_input.lower().strip()
+
+    if command == "/wake on":
+
+        console.print(
+            "\nContinuous microphone monitoring "
+            "will be enabled.",
+            style="yellow"
+        )
+
+        console.print(
+            "Wake word detection is performed locally."
+        )
+
+        console.print(
+            "Development wake word: Hey Jarvis"
+        )
+
+        console.print(
+            "Press Ctrl+C to return to terminal mode."
+        )
+
+        console.print(
+            "Say 'stop listening' during a conversation "
+            "to disable monitoring."
+        )
+
+        answer = console.input(
+            "Type YES to activate: "
+        )
+
+        if answer.strip() != "YES":
+
+            console.print(
+                "Microphone activation cancelled."
+            )
+
+            return True
+
+        console.print(
+            "\nStarting wake word monitoring...",
+            style="green"
+        )
+
+        conversation.run()
+
+        console.print(
+            "Microphone monitoring disabled.",
+            style="yellow"
+        )
+
+        return True
+
+    if command == "/wake off":
+
+        conversation.stop()
+
+        console.print(
+            "Microphone monitoring disabled."
+        )
+
+        return True
+
+    if command == "/wake status":
+
+        console.print(
+            "\nWake Word Configuration",
+            style="bold cyan"
+        )
+
+        console.print(
+            f"State: {conversation.state.value}"
+        )
+
+        console.print(
+            f"Monitoring: {conversation.is_active}"
+        )
+
+        console.print(
+            f"Model: {config.wake_model}"
+        )
+
+        console.print(
+            f"Threshold: {config.wake_threshold}"
+        )
+
+        console.print(
+            f"Cooldown: {config.wake_cooldown}s"
+        )
+
+        console.print(
+            f"Follow-up: {config.conversation_followup}"
+        )
+
+        console.print(
+            f"Conversation timeout: "
+            f"{config.conversation_timeout}s"
+        )
+
+        console.print(
+            f"Maximum turns: "
+            f"{config.conversation_max_turns}"
+        )
+
+        console.print(
+            f"Standby timeout: "
+            f"{config.wake_activation_timeout}s"
+        )
+
+        return True
+
+    if command.startswith("/wake"):
+
+        console.print(
+            "\nAvailable wake word commands:\n"
+            "/wake on\n"
+            "/wake off\n"
+            "/wake status"
         )
 
         return True
@@ -201,22 +331,46 @@ def main():
         tts=tts
     )
 
+    conversation = ConversationController(
+        assistant=assistant,
+        voice=voice,
+        response=response
+    )
+
     console.print(
         Panel.fit(
             f"[bold cyan]{config.assistant_name}[/]\n"
             f"Version: {config.version}\n"
-            "Text and Voice Interface\n"
-            "Security: Enabled\n\n"
-            "/voice       - Speak a command\n"
+            "Autonomous Unified Response and "
+            "Intelligence eXecutive\n\n"
+
+            "Interface: Text and Voice\n"
+            "Security: Enabled\n"
+            "Wake word monitoring: Disabled\n\n"
+
+            "[bold cyan]Voice Input[/]\n"
+            "/voice       - Speak a command\n\n"
+
+            "[bold cyan]Wake Word Controls[/]\n"
+            "/wake on     - Enable monitoring\n"
+            "/wake off    - Disable monitoring\n"
+            "/wake status - Wake word configuration\n\n"
+
+            "[bold cyan]Voice Output Controls[/]\n"
             "/tts on      - Enable speech\n"
             "/tts off     - Disable speech\n"
             "/tts online  - Neural voice\n"
             "/tts offline - Local voice\n"
-            "/tts status  - Voice settings\n"
-            "/tts test    - Test voice\n"
+            "/tts status  - Voice configuration\n"
+            "/tts test    - Test voice\n\n"
+
+            "[bold cyan]General Controls[/]\n"
             "help         - Available commands\n"
+            "version      - Current version\n"
             "exit         - Close AURIX",
-            border_style="cyan"
+
+            border_style="cyan",
+            title="AURIX Intelligence System"
         )
     )
 
@@ -224,7 +378,7 @@ def main():
 
         response.respond(
             assistant.personality.greet(),
-            sensitive=False
+            sensitive=True
         )
 
         while True:
@@ -249,12 +403,14 @@ def main():
                 continue
 
             if user_input.lower() in {
-                "exit", "quit", "bye"
+                "exit",
+                "quit",
+                "bye"
             }:
 
                 response.respond(
                     assistant.personality.goodbye(),
-                    sensitive=False
+                    sensitive=True
                 )
 
                 break
@@ -263,6 +419,13 @@ def main():
                 user_input,
                 tts,
                 response
+            ):
+
+                continue
+
+            if handle_wake_command(
+                user_input,
+                conversation
             ):
 
                 continue
@@ -345,7 +508,13 @@ def main():
 
     finally:
 
-        response.close()
+        try:
+
+            conversation.close()
+
+        finally:
+
+            response.close()
 
 
 if __name__ == "__main__":
