@@ -1,4 +1,3 @@
-
 from time import monotonic
 
 from aurix.config import config
@@ -89,7 +88,7 @@ class ConversationController:
         deadline = self._clock() + timeout
 
         print(
-            "\nWaiting for wake word: Hey Jarvis",
+            f"\nWaiting for wake word: {config.wake_word}",
             flush=True
         )
 

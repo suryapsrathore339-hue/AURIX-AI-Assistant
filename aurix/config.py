@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.7.0"
+    version: str = "0.7.1"
 
     environment: str = "development"
     debug: bool = False
@@ -93,10 +93,11 @@ class Config:
     wake_chunk_ms: int = 80
     wake_queue_size: int = 32
 
-    wake_threshold: float = 0.60
+    wake_threshold: float = 0.97
+    wake_confirmation_frames: int = 2
     wake_cooldown: float = 2.0
 
-    wake_model: str = "hey_jarvis"
+    wake_model: str = str(BASE_DIR / "models" / "wakeword" / "hey_aurix.onnx")
 
     wake_enabled: bool = False
 
@@ -238,6 +239,9 @@ class Config:
                 "Wake word threshold must be between 0 and 1."
             )
 
+        if type(self.wake_confirmation_frames) is not int or not 1 <= self.wake_confirmation_frames <= 10:
+            raise ConfigurationError("Invalid wake confirmation frames.")
+
         if not 0.0 <= self.wake_cooldown <= 60.0:
             raise ConfigurationError(
                 "Invalid wake word cooldown."
@@ -277,23 +281,22 @@ class Config:
         if not log_path.is_absolute():
             log_path = BASE_DIR / log_path
 
-        tts_enabled=parse_bool(
-            os.getenv("AURIX_TTS_ENABLED", "true")
-        ),
-
-        tts_online_enabled=parse_bool(
-            os.getenv("AURIX_TTS_ONLINE_ENABLED", "false")
-        ),
-
-        tts_fallback_enabled=parse_bool(
-            os.getenv("AURIX_TTS_FALLBACK_ENABLED", "true")
-        ),
-
-        tts_offline_voice=os.getenv(
-            "AURIX_TTS_OFFLINE_VOICE", ""
-        ),
-
         return cls(
+            tts_enabled=parse_bool(
+                os.getenv("AURIX_TTS_ENABLED", "true")
+            ),
+
+            tts_online_enabled=parse_bool(
+                os.getenv("AURIX_TTS_ONLINE_ENABLED", "false")
+            ),
+
+            tts_fallback_enabled=parse_bool(
+                os.getenv("AURIX_TTS_FALLBACK_ENABLED", "true")
+            ),
+
+            tts_offline_voice=os.getenv(
+                "AURIX_TTS_OFFLINE_VOICE", ""
+            ),
             assistant_name=os.getenv(
                 "AURIX_NAME", "AURIX"
             ),

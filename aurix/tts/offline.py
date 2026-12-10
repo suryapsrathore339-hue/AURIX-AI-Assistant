@@ -1,11 +1,15 @@
+
 from time import perf_counter
 
 from aurix.config import config
 from aurix.tts.base import TTSBackend
 from aurix.tts.models import SpeechResult
-
-from aurix.core.exceptions import SpeechSynthesisError
 from aurix.core.logger import get_logger
+
+from aurix.core.exceptions import (
+    SpeechSynthesisError,
+    VoiceConfigurationError
+)
 
 
 logger = get_logger("tts.offline")
@@ -23,62 +27,121 @@ class OfflineTTS(TTSBackend):
 
         return self._engine is not None
 
-    def initialize(self):
+    @staticmethod
+    def convert_rate(rate: int) -> int:
+
+        sapi_rate = round((rate - 175) / 20)
+
+        return max(-10, min(10, sapi_rate))
+
+    @staticmethod
+    def convert_volume(volume: float) -> int:
+
+        return max(0, min(100, round(volume * 100)))
+
+    def initialize(self) -> None:
 
         if self.is_initialized:
-            return self._engine
+            return
 
         try:
 
-            if self._engine_factory is None:
+            if self._engine_factory is not None:
 
-                import pyttsx3
-
-                engine = pyttsx3.init("sapi5")
+                self._engine = self._engine_factory()
 
             else:
 
-                engine = self._engine_factory()
+                import win32com.client
 
-            engine.setProperty(
-                "rate",
+                self._engine = win32com.client.Dispatch(
+                    "SAPI.SpVoice"
+                )
+
+            self._engine.Rate = self.convert_rate(
                 config.tts_offline_rate
             )
 
-            engine.setProperty(
-                "volume",
+            self._engine.Volume = self.convert_volume(
                 config.tts_offline_volume
             )
 
-            self._engine = engine
-
             logger.info(
-                "Offline TTS initialized."
+                "Native Windows SAPI5 initialized."
             )
-
-            return self._engine
 
         except Exception as error:
 
-            logger.error(
-                "Offline initialization failed: %s",
-                type(error).__name__
-            )
+            self._engine = None
 
             raise SpeechSynthesisError(
-                "Unable to initialize offline TTS."
+                "Unable to initialize Windows SAPI5."
             ) from error
+
+    def get_available_voices(self) -> list:
+
+        self.initialize()
+
+        voices = self._engine.GetVoices()
+
+        return [
+            voices.Item(index)
+            for index in range(voices.Count)
+        ]
+
+    @staticmethod
+    def matches_language(
+        voice,
+        language: str
+    ) -> bool:
+
+        try:
+
+            language_codes = str(
+                voice.GetAttribute("Language")
+            ).lower().split(";")
+
+            requested = language.lower()
+
+            primary_language = (
+                0x39
+                if requested.startswith("hi")
+                else 0x09
+            )
+
+            for code in language_codes:
+
+                try:
+
+                    language_id = int(code.strip(), 16)
+
+                    if language_id & 0x3FF == primary_language:
+                        return True
+
+                except ValueError:
+                    continue
+
+        except Exception:
+            pass
+
+        return False
 
     @staticmethod
     def is_female_voice(voice) -> bool:
 
-        gender = str(
-            getattr(voice, "gender", "")
-        ).lower()
+        try:
 
-        name = str(
-            getattr(voice, "name", "")
-        ).lower()
+            gender = str(
+                voice.GetAttribute("Gender")
+            ).lower()
+
+            if gender == "female":
+                return True
+
+        except Exception:
+            pass
+
+        description = voice.GetDescription().lower()
 
         female_names = (
             "zira",
@@ -88,84 +151,39 @@ class OfflineTTS(TTSBackend):
             "female"
         )
 
-        return (
-            gender == "female"
-            or any(
-                item in name
-                for item in female_names
-            )
+        return any(
+            name in description
+            for name in female_names
         )
 
-    @staticmethod
-    def matches_language(
-        voice,
-        language: str
-    ) -> bool:
+    def select_voice(self, language: str = "en"):
 
-        language = language.lower().split("-")[0]
-
-        languages = getattr(
-            voice,
-            "languages",
-            []
-        ) or []
-
-        for item in languages:
-
-            if isinstance(item, bytes):
-
-                item = item.decode(
-                    "utf-8",
-                    errors="ignore"
-                )
-
-            item = str(item).lower().strip(
-                "\x00\x01\x02\x03\x04\x05"
-            )
-
-            if item.split("-")[0] == language:
-                return True
-
-        return False
-
-    def select_voice(
-        self,
-        language: str = "en"
-    ):
-
-        engine = self.initialize()
-
-        voices = engine.getProperty("voices")
+        voices = self.get_available_voices()
 
         if not voices:
 
-            raise SpeechSynthesisError(
-                "No offline voices are available."
+            raise VoiceConfigurationError(
+                "No offline speech voices are available."
             )
 
-        preferred = config.tts_offline_voice.strip()
+        preferred = config.tts_offline_voice.strip().lower()
 
         if preferred:
 
             for voice in voices:
 
-                if preferred.lower() in {
-                    voice.id.lower(),
-                    voice.name.lower()
-                }:
+                description = voice.GetDescription().lower()
+
+                voice_id = str(voice.Id).lower()
+
+                if preferred in description or preferred == voice_id:
 
                     return voice
 
-            raise SpeechSynthesisError(
-                "Configured offline voice not found."
-            )
-
         matching = [
-            voice for voice in voices
-            if self.matches_language(
-                voice,
-                language
-            )
+            voice
+            for voice in voices
+            if self.matches_language(voice, language)
         ]
 
         candidates = matching or voices
@@ -175,13 +193,11 @@ class OfflineTTS(TTSBackend):
             for voice in candidates:
 
                 if self.is_female_voice(voice):
-
                     return voice
 
         return candidates[0]
 
-    @staticmethod
-    def validate_text(text: str) -> str:
+    def validate_text(self, text: str) -> str:
 
         if not isinstance(text, str):
 
@@ -213,35 +229,32 @@ class OfflineTTS(TTSBackend):
 
         text = self.validate_text(text)
 
-        engine = self.initialize()
-
         try:
+
+            self.initialize()
 
             voice = self.select_voice(language)
 
-            engine.setProperty(
-                "voice",
-                voice.id
-            )
+            self._engine.Voice = voice
+
+            voice_name = voice.GetDescription()
 
             start = perf_counter()
 
-            engine.say(text)
-
-            engine.runAndWait()
+            # Synchronous playback, treating input as plain text.
+            self._engine.Speak(text, 16)
 
             elapsed = perf_counter() - start
 
             logger.info(
-                "Offline TTS completed | Voice: %s | "
-                "Duration: %.3fs",
-                voice.name,
+                "Native SAPI5 completed | Voice: %s | Duration: %.3fs",
+                voice_name,
                 elapsed
             )
 
             return SpeechResult(
-                backend="pyttsx3",
-                voice=voice.name,
+                backend="sapi5",
+                voice=voice_name,
                 language=language,
                 synthesis_time=0.0,
                 playback_time=elapsed,
@@ -250,12 +263,12 @@ class OfflineTTS(TTSBackend):
 
         except Exception as error:
 
-            logger.error(
-                "Offline speech failed: %s",
+            self.close()
+
+            logger.warning(
+                "Native SAPI5 speech failed: %s",
                 type(error).__name__
             )
-
-            self.close()
 
             raise SpeechSynthesisError(
                 "Offline speech synthesis failed."
@@ -263,18 +276,4 @@ class OfflineTTS(TTSBackend):
 
     def close(self) -> None:
 
-        if self._engine is not None:
-
-            try:
-
-                self._engine.stop()
-
-            except Exception:
-
-                logger.warning(
-                    "Offline TTS cleanup failed."
-                )
-
-            finally:
-
-                self._engine = None
+        self._engine = None

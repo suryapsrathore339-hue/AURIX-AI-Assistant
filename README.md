@@ -1,690 +1,388 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.7.0-blue)
+![Version](https://img.shields.io/badge/version-0.7.1-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Tests](https://img.shields.io/badge/tests-220%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-227%20passed-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
 ![Status](https://img.shields.io/badge/status-Active%20Development-orange)
 
-AURIX is a modular, security-conscious desktop intelligence assistant designed to combine conversational voice interaction, machine learning, system monitoring, contextual intelligence and desktop automation.
+## Overview
 
-The project follows a hybrid architecture that combines local processing with optional online services, prioritizing privacy, reliability, extensibility and controlled system access.
+AURIX is a personal AI-powered desktop assistant designed to provide intelligent, secure and natural human-computer interaction through text and voice.
 
-## Current Version
+The project combines machine learning, deep learning, speech recognition, speech synthesis, system monitoring and a modular software architecture to develop a hybrid online-offline intelligent assistant.
 
-**Version:** 0.7.0 — Wake Word and Conversation Engine
+AURIX is being developed incrementally with an emphasis on security, reliability, maintainability and extensibility.
 
-**Development Status:** Active Development
+## Current Release — v0.7.1
 
-**Automated Tests:** 220 passed
+This release introduces a custom-trained wake word neural network, replacing the previously used pretrained wake phrase.
 
-**Primary Platform:** Windows 11
+### Release Highlights
 
-## Key Features
+- Custom "Hey AURIX" wake word detection.
+- Deep neural network trained using synthetic speech and natural background audio features.
+- ONNX-based local CPU inference.
+- Two-frame temporal confirmation.
+- Wake word cooldown and audio discontinuity handling.
+- Native Windows SAPI5 speech synthesis.
+- Female voice interaction.
+- Multi-turn voice conversations.
+- Automatic return to wake word standby.
+- Explicit microphone activation consent.
+- 227 passing automated tests.
 
-### Core Assistant Engine
+## Features
 
-- Modular command processing architecture.
-- Command registration and alias management.
-- Structured command routing.
-- Configurable assistant identity and personality.
-- Centralized exception handling.
-- Extensible handler architecture.
-- Interactive terminal interface.
+### Core Intelligence
+
+- Modular command processing engine.
+- Rule-based command recognition.
+- Configurable assistant personality.
+- Witty and respectful responses.
+- Structured exception handling.
+- Centralized configuration management.
+- Rotating application logs.
 
 ### System Monitoring
 
 - CPU utilization.
 - RAM utilization.
-- Battery percentage and charging status.
-- Disk usage and storage information.
-- Operating system information.
+- Battery status.
+- Storage information.
+- System information.
 - System uptime.
-- Date and time information.
-
-### Security and Privacy
-
-- Permission-based command execution.
-- Explicit action allowlisting.
-- Confirmation requirements for sensitive operations.
-- Restricted command protection.
-- Environment-based configuration.
-- Rotating application logs.
-- Secure handling of configuration secrets.
-- Explicit consent before continuous microphone monitoring.
-- Local processing of wake word detection.
-- Offline speech synthesis for responses marked as sensitive.
-
-### Audio Processing
-
-- Microphone device discovery.
-- Audio device validation.
-- Mono audio recording.
-- Audio resampling.
-- Audio normalization.
-- Root Mean Square analysis.
-- Peak amplitude detection.
-- Clipping detection.
-- DC offset removal.
-- Silence detection.
-- WAV file management.
-- Continuous audio streaming.
-- Bounded audio queues.
-- Audio stream statistics and overflow handling.
+- Date and time.
 
 ### Speech Recognition
 
-AURIX uses OpenAI Whisper for local speech-to-text processing.
+- Local speech recognition using OpenAI Whisper.
+- Multilingual transcription capabilities.
+- Audio resampling and preprocessing.
+- Silence detection.
+- Speech recognition performance monitoring.
 
-- Multilingual speech recognition.
-- Automatic language detection.
-- English and Hindi speech transcription.
-- Hinglish speech support through multilingual recognition.
-- Lazy speech model initialization.
-- Configurable CPU inference.
-- Real-time factor measurement.
-- Silence-aware transcription.
-- Command text normalization.
+### Speech Synthesis
 
-### Text-to-Speech Engine
-
-AURIX implements a hybrid speech synthesis architecture.
-
-**Online Speech Synthesis**
-
-- Edge TTS integration.
-- Configurable female neural voices.
-- English and Hindi voice selection.
-- Adjustable speech rate, pitch and volume.
-- Explicit consent before enabling online synthesis.
-
-**Offline Speech Synthesis**
-
-- pyttsx3 integration.
-- Windows SAPI5 speech engine.
-- Female voice preference where supported.
+- Native Windows SAPI5 offline speech synthesis.
+- Female voice preference.
+- Optional Edge TTS neural speech synthesis.
+- English and Hindi online voice configurations.
 - Offline fallback mechanism.
-- Configurable speech rate and volume.
+- Privacy-aware speech routing.
 
-**Response Management**
+### Custom Wake Word Detection
 
-- Unified text and voice responses.
-- Configurable voice activation.
-- Sensitive response protection.
-- Speech synthesis error handling.
-- Graceful fallback to terminal output.
+AURIX uses a custom-trained deep neural network integrated with the openWakeWord audio feature extraction framework.
 
-### Wake Word Detection
+| Parameter | Specification |
+|---|---|
+| Wake phrase | Hey AURIX |
+| Model architecture | Deep Neural Network |
+| Model iteration | V3 |
+| Trainable parameters | 102,849 |
+| Inference format | ONNX |
+| Model size | Approximately 404 KiB |
+| Sample rate | 16,000 Hz |
+| Audio chunk duration | 80 ms |
+| Detection threshold | 0.97 |
+| Confirmation frames | 2 |
+| Cooldown | 2 seconds |
+| Inference device | CPU |
 
-Introduced in version 0.7.0.
+### Wake Word Training
 
-- openWakeWord integration.
-- ONNX Runtime inference.
-- Local wake word processing.
-- Continuous microphone monitoring.
-- Configurable detection threshold.
-- Detection cooldown management.
-- Audio discontinuity handling.
-- Wake word detection statistics.
-- Configurable standby timeout.
-- Safe microphone resource cleanup.
+The custom wake word development process included:
 
-The current development wake phrase is:
+- Synthetic positive speech generation.
+- Synthetic negative speech generation.
+- Hard negative phrase mining.
+- Audio augmentation.
+- Pretrained audio feature extraction.
+- Natural background audio feature sampling.
+- Three neural network training iterations.
+- Threshold calibration.
+- Temporal confirmation optimization.
+- ONNX model export and numerical verification.
+- Local microphone testing.
 
-`Hey Jarvis`
+### Dataset Summary
 
-A custom `Hey AURIX` wake word model is planned for a future release.
+| Dataset | Samples |
+|---|---:|
+| Positive training audio | 10,000 |
+| Positive validation audio | 2,000 |
+| Negative training audio | 20,000 |
+| Negative validation audio | 4,000 |
+| Hard negative training audio | 15,000 |
+| Natural background training feature windows | 500,000 |
 
-### Conversational Voice Engine
+### Experimental Model Performance
 
-- Finite state machine-based conversation management.
-- Wake word-triggered conversation activation.
-- Multi-turn voice interaction architecture.
-- Configurable conversation timeout.
-- Configurable maximum conversation turns.
-- Follow-up command processing.
-- Conversation termination commands.
-- Automatic return to standby.
-- Microphone monitoring controls.
-- Transcription and inference diagnostics.
-- Exception recovery and resource cleanup.
+| Metric | Result |
+|---|---:|
+| Synthetic streaming recall | 91.5% |
+| Synthetic streaming negative tests | 0 false activations out of 200 |
+| Estimated natural background false activations per hour | 0.187 |
+| Natural background development evaluation | Approximately 10.7 hours |
+| Observed local inference latency | Approximately 2–5 ms per chunk |
 
-The conversation engine is implemented and covered by automated tests. Physical microphone and speaker integration is undergoing manual verification.
+These results represent experimental development evaluations rather than independently validated production performance.
+
+### Conversation Management
+
+- Wake word activated conversations.
+- Finite state machine-based conversation control.
+- Multi-turn command execution.
+- Conversation timeout management.
+- Automatic standby transitions.
+- Spoken monitoring termination.
+- Microphone resource management.
 
 ## System Architecture
 
-```text
-                    User
-                      |
-           Text or Voice Input
-                      |
-        +-------------+-------------+
-        |                           |
-   Terminal Input             Microphone
-        |                           |
-        |                   Audio Streaming
-        |                           |
-        |                  Wake Word Detector
-        |                           |
-        |                 Conversation Controller
-        |                           |
-        |                   Speech Recognition
-        |                           |
-        +-------------+-------------+
-                      |
-               Command Engine
-                      |
-              Command Registry
-                      |
-              Security Manager
-                      |
-              Command Handlers
-                      |
-             Response Controller
-                      |
-        +-------------+-------------+
-        |                           |
-   Terminal Output             TTS Manager
-                                    |
-                          +---------+---------+
-                          |                   |
-                     Offline TTS         Online TTS
-                          |                   |
-                          +---------+---------+
-                                    |
-                              Audio Output
-```
-
-## Conversation State Machine
-
-The conversation controller uses a finite state machine to manage voice interactions.
-
-| State | Description |
-|---|---|
-| IDLE | Continuous microphone monitoring is inactive. |
-| STANDBY | Waiting for the wake word. |
-| LISTENING | Capturing and transcribing spoken input. |
-| PROCESSING | Interpreting and executing commands. |
-| SPEAKING | Delivering the assistant's response. |
-| ERROR | Recovering from a conversation subsystem failure. |
-| STOPPED | Conversation controller has been closed. |
-
-A typical conversation follows this sequence:
-
-```text
-IDLE
-  |
-STANDBY
-  |
-Wake Word Detected
-  |
-SPEAKING
-  |
-LISTENING
-  |
-PROCESSING
-  |
-SPEAKING
-  |
-  +---- Follow-up Command ----> LISTENING
-  |
-  +---- Conversation Ends ----> STANDBY
+```mermaid
+flowchart TD
+    A[Microphone Input] --> B[Audio Streaming]
+    B --> C[Audio Feature Extraction]
+    C --> D[Custom ONNX Wake Word Model]
+    D --> E[Temporal Confirmation]
+    E --> F[Conversation Controller]
+    F --> G[Whisper Speech Recognition]
+    G --> H[Command Processing Engine]
+    H --> I[Security Manager]
+    I --> J[Command Handlers]
+    J --> K[Personality and Response Engine]
+    K --> L[Speech Synthesis]
+    L --> M[Voice Output]
+    M --> F
 ```
 
 ## Technology Stack
 
-| Component | Technology |
+| Category | Technology |
 |---|---|
-| Programming Language | Python 3.12 |
-| Terminal Interface | Rich |
-| System Monitoring | psutil |
-| Configuration Management | python-dotenv |
-| Numerical Computing | NumPy |
-| Signal Processing | SciPy |
-| Audio Recording | sounddevice |
-| Speech Recognition | OpenAI Whisper |
-| Speech Model Inference | PyTorch |
-| Online Text-to-Speech | Edge TTS |
-| Offline Text-to-Speech | pyttsx3 |
-| Audio Playback | Pygame |
-| Wake Word Detection | openWakeWord |
-| Wake Word Inference | ONNX Runtime |
-| Automated Testing | pytest |
-| Version Control | Git and GitHub |
-
-## Project Structure
-
-```text
-AURIX-AI-Assistant/
-|
-|-- aurix/
-|   |-- __init__.py
-|   |-- config.py
-|   |
-|   |-- core/
-|   |   |-- __init__.py
-|   |   |-- assistant.py
-|   |   |-- command.py
-|   |   |-- router.py
-|   |   |-- security.py
-|   |   |-- logger.py
-|   |   |-- exceptions.py
-|   |
-|   |-- audio/
-|   |   |-- __init__.py
-|   |   |-- devices.py
-|   |   |-- recorder.py
-|   |   |-- processor.py
-|   |   |-- silence.py
-|   |   |-- wav_io.py
-|   |   |-- resampler.py
-|   |   |-- stream.py
-|   |
-|   |-- speech/
-|   |   |-- __init__.py
-|   |   |-- models.py
-|   |   |-- recognizer.py
-|   |   |-- controller.py
-|   |
-|   |-- tts/
-|   |   |-- __init__.py
-|   |   |-- base.py
-|   |   |-- models.py
-|   |   |-- player.py
-|   |   |-- online.py
-|   |   |-- offline.py
-|   |   |-- manager.py
-|   |   |-- controller.py
-|   |
-|   |-- wakeword/
-|   |   |-- __init__.py
-|   |   |-- models.py
-|   |   |-- detector.py
-|   |
-|   |-- conversation/
-|   |   |-- __init__.py
-|   |   |-- states.py
-|   |   |-- controller.py
-|   |
-|   |-- automation/
-|   |   |-- __init__.py
-|   |   |-- system.py
-|   |
-|   |-- handlers/
-|   |   |-- __init__.py
-|   |   |-- personality.py
-|   |   |-- system.py
-|   |   |-- utility.py
-|   |
-|   |-- personality/
-|       |-- __init__.py
-|       |-- responses.py
-|
-|-- tests/
-|-- main.py
-|-- requirements.txt
-|-- README.md
-|-- .env.example
-|-- .gitignore
-```
+| Programming language | Python |
+| Deep learning | PyTorch |
+| Machine learning | scikit-learn |
+| Wake word framework | openWakeWord |
+| Model deployment | ONNX Runtime |
+| Speech recognition | OpenAI Whisper |
+| Online speech synthesis | Edge TTS |
+| Offline speech synthesis | Windows SAPI5 |
+| Windows integration | PyWin32 |
+| Audio processing | NumPy, SciPy |
+| Microphone interface | SoundDevice |
+| System monitoring | psutil |
+| Terminal interface | Rich |
+| Configuration | python-dotenv |
+| Testing | pytest |
+| Version control | Git and GitHub |
 
 ## Installation
 
-### 1. Clone the Repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/suryapsrathore339-hue/AURIX-AI-Assistant.git
 cd AURIX-AI-Assistant
 ```
 
-### 2. Create a Virtual Environment
+Create a virtual environment:
 
 ```powershell
 py -3.12 -m venv .venv
-```
-
-### 3. Activate the Virtual Environment
-
-```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 4. Upgrade pip
+Install dependencies:
 
 ```bash
 python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
-### 5. Install PyTorch
-
-For CPU-based speech recognition:
+Install CPU-compatible PyTorch if required:
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-### 6. Install Project Dependencies
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 7. Download Wake Word Models
-
-```bash
-python -c "from openwakeword.utils import download_models; download_models()"
-```
-
-This downloads the pretrained wake word models and supporting audio feature extraction models.
-
-### 8. Configure Environment Variables
+Create the environment configuration:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Modify the environment configuration according to your requirements.
-
-### 9. Verify Dependencies
+Download the required openWakeWord feature extraction models:
 
 ```bash
-python -m pip check
+python -c "from openwakeword.utils import download_models; download_models()"
 ```
 
-### 10. Run AURIX
+### Custom Wake Word Model Setup
+
+The custom-trained model is maintained separately from the source repository.
+
+Place the exported model and its metadata in the following directory:
+
+```text
+models/
+    wakeword/
+        hey_aurix.onnx
+        hey_aurix.json
+```
+
+The custom model artifacts are required for wake word functionality. Text-based interaction remains available without enabling wake word monitoring.
+
+## Usage
+
+Start AURIX:
 
 ```bash
 python main.py
 ```
 
-## Available Commands
-
 ### General Commands
 
 | Command | Description |
 |---|---|
-| hello | Greet AURIX |
-| who are you | Display assistant identity |
-| help | Display available commands |
-| version | Display current version |
-| exit | Exit the application |
-
-### System Commands
-
-| Command | Description |
-|---|---|
+| hello | Greet the assistant |
 | cpu | Display CPU utilization |
-| ram | Display RAM utilization |
-| battery status | Display battery information |
+| ram | Display memory utilization |
+| battery | Display battery status |
 | disk | Display storage information |
 | system status | Display system information |
-| uptime | Display system uptime |
 | time | Display current time |
 | date | Display current date |
+| uptime | Display system uptime |
+| help | Display available commands |
+| version | Display current version |
+| exit | Close AURIX |
 
-### Voice Commands
-
-| Command | Description |
-|---|---|
-| /voice | Record and process a spoken command |
-| /tts on | Enable voice output |
-| /tts off | Disable voice output |
-| /tts online | Enable optional online speech synthesis |
-| /tts offline | Switch to offline speech synthesis |
-| /tts status | Display speech synthesis configuration |
-| /tts test | Test speech output |
-
-### Wake Word Commands
-
-| Command | Description |
-|---|---|
-| /wake on | Enable continuous wake word monitoring |
-| /wake off | Disable wake word monitoring from terminal mode |
-| /wake status | Display wake word configuration |
-
-While continuous monitoring is running, press `Ctrl+C` to return to terminal mode or use the supported spoken termination command during an active conversation.
-
-### Spoken Conversation Commands
-
-| Command | Description |
-|---|---|
-| Hey Jarvis | Activate conversation mode |
-| Battery status | Request battery information |
-| CPU usage | Request CPU information |
-| Go to sleep | Return to wake word standby |
-| Stop listening | Disable continuous microphone monitoring |
-
-## Example Conversation
-
-The following illustrates the intended conversational workflow:
+### Voice Input
 
 ```text
-You > /wake on
-
-Continuous microphone monitoring will be enabled.
-Type YES to activate: YES
-
-Starting wake word monitoring...
-Waiting for wake word: Hey Jarvis
-
-User: Hey Jarvis
-
-Wake word detected!
-
-AURIX > At your service, Sir.
-What can I do for you?
-
-Listening for spoken command...
-
-User: Battery status
-
-AURIX > Your battery is currently at 80%.
-
-User: CPU usage
-
-AURIX > Current CPU utilization is 12%.
-
-User: Go to sleep
-
-AURIX > Returning to standby, Sir.
-
-Waiting for wake word: Hey Jarvis
+/voice
 ```
 
-## Wake Word Configuration
+### Wake Word Controls
 
-| Parameter | Default Value |
+| Command | Description |
 |---|---|
-| Development Wake Phrase | Hey Jarvis |
-| Wake Word Model | hey_jarvis |
-| Inference Backend | ONNX |
-| Sample Rate | 16,000 Hz |
-| Audio Channels | 1 |
-| Audio Chunk Duration | 80 ms |
-| Samples per Chunk | 1,280 |
-| Audio Format | 16-bit PCM |
-| Detection Threshold | 0.60 |
-| Detection Cooldown | 2 seconds |
-| Queue Capacity | 32 chunks |
-| Conversation Timeout | 30 seconds |
-| Maximum Conversation Turns | 5 |
-| Standby Timeout | 300 seconds |
+| /wake on | Enable microphone monitoring |
+| /wake off | Disable microphone monitoring |
+| /wake status | Display wake word configuration |
 
-These parameters are configurable within the application configuration, subject to validation and model compatibility.
+After enabling monitoring and confirming consent, say:
+
+```text
+Hey AURIX
+```
+
+Wait for the assistant's greeting before speaking a command.
+
+Say "go to sleep" to return to standby or "stop listening" to terminate microphone monitoring.
+
+### Voice Output Controls
+
+| Command | Description |
+|---|---|
+| /tts on | Enable speech output |
+| /tts off | Disable speech output |
+| /tts online | Enable permitted online synthesis |
+| /tts offline | Enable offline synthesis |
+| /tts status | Display speech configuration |
+| /tts test | Test speech synthesis |
+
+## Security and Privacy
+
+AURIX follows a security-conscious architecture.
+
+- Permission-based command execution.
+- Explicit confirmation for sensitive operations.
+- Restricted command protection.
+- Explicit consent before continuous microphone monitoring.
+- Local wake word inference.
+- Local speech recognition.
+- Privacy-aware online speech synthesis.
+- Environment-based secret management.
+- No automatic persistence of microphone recordings in the current voice pipeline.
 
 ## Testing
 
-AURIX follows an incremental development and automated testing approach.
-
-Run the complete test suite:
+Run the automated test suite:
 
 ```bash
 python -m pytest -q
 ```
 
-Latest verified result:
+Current regression testing status:
 
 ```text
-220 passed in 2.35s
+227 passed
 ```
 
-### Test Coverage Areas
+Testing covers configuration, command processing, security, system handlers, audio processing, speech recognition, speech synthesis, wake word detection and conversation management.
 
-- Core assistant functionality.
-- Command registration and routing.
-- Configuration validation.
-- Permission and security enforcement.
-- Logging.
-- Audio device management.
-- Audio recording and signal processing.
-- Silence detection.
-- Audio resampling.
-- Speech recognition.
-- Voice command processing.
-- Text-to-speech models.
-- Online and offline speech synthesis.
-- Response management.
-- Continuous audio streaming.
-- Wake word detection.
-- Conversation state transitions.
-- Conversation controller behavior.
-- Exception recovery and resource cleanup.
+## Known Limitations
 
-### Testing Progress
-
-| Development Version | Cumulative Automated Tests |
-|---|---:|
-| v0.1.0 | 10 |
-| v0.2.0 | 37 |
-| v0.3.0 | 67 |
-| v0.4.0 | 111 |
-| v0.5.0 | 143 |
-| v0.6.0 | 180 |
-| v0.7.0 | 220 |
-
-Automated tests use mock objects where appropriate to isolate hardware-dependent components. Passing automated tests does not guarantee physical microphone compatibility, wake word accuracy or audible speech playback on every system.
+- Wake word detection may require repeated attempts under certain acoustic conditions.
+- Background noise, including fan noise, can reduce speech recognition accuracy.
+- Technical abbreviations may occasionally be transcribed incorrectly.
+- Dedicated noise suppression and adaptive voice activity detection are not yet integrated.
+- The custom wake word model remains experimental.
+- Long-duration real-world false activation rates have not been independently established.
+- Advanced desktop automation and machine learning-based intent classification remain under development.
 
 ## Development Roadmap
 
-| Version | Development Milestone | Status |
+| Version | Milestone | Status |
 |---|---|---|
-| v0.1.0 | Initial assistant architecture | Completed |
+| v0.1.0 | Initial assistant prototype | Completed |
 | v0.2.0 | Modular command engine | Completed |
 | v0.3.0 | Security, configuration and logging | Completed |
-| v0.4.0 | Audio processing pipeline | Completed |
-| v0.5.0 | Multilingual speech recognition | Completed |
-| v0.6.0 | Hybrid text-to-speech engine | Implemented |
-| v0.7.0 | Wake word and conversation engine | Automated tests passed |
-| Upcoming | Multilingual intent dataset | Planned |
-| Upcoming | Classical ML intent classification | Planned |
-| Upcoming | Entity extraction and confidence scoring | Planned |
-| Upcoming | Hybrid intelligence and contextual processing | Planned |
-| Upcoming | Application and window automation | Planned |
-| Upcoming | File and directory management | Planned |
-| Upcoming | Browser and system automation | Planned |
-| Upcoming | Persistent contextual memory | Planned |
-| Upcoming | Advanced personality engine | Planned |
-| Upcoming | Proactive intelligent suggestions | Planned |
-| Upcoming | Graphical desktop interface | Planned |
-| Upcoming | Animated assistant interface | Planned |
-| v1.0.0 | Integrated desktop intelligence assistant | Planned |
+| v0.4.0 | Audio acquisition and preprocessing | Completed |
+| v0.5.0 | Local speech recognition | Completed |
+| v0.6.0 | Hybrid speech synthesis | Completed |
+| v0.7.0 | Wake word and conversation management | Completed |
+| v0.7.1 | Custom wake word neural network | Completed |
+| v0.7.2 | Noise suppression and wake word optimization | Planned |
+| v0.7.3 | Adaptive listening and transcription correction | Planned |
+| v0.8.0 | Machine learning-based intent classification | Planned |
+| v0.9.0 | Intelligent desktop automation | Planned |
+| v1.0.0 | Integrated intelligent desktop assistant | Planned |
 
-## Planned Machine Learning Architecture
+## Future Development
 
-AURIX will introduce a custom classical machine learning pipeline for natural-language intent recognition.
+- Multilingual intent classification.
+- Context-aware entity extraction.
+- Personalized wake word recognition.
+- Environmental noise suppression.
+- Adaptive voice activity detection.
+- Secure desktop automation.
+- Application and window management.
+- Contextual memory.
+- Proactive intelligent suggestions.
+- Hybrid reasoning architecture.
+- Graphical user interface.
 
-The planned pipeline includes:
+## Acknowledgements
 
-- Multilingual intent dataset construction.
-- English, Hindi and Hinglish command examples.
-- Text preprocessing and normalization.
-- TF-IDF feature extraction.
-- Logistic Regression and Support Vector Machine evaluation.
-- Intent confidence estimation.
-- Unknown-intent rejection.
-- Entity extraction.
-- Context-aware command routing.
-- Model evaluation and error analysis.
-
-The machine learning subsystem will complement the existing rule-based command engine rather than bypass its security controls.
-
-## Privacy and Security Principles
-
-AURIX is designed around the following principles:
-
-- Local-first processing where practical.
-- Explicit permission before activating continuous microphone monitoring.
-- No intentional permanent storage of raw microphone recordings during normal wake word monitoring.
-- Offline processing of wake word detection and speech recognition.
-- Explicit opt-in for online speech synthesis.
-- Restricted execution of system operations.
-- Confirmation before sensitive actions.
-- Separation of natural-language interpretation and command execution.
-- Protection of API credentials and environment variables.
-- Graceful failure and recovery.
-
-The application-level permission system is not a replacement for operating system security controls.
-
-## Current Limitations
-
-- The development wake phrase is Hey Jarvis rather than a custom Hey AURIX model.
-- Natural-language command understanding currently relies primarily on rule-based command matching.
-- Continuous voice interaction uses fixed-duration recording windows.
-- Physical microphone and speaker integration requires further manual verification.
-- Speech recognition performance depends on available hardware.
-- Offline female voice availability depends on installed operating system voices.
-- Online speech synthesis requires internet connectivity.
-- Wake word detection does not provide speaker authentication.
-- Desktop automation and persistent contextual memory are under development.
-- A graphical user interface is not yet available.
-
-## Project Objectives
-
-AURIX is being developed as an engineering and applied artificial intelligence project focused on:
-
-- Modular software architecture.
-- Applied machine learning.
-- Natural-language processing.
-- Audio signal processing.
-- Speech recognition and synthesis.
-- Real-time inference.
-- Desktop automation.
-- Secure command execution.
-- Human-computer interaction.
-- Automated software testing.
-- Production-oriented development practices.
-
-The long-term objective is to develop a reliable, extensible and personalized desktop intelligence assistant capable of understanding natural-language requests and performing authorized system operations.
+AURIX utilizes technologies and resources from openWakeWord, OpenAI Whisper, PyTorch, ONNX Runtime, Piper and the Python open-source ecosystem.
 
 ## Author
 
 **Kunwar Surya Pratap Singh Rathore**
 
-B.Tech in Smart Manufacturing (2025–2029)
+B.Tech — Smart Manufacturing (2025–2029)
 
 PDPM Indian Institute of Information Technology, Design and Manufacturing, Jabalpur
 
-Aspiring AI/ML Engineer
-
-Technical Interests:
-
-- Artificial Intelligence and Machine Learning
-- Deep Learning
-- Natural Language Processing
-- Computer Vision
-- Robotics and Intelligent Systems
-- Software Engineering
-- Open Source Development
-- Competitive Programming
-
-GitHub: [suryapsrathore339-hue](https://github.com/suryapsrathore339-hue)
-
-## Acknowledgements
-
-This project utilizes open-source technologies and pretrained models developed by the Python, OpenAI Whisper, openWakeWord, ONNX Runtime, PyTorch and broader open-source communities.
+Research Interests: Artificial Intelligence, Machine Learning, Deep Learning and Intelligent Systems.
 
 ## Project Status
 
-AURIX is currently under active development. New capabilities, architectural improvements, automated tests and documentation are introduced incrementally.
+Active development — v0.7.1
 
-Copyright 2026 Kunwar Surya Pratap Singh Rathore.
+AURIX is an experimental personal AI assistant developed for research, learning and practical intelligent system development.

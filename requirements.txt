@@ -41,6 +41,7 @@ pyttsx3
 pygame
 python-dotenv==1.2.4
 PyYAML==6.0.4
+pywin32; sys_platform == "win32"
 regex==2026.12.6
 requests==2.34.2
 rich==15.0.0

@@ -1,4 +1,3 @@
-
 from time import monotonic, perf_counter
 
 import numpy as np
@@ -27,7 +26,8 @@ class WakeWordDetector:
         threshold: float = config.wake_threshold,
         cooldown: float = config.wake_cooldown,
         model_factory=None,
-        clock=None
+        clock=None,
+        confirmation_frames: int | None = None
     ):
 
         if not model_name.strip():
@@ -39,6 +39,14 @@ class WakeWordDetector:
         if not 0.0 <= cooldown <= 60.0:
             raise ValueError("Invalid cooldown duration.")
 
+        if confirmation_frames is None:
+            confirmation_frames = config.wake_confirmation_frames
+
+        if type(confirmation_frames) is not int or not 1 <= confirmation_frames <= 10:
+            raise ValueError("Invalid confirmation frames.")
+
+        self.confirmation_frames = confirmation_frames
+        self._consecutive = 0
         self.model_name = model_name
         self.threshold = threshold
         self.cooldown = cooldown
@@ -142,6 +150,8 @@ class WakeWordDetector:
 
     def reset(self) -> None:
 
+        self._consecutive = 0
+
         self._previous_sequence = None
 
         if self.is_loaded:
@@ -161,7 +171,13 @@ class WakeWordDetector:
         chunk: AudioChunk
     ) -> WakeWordResult:
 
-        self.validate_chunk(chunk)
+        try:
+            self.validate_chunk(chunk)
+        except WakeWordDetectionError:
+            self._consecutive = 0
+            self._previous_sequence = None
+            self._model = None
+            raise
 
         model = self.load_model()
 
@@ -225,6 +241,8 @@ class WakeWordDetector:
 
             self._previous_sequence = None
 
+            self._consecutive = 0
+
             # Discard potentially inconsistent model state.
             self._model = None
 
@@ -239,16 +257,20 @@ class WakeWordDetector:
             < self.cooldown
         )
 
-        detected = (
-            score >= self.threshold
-            and not cooldown_active
-        )
+        if cooldown_active or score < self.threshold:
+            self._consecutive = 0
+        else:
+            self._consecutive += 1
+
+        detected = self._consecutive >= self.confirmation_frames
 
         self._processed_chunks += 1
 
         self._total_inference_time += inference_time
 
         if detected:
+
+            self._consecutive = 0
 
             self._last_detection = current_time
             self._total_detections += 1
@@ -258,7 +280,7 @@ class WakeWordDetector:
                 score
             )
 
-        elif score >= self.threshold:
+        elif cooldown_active and score >= self.threshold:
 
             self._suppressed_detections += 1
 

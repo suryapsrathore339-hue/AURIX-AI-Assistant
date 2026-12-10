@@ -1,4 +1,3 @@
-
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
@@ -200,7 +199,7 @@ def handle_wake_command(
         )
 
         console.print(
-            "Development wake word: Hey Jarvis"
+            f"Wake word: {config.wake_word}"
         )
 
         console.print(
@@ -269,6 +268,10 @@ def handle_wake_command(
 
         console.print(
             f"Threshold: {config.wake_threshold}"
+        )
+
+        console.print(
+            f"Confirmation frames: {config.wake_confirmation_frames}"
         )
 
         console.print(
