@@ -128,12 +128,21 @@ class SpeechRecognitionEngine:
 
             start = perf_counter()
 
+            options = {}
+            if config.speech_context_enabled and language in (None, "en"):
+                options["initial_prompt"] = (
+                    "AURIX desktop assistant. CPU, GPU, RAM, battery, "
+                    "storage, system status, memory usage."
+                )
+                language = "en"
+
             result = self._model.transcribe(
                 audio,
                 language=language,
                 task="transcribe",
                 fp16=False,
-                condition_on_previous_text=False
+                condition_on_previous_text=False,
+                **options
             )
 
             elapsed = perf_counter() - start

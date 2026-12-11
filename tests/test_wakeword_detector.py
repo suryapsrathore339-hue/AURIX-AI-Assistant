@@ -1,4 +1,3 @@
-
 from unittest.mock import Mock
 
 import numpy as np
@@ -33,6 +32,10 @@ def detector():
     }
 
     return WakeWordDetector(
+        model_name="hey_jarvis",
+        threshold=0.60,
+        confirmation_frames=1,
+        cooldown=2.0,
         model_factory=Mock(return_value=model),
         clock=Mock(return_value=10.0)
     )

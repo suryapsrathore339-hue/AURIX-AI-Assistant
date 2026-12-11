@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.7.1"
+    version: str = "0.7.2"
 
     environment: str = "development"
     debug: bool = False
@@ -58,6 +58,8 @@ class Config:
     speech_device: str = "cpu"
     speech_threads: int = 4
     speech_sample_rate: int = 16000
+    speech_context_enabled: bool = False
+    speech_recovery_enabled: bool = False
 
     # Text-to-speech configuration
 
@@ -282,6 +284,8 @@ class Config:
             log_path = BASE_DIR / log_path
 
         return cls(
+            speech_context_enabled=parse_bool(os.getenv("AURIX_SPEECH_CONTEXT_ENABLED", "false")),
+            speech_recovery_enabled=parse_bool(os.getenv("AURIX_SPEECH_RECOVERY_ENABLED", "false")),
             tts_enabled=parse_bool(
                 os.getenv("AURIX_TTS_ENABLED", "true")
             ),

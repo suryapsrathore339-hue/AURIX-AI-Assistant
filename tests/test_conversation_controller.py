@@ -107,8 +107,17 @@ def test_battery_command(controller):
 
     controller.handle_conversation()
 
+    from aurix.config import config
+
+    expected_kwargs = (
+        {"spoken": True}
+        if config.speech_recovery_enabled
+        else {}
+    )
+
     controller.assistant.process_command.assert_called_once_with(
-        "battery status"
+        "battery status",
+        **expected_kwargs
     )
 
     controller.response.respond.assert_any_call(

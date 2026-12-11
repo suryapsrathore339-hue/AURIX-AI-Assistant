@@ -294,9 +294,10 @@ class ConversationController:
                 flush=True
             )
 
-            answer = self.assistant.process_command(
-                command
-            )
+            if config.speech_recovery_enabled:
+                answer = self.assistant.process_command(command, spoken=True)
+            else:
+                answer = self.assistant.process_command(command)
 
             self._transition(
                 ConversationState.SPEAKING

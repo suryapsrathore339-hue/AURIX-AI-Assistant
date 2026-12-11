@@ -433,7 +433,8 @@ def main():
 
                 continue
 
-            if user_input.lower() == "/voice":
+            spoken = user_input.lower() == "/voice"
+            if spoken:
 
                 console.print(
                     f"Listening for "
@@ -493,9 +494,10 @@ def main():
 
                     continue
 
-            answer = assistant.process_command(
-                user_input
-            )
+            if spoken and config.speech_recovery_enabled:
+                answer = assistant.process_command(user_input, spoken=True)
+            else:
+                answer = assistant.process_command(user_input)
 
             response.respond(
                 answer,

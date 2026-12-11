@@ -91,7 +91,7 @@ class Aurix:
 
         return "\n".join(lines)
 
-    def process_command(self, command: str) -> str:
+    def process_command(self, command: str, *, spoken: bool = False) -> str:
 
         try:
 
@@ -123,6 +123,12 @@ class Aurix:
             response = self.registry.execute(command)
 
             if response is None:
+                if spoken and config.speech_recovery_enabled:
+                    from aurix.speech.recovery import recover_command
+                    suggestion = recover_command(command)
+                    if suggestion is not None:
+                        return (f"Did you mean {suggestion}, Sir? "
+                                f"Please say or type {suggestion}.")
 
                 return self.personality.unknown_command()
 
