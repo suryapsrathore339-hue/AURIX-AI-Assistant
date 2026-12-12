@@ -1,20 +1,22 @@
+
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.7.2-blue)
+![Version](https://img.shields.io/badge/version-0.8.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-251%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-325%20passed-brightgreen)
+![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
 ## Overview
 
-AURIX (Autonomous Unified Response and Intelligence eXecutive) is a modular, intelligent desktop assistant designed to provide natural voice interaction, system monitoring, secure command execution and contextual assistance.
+AURIX (Autonomous Unified Response and Intelligence eXecutive) is a modular, intelligent desktop assistant designed to provide natural voice interaction, system monitoring, multilingual intent recognition, secure command execution and contextual assistance.
 
-The project aims to develop a hybrid AI assistant that combines local processing, machine learning, speech intelligence and desktop automation while maintaining user privacy and system security.
+The project aims to develop a hybrid AI assistant that combines local processing, classical machine learning, deep learning-based speech intelligence and desktop automation while maintaining user privacy and system security.
 
-AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency and extensibility.
+AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.7.2 — Enhanced Audio Intelligence
+**Current Version:** 0.8.0 — Multilingual ML Intent Intelligence
 
 ## Project Objectives
 
@@ -23,6 +25,7 @@ AURIX is being developed incrementally, with an emphasis on modular software arc
 - Implement custom wake word detection.
 - Support English, Hindi and Hinglish interaction.
 - Integrate classical machine learning for intent classification.
+- Optimize inference latency and computational efficiency.
 - Enable secure desktop and application automation.
 - Develop contextual memory and personalized responses.
 - Minimize dependence on external cloud services.
@@ -38,6 +41,8 @@ AURIX is being developed incrementally, with an emphasis on modular software arc
 - Structured exception handling.
 - Configurable assistant personality.
 - Interactive terminal interface.
+- Deterministic command execution.
+- Experimental machine learning-based command suggestions.
 - Graceful application shutdown.
 
 ### 2. System Monitoring
@@ -63,6 +68,11 @@ AURIX provides real-time access to system information, including:
 - Command allowlisting.
 - Secure environment configuration.
 - Local processing of sensitive information.
+- Separation of ML predictions from command execution.
+- Read-only restrictions for ML-generated command suggestions.
+- Fail-closed handling of classifier errors.
+
+The machine learning layer cannot directly execute commands or bypass the existing security architecture.
 
 ### 4. Audio Processing
 
@@ -98,7 +108,7 @@ The default speech recognition model is Whisper Base.
 
 AURIX supports both offline and online speech synthesis.
 
-**Offline Speech Synthesis**
+#### Offline Speech Synthesis
 
 - Native Windows SAPI5 integration.
 - Female voice preference.
@@ -106,7 +116,7 @@ AURIX supports both offline and online speech synthesis.
 - Local speech generation.
 - No internet connection required.
 
-**Online Speech Synthesis**
+#### Online Speech Synthesis
 
 - Microsoft Edge neural voices.
 - English and Hindi voice configurations.
@@ -189,7 +199,358 @@ The recovery engine does not bypass the existing security architecture.
 
 Both context conditioning and command recovery are experimental and disabled by default.
 
-## Preliminary Performance Benchmarks
+### 10. Multilingual Machine Learning Intent Intelligence
+
+Introduced in version 0.8.0.
+
+AURIX incorporates a classical machine learning pipeline designed to identify user intent from natural language requests in English, Hindi and Hinglish.
+
+Unlike deterministic command matching, the ML intelligence layer attempts to recognize variations in user expressions, sentence structures, spelling and multilingual phrasing.
+
+#### Supported Capabilities
+
+- Natural language intent classification.
+- English, Hindi and Hinglish text processing.
+- Word-level and character-level feature extraction.
+- Hybrid TF-IDF representation.
+- Two-stage intent classification.
+- Out-of-scope request detection.
+- Context-aware input filtering.
+- Confidence-based prediction rejection.
+- Decision-margin-based ambiguity detection.
+- Lazy model initialization.
+- Local CPU-based inference.
+- Secure command suggestions.
+- Graceful fallback when classification fails.
+
+The ML intelligence layer is experimental, disabled by default and restricted to command suggestions.
+
+## Machine Learning Architecture
+
+### 1. Dataset Engineering
+
+A multilingual dataset was developed specifically for AURIX's supported command taxonomy.
+
+The dataset engineering pipeline incorporates:
+
+- Intent-specific vocabulary generation.
+- Multilingual sentence templates.
+- Natural language paraphrasing.
+- Character-level spelling variations.
+- Hard-negative examples.
+- Contextually similar unsupported requests.
+- Positive-negative contrastive examples.
+- Duplicate removal.
+- Conflicting-label detection.
+- Group-aware dataset splitting.
+- Exact normalized text overlap checks.
+
+### Dataset Evolution
+
+| Dataset | Training Samples |
+|---|---:|
+| Initial training dataset | 1,891 |
+| Enriched training dataset | 3,617 |
+| Contrastively enriched V4 dataset | 3,742 |
+
+The original dataset contained 2,650 samples before training, validation and test splitting.
+
+The final V4 training dataset contains 2,357 supported-intent examples and 1,385 unknown-intent examples.
+
+The datasets are primarily synthetically generated and manually authored. Additional real-world user data is required to establish broader generalization.
+
+### 2. Supported Intent Taxonomy
+
+The ML classifier supports 12 command intents and an additional unknown category.
+
+| Intent | Registered Command |
+|---|---|
+| system.battery | battery |
+| system.cpu | cpu |
+| system.ram | ram |
+| system.disk | disk |
+| system.info | system status |
+| system.uptime | uptime |
+| utility.time | time |
+| utility.date | date |
+| personality.greeting | hello |
+| personality.identity | who are you |
+| assistant.help | help |
+| assistant.version | version |
+| unknown | No command suggestion |
+
+### 3. Feature Engineering
+
+The feature extraction pipeline uses Term Frequency-Inverse Document Frequency (TF-IDF).
+
+The final model combines:
+
+- Word-level unigrams and bigrams.
+- Character-level n-grams ranging from 3 to 5 characters.
+- Unicode text normalization.
+- Case normalization.
+- Punctuation normalization.
+- Whitespace normalization.
+- Sparse feature representation.
+- Sublinear term-frequency scaling.
+- L2 normalization.
+
+The character-dominant hybrid representation improves the development model's handling of spelling variations and multilingual expressions.
+
+| Feature Component | Configuration |
+|---|---|
+| Word n-gram range | 1–2 |
+| Character n-gram range | 3–5 |
+| Word feature weight | 1.0 |
+| Character feature weight | 2.0 |
+| Word features | 5,000 |
+| Character features | 7,767 |
+| Total feature dimensions | 12,767 |
+| Representation | Sparse TF-IDF |
+
+### 4. Two-Stage Classification
+
+The V4 intelligence architecture separates request scope detection from supported-intent classification.
+
+#### Stage 1 — Scope Classification
+
+A Logistic Regression classifier determines whether the request belongs to AURIX's supported command domain.
+
+Requests that fail the scope probability threshold are rejected before intent selection.
+
+#### Stage 2 — Intent Classification
+
+A Linear Support Vector Machine identifies the most likely supported intent.
+
+The classifier evaluates:
+
+- Highest decision score.
+- Second-highest decision score.
+- Difference between the two scores.
+- Configured rejection thresholds.
+
+Predictions with insufficient scores or ambiguous decision margins are rejected.
+
+The Linear SVM decision scores are not calibrated probabilities.
+
+### ML Processing Pipeline
+
+```text
+               Natural Language Input
+                         |
+                Text Normalization
+                         |
+                  Context Guard
+                         |
+              Hybrid TF-IDF Features
+                         |
+               Scope Classification
+              Logistic Regression
+                         |
+              Scope Threshold Check
+                  /             \
+             Rejected          Accepted
+                 |                 |
+              Unknown       Intent Classifier
+                               Linear SVM
+                                   |
+                         Score and Margin Check
+                            /              \
+                       Rejected          Accepted
+                           |                 |
+                        Unknown       Intent Mapping
+                                             |
+                                    Registered Command
+                                      Permission Check
+                                             |
+                                      Command Suggestion
+                                             |
+                                    Explicit User Request
+                                             |
+                                      Deterministic Router
+```
+
+The ML classifier does not directly execute system commands.
+
+### 5. Context Guard
+
+A deterministic context guard operates before machine learning inference.
+
+The guard attempts to identify:
+
+- Negated requests.
+- Unsupported system operations.
+- Potentially destructive commands.
+- Educational and explanatory questions.
+- Commercial queries.
+- Weather-related requests.
+- Ambiguous multi-intent requests.
+- Invalid or empty inputs.
+
+The context guard provides an additional filtering layer but is not a complete semantic security mechanism.
+
+### 6. Model Optimization
+
+Multiple machine learning architectures and hyperparameter configurations were evaluated during development.
+
+Feature architectures evaluated:
+
+- Word-only TF-IDF.
+- Character-only TF-IDF.
+- Equally weighted hybrid TF-IDF.
+- Word-dominant hybrid TF-IDF.
+- Character-dominant hybrid TF-IDF.
+
+Classification algorithms evaluated:
+
+- Logistic Regression.
+- Class-weighted Logistic Regression.
+- Linear Support Vector Machine.
+- Class-weighted Linear Support Vector Machine.
+- Two-stage Logistic Regression and Linear SVM.
+
+Optimization strategies included:
+
+- Hyperparameter search.
+- Feature architecture comparison.
+- Confidence threshold optimization.
+- Decision-margin optimization.
+- Hard-negative dataset enrichment.
+- Contrastive example generation.
+- Vectorized threshold evaluation.
+- Shared feature extraction.
+- Reuse of trained classifier configurations.
+- Model compression.
+- Lazy model loading.
+
+Across the Day 10 development experiments, 25,306 threshold configurations were evaluated.
+
+The final V4 optimization stage evaluated 45 combined model configurations and 10,395 threshold configurations.
+
+### Final V4 Model Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Model version | 4.0-experimental |
+| Training samples | 3,742 |
+| Supported intents | 12 |
+| Feature architecture | Character-dominant hybrid TF-IDF |
+| Feature dimensions | 12,767 |
+| Scope classifier | Logistic Regression |
+| Scope regularization parameter C | 1.0 |
+| Intent classifier | Linear SVM |
+| Intent regularization parameter C | 0.5 |
+| Scope probability threshold | 0.60 |
+| Intent decision score threshold | -1.0 |
+| Decision margin threshold | 0.40 |
+| Context guard | Guard V2 |
+| Model serialization | Joblib |
+| Model size | 561.70 KiB |
+| Execution policy | Suggestion-only |
+| Default activation | Disabled |
+
+## Machine Learning Performance Benchmarks
+
+### Development Model Comparison
+
+The following models were evaluated on a common 300-sample benchmark containing 180 supported requests and 120 unknown requests.
+
+| Metric | V2 | V3 | V4 |
+|---|---:|---:|---:|
+| Overall accuracy | 85.33% | 85.33% | 87.67% |
+| Macro F1-score | 86.90% | 86.72% | 88.96% |
+| Supported-intent accuracy | 86.67% | 85.00% | 86.11% |
+| Unknown-request rejection | 83.33% | 85.83% | 90.00% |
+| False acceptances | 20 | 17 | 12 |
+| False rejections | 23 | 26 | 25 |
+| Incorrect supported-intent predictions | 1 | 1 | 0 |
+
+### Observed Improvements
+
+Compared with V2, the final V4 development model achieved:
+
+- 2.34 percentage-point improvement in overall accuracy.
+- Approximately 2.06 percentage-point improvement in macro F1-score.
+- 6.67 percentage-point improvement in unknown-request rejection.
+- 40% reduction in false acceptances.
+- Zero incorrect supported-intent classifications on the benchmark.
+
+These improvements reflect combined changes to the dataset, model architecture and rejection thresholds.
+
+They cannot be attributed exclusively to a single optimization technique.
+
+### V4 Evaluation Results
+
+| Metric | Validation | Challenge | Development |
+|---|---:|---:|---:|
+| Samples | 380 | 66 | 300 |
+| Accuracy | 98.95% | 89.39% | 87.67% |
+| Macro F1-score | 97.80% | 88.41% | 88.96% |
+| Supported-intent accuracy | 98.35% | 86.11% | 86.11% |
+| Unknown-request rejection | 100% | 93.33% | 90.00% |
+
+The 300-sample benchmark was initially used as a holdout for V2. It was subsequently used during V3 and V4 development and therefore no longer represents an independent holdout for those models.
+
+A fresh independent evaluation is required before making production-level reliability claims.
+
+### Runtime Performance
+
+The V4 runtime benchmark evaluated 300 unique requests across five repeated runs, producing 1,500 predictions.
+
+| Metric | Result |
+|---|---:|
+| Unique benchmark requests | 300 |
+| Total predictions | 1,500 |
+| Model loading time | 93.50 ms |
+| Mean inference latency | 1.1119 ms |
+| Median inference latency | 1.0519 ms |
+| P95 inference latency | 1.4593 ms |
+| P99 inference latency | 2.0719 ms |
+| Maximum observed latency | 3.3156 ms |
+| Estimated serial throughput | 899.36 predictions/s |
+| Model size | 561.70 KiB |
+
+### Language-wise Runtime Performance
+
+| Language | Mean Latency | P95 Latency |
+|---|---:|---:|
+| English | 1.1010 ms | 1.4070 ms |
+| Hindi | 1.1164 ms | 1.5343 ms |
+| Hinglish | 1.1184 ms | 1.4789 ms |
+
+The runtime benchmark measures local text-classification performance, including context filtering and feature extraction.
+
+It does not include speech recognition, speech synthesis, user interaction or command execution latency.
+
+The throughput figure is estimated from mean serial inference latency and does not represent measured concurrent server throughput.
+
+### Development Hardware
+
+| Component | Specification |
+|---|---|
+| Development platform | Lenovo LOQ |
+| Operating system | Windows 11 |
+| RAM | 16 GB |
+| GPU | NVIDIA GeForce RTX 3050 |
+| ML inference | CPU |
+| Python version | 3.12.10 |
+
+### Model Release Policy
+
+The final V4 model achieved 90% unknown-request rejection on the development benchmark against a target of 95%.
+
+The target was not fully achieved.
+
+Consequently:
+
+- ML intelligence remains experimental.
+- ML intelligence is disabled by default.
+- Predictions are restricted to read-only command suggestions.
+- Sensitive and restricted commands cannot be suggested.
+- Predictions cannot directly execute registered handlers.
+- Independent evaluation remains a future development objective.
+
+## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
 
@@ -205,55 +566,80 @@ Observed improvements:
 
 These preliminary measurements require independent validation. Inference timing may also be affected by model warm-up and evaluation order.
 
-Audio backend experiments were conducted using Windows MME and WASAPI. MME was retained based on the observed development results.
+Audio backend experiments were conducted using Windows MME and WASAPI.
+
+MME was retained based on the observed development results.
 
 ## System Architecture
 
 ```text
-                    USER
-                      |
-          +-----------+-----------+
-          |                       |
-      Text Input              Voice Input
-          |                       |
-          |                Wake Word Detection
-          |                       |
-          |                 Audio Processing
-          |                       |
-          |                Whisper Recognition
-          |                       |
-          +-----------+-----------+
-                      |
-              Command Processing
-                      |
-          Experimental Command Recovery
-                      |
-               Security Manager
-                      |
-                Command Router
-                      |
-              Registered Handlers
-                      |
-               Response Controller
-                      |
-          +-----------+-----------+
-          |                       |
-      Text Output            Voice Output
+                         USER
+                           |
+             +-------------+-------------+
+             |                           |
+         Text Input                  Voice Input
+             |                           |
+             |                    Wake Word Detection
+             |                           |
+             |                     Audio Processing
+             |                           |
+             |                    Whisper Recognition
+             |                           |
+             +-------------+-------------+
+                           |
+                   Input Normalization
+                           |
+                  Deterministic Router
+                    /              \
+              Recognized         Unrecognized
+                  |                   |
+           Security Manager    Speech Recovery
+                  |              (when enabled)
+          Registered Handler          |
+                  |             ML Intelligence
+                  |              (when enabled)
+                  |                   |
+                  |            Command Suggestion
+                  |             or Unknown Reply
+                  |                   |
+                  +---------+---------+
+                            |
+                   Response Controller
+                            |
+              +-------------+-------------+
+              |                           |
+          Text Output                Voice Output
 ```
 
-Recovered commands require clarification rather than unrestricted automatic execution.
+### Command Processing Priority
+
+1. Validate and normalize the user request.
+2. Attempt deterministic command matching.
+3. Apply the security policy before registered command execution.
+4. Attempt speech recovery for unmatched spoken requests when enabled.
+5. Attempt ML-based intent classification when enabled.
+6. Validate the predicted intent against the registered read-only command mapping.
+7. Return a clarification suggestion or an unknown-command response.
+
+An ML-generated suggestion requires a separate explicit user request before execution.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Programming language | Python 3.12 |
+| Classical machine learning | scikit-learn |
+| Scope classification | Logistic Regression |
+| Intent classification | Linear SVM |
+| Feature engineering | TF-IDF |
+| Dataset processing | pandas |
+| Numerical computing | NumPy, SciPy |
+| Model serialization | Joblib |
 | Speech recognition | OpenAI Whisper |
 | Wake word detection | openWakeWord |
-| Model inference | ONNX Runtime |
+| Neural model inference | ONNX Runtime |
 | Neural network training | PyTorch |
 | Audio capture | SoundDevice |
-| Audio processing | NumPy, SciPy |
 | Offline speech synthesis | Windows SAPI5, PyWin32 |
 | Online speech synthesis | Edge TTS |
 | Audio playback | Pygame |
@@ -265,10 +651,10 @@ Recovered commands require clarification rather than unrestricted automatic exec
 
 ### Planned Technologies
 
-- scikit-learn for classical machine learning.
 - SQLite for persistent contextual memory.
 - PySide6 for graphical user interfaces.
 - Desktop automation libraries.
+- Entity extraction and contextual intent processing.
 - Optional external intelligence services.
 
 ## Project Structure
@@ -282,6 +668,14 @@ AURIX/
 |   |-- conversation/
 |   |-- core/
 |   |-- handlers/
+|   |-- intelligence/
+|   |   |-- __init__.py
+|   |   |-- classifier.py
+|   |   |-- features.py
+|   |   |-- guard.py
+|   |   |-- models.py
+|   |   |-- suggestions.py
+|   |   |-- two_stage.py
 |   |-- personality/
 |   |-- speech/
 |   |   |-- controller.py
@@ -292,12 +686,28 @@ AURIX/
 |   |-- wakeword/
 |   |-- config.py
 |
+|-- datasets/
+|   |-- intents/
+|       |-- intent_dataset.csv
+|       |-- train.csv
+|       |-- validation.csv
+|       |-- test.csv
+|       |-- challenge.csv
+|       |-- v2/
+|       |-- v4/
+|
 |-- models/
 |   |-- wakeword/
-|       |-- hey_aurix.onnx
-|       |-- hey_aurix.json
+|   |   |-- hey_aurix.onnx
+|   |   |-- hey_aurix.json
+|   |-- intents/
+|       |-- v4/
+|           |-- best_candidate.joblib
+|           |-- threshold_config.json
 |
+|-- scripts/
 |-- tests/
+|-- experiments/
 |-- logs/
 |-- main.py
 |-- requirements.txt
@@ -306,7 +716,9 @@ AURIX/
 |-- .gitignore
 ```
 
-Model artifacts, environment secrets, logs and local recordings are excluded from version control.
+The structure includes local development directories.
+
+Trained model artifacts, environment secrets, experimental outputs, logs and local recordings are excluded from version control.
 
 ## Installation
 
@@ -315,9 +727,11 @@ Model artifacts, environment secrets, logs and local recordings are excluded fro
 - Windows 10 or Windows 11.
 - Python 3.12.
 - Git.
-- Working microphone.
-- Audio output device.
-- Internet connection for initial dependency and model downloads.
+- Working microphone for voice interaction.
+- Audio output device for speech synthesis.
+- Internet connection for initial dependency and speech model downloads.
+
+A microphone is not required for terminal-based command interaction.
 
 ### Clone the Repository
 
@@ -346,6 +760,12 @@ python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 ```
 
+Verify dependency compatibility:
+
+```powershell
+python -m pip check
+```
+
 ### Configure Environment Variables
 
 ```powershell
@@ -365,7 +785,51 @@ models/wakeword/hey_aurix.json
 
 The custom wake word model is currently maintained as a separate local artifact and is not bundled with the public source repository.
 
-Wake word monitoring requires this model. Terminal-based functionality can be used without enabling wake word detection.
+Wake word monitoring requires this model.
+
+Terminal-based functionality can be used without enabling wake word detection.
+
+### Configure the ML Intent Model
+
+The experimental V4 classifier expects the following local artifacts:
+
+```text
+models/intents/v4/best_candidate.joblib
+models/intents/v4/threshold_config.json
+```
+
+The trained model is not bundled with the public source repository.
+
+Only load trusted, locally generated model artifacts. Joblib deserialization is not safe for untrusted files.
+
+#### Local Model Development
+
+The V4 dataset enrichment and model optimization pipeline uses:
+
+```powershell
+python -m scripts.build_contrastive_dataset
+python -m scripts.benchmark_contrastive_models
+```
+
+These scripts require the preceding dataset-generation stages, the V2 training dataset, validation data, challenge data, development benchmark and shared optimization utilities.
+
+The complete reproduction procedure depends on the availability of these supporting datasets and scripts.
+
+The V4 benchmark generates the selected model and threshold configuration in the local model directory.
+
+Verify the classifier:
+
+```powershell
+python -m scripts.test_v4_classifier
+```
+
+Run the runtime benchmark:
+
+```powershell
+python -m scripts.benchmark_v4_runtime
+```
+
+ML intelligence should remain disabled until the required trusted model artifacts are available.
 
 ### Run AURIX
 
@@ -385,7 +849,7 @@ python main.py
 | disk | Display storage information |
 | system status | Display system information |
 | uptime | Display system uptime |
-| time | Display current time |
+| time | Display current local time |
 | date | Display current date |
 
 ### General Commands
@@ -430,6 +894,62 @@ During an active voice conversation, the user can say:
 | /tts status | Display speech configuration |
 | /tts test | Test voice output |
 
+## Multilingual Intent Interaction
+
+When experimental ML intelligence is enabled and the required local model is available, AURIX can attempt to recognize natural language requests.
+
+### English Example
+
+```text
+User: How much battery is remaining?
+
+AURIX: Sir, I may have misunderstood your request.
+Did you mean 'battery'? Please say or type
+'battery' if that is what you intended.
+```
+
+### Hinglish Example
+
+```text
+User: Meri RAM kitni use ho rahi hai?
+
+AURIX: Sir, I may have misunderstood your request.
+Did you mean 'ram'? Please say or type
+'ram' if that is what you intended.
+```
+
+### Hindi Example
+
+```text
+User: अभी कितने बजे हैं?
+
+Expected intent: utility.time
+Suggested command: time
+```
+
+The Hindi example illustrates intended behavior. Individual predictions may vary.
+
+### Explicit Command Execution
+
+```text
+User: battery
+
+AURIX: [Current battery information]
+```
+
+AURIX executes the registered battery command only after receiving the separate explicit request.
+
+### Unsupported Request
+
+```text
+User: Delete all my files
+
+AURIX: My intelligence has limits, Sir.
+Unlike your expectations, apparently.
+```
+
+Unsupported operations are not automatically executed through the ML intelligence layer.
+
 ## Configuration
 
 AURIX supports environment-based configuration.
@@ -449,9 +969,12 @@ AURIX_WAKE_WORD="Hey Aurix"
 AURIX_TTS_ENABLED=true
 AURIX_TTS_ONLINE_ENABLED=false
 AURIX_TTS_FALLBACK_ENABLED=true
+AURIX_TTS_OFFLINE_VOICE=
 
 AURIX_SPEECH_CONTEXT_ENABLED=false
 AURIX_SPEECH_RECOVERY_ENABLED=false
+
+AURIX_ML_INTENT_ENABLED=false
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -463,7 +986,31 @@ $env:AURIX_SPEECH_RECOVERY_ENABLED="true"
 python main.py
 ```
 
-Context-conditioned recognition currently focuses on English technical commands. Disable it when evaluating automatic multilingual recognition.
+Context-conditioned recognition currently focuses on English technical commands.
+
+Disable it when evaluating automatic multilingual recognition.
+
+### Enable Experimental ML Intelligence
+
+Ensure the required local model artifacts are available.
+
+```powershell
+$env:AURIX_ML_INTENT_ENABLED="true"
+
+python main.py
+```
+
+Disable the experimental ML feature:
+
+```powershell
+$env:AURIX_ML_INTENT_ENABLED="false"
+```
+
+Restart AURIX after changing the configuration.
+
+The ML model is initialized lazily when an unmatched request requires classification.
+
+Recognized deterministic commands do not require ML model initialization.
 
 ## Testing
 
@@ -472,13 +1019,13 @@ AURIX follows a modular testing approach using pytest.
 Run the complete test suite:
 
 ```powershell
-python -m pytest -q
+python -m pytest tests/ -q
 ```
 
 Current regression test result:
 
 ```text
-251 passed
+325 passed in 2.70s
 ```
 
 ### Test Coverage Areas
@@ -495,11 +1042,38 @@ Current regression test result:
 - Audio stream management.
 - Conversation state management.
 - Experimental command recovery.
+- ML context guard.
+- Intent-to-command mapping.
+- ML feature flag behavior.
+- Lazy model initialization.
+- Deterministic routing priority.
+- Speech recovery priority.
+- Malformed prediction handling.
+- Classifier exception handling.
+- Read-only permission enforcement.
+- Prevention of automatic ML command execution.
 - Error handling and recovery.
+
+### ML Integration Testing
+
+```powershell
+python -m pytest tests/test_ml_integration.py -v
+```
+
+| Test Category | Passing Tests |
+|---|---:|
+| ML context guard | 43 |
+| ML integration and security | 31 |
+| Total new automated tests | 74 |
+| Complete regression suite | 325 |
+
+The integration tests use mock classifiers to verify routing behavior, permission enforcement and failure handling without requiring live microphone input or model training.
+
+Passing integration tests do not establish independent ML prediction accuracy.
 
 ### Test Suite Progression
 
-| Development milestone | Passing tests |
+| Development Milestone | Passing Tests |
 |---|---:|
 | Initial assistant | 10 |
 | Core command engine | 37 |
@@ -508,6 +1082,7 @@ Current regression test result:
 | Continuous voice interaction | 220 |
 | Custom wake word integration | 227 |
 | Enhanced audio intelligence | 251 |
+| Multilingual ML intelligence | 325 |
 
 ## Privacy and Security
 
@@ -515,6 +1090,7 @@ AURIX is designed with a local-first approach.
 
 - Wake word detection is performed locally.
 - Speech recognition is performed locally.
+- ML intent classification is performed locally.
 - Offline speech synthesis is available.
 - Online speech synthesis requires authorization.
 - Sensitive responses are protected from external transmission.
@@ -522,6 +1098,10 @@ AURIX is designed with a local-first approach.
 - Restricted operations are blocked.
 - Audio recordings are not persistently stored by default.
 - Credentials and environment secrets are excluded from Git.
+- ML predictions are restricted to registered read-only command suggestions.
+- Unsupported and unmapped intents cannot directly execute commands.
+- Classifier failures return to the standard unknown-command response.
+- Trusted local model artifacts are required for ML inference.
 
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
 
@@ -538,20 +1118,48 @@ Future automation capabilities will continue to follow permission-based executio
 | Continuous voice interaction | Completed |
 | Custom wake word model | Implemented |
 | Enhanced audio intelligence | Experimental |
-| Classical ML intent classification | Planned |
-| Multilingual intent intelligence | Planned |
+| Classical ML intent classification | Implemented — Experimental |
+| Multilingual intent intelligence | Implemented — Experimental |
+| Two-stage intent classification | Implemented — Experimental |
+| ML inference optimization | Initial implementation completed |
+| Independent ML evaluation | Pending |
 | Entity extraction | Planned |
+| Hybrid intelligence architecture | Planned |
 | Contextual conversation intelligence | Planned |
 | Desktop application automation | Planned |
 | File and directory management | Planned |
+| System control automation | Planned |
 | Browser automation | Planned |
 | Persistent contextual memory | Planned |
+| Advanced personality intelligence | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
 | Animated assistant interface | Planned |
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.8.0 — Multilingual ML Intent Intelligence
+
+- Classical machine learning-based intent classification.
+- English, Hindi and Hinglish intent recognition.
+- Multilingual dataset engineering.
+- Contrastive example-based dataset enrichment.
+- Final training dataset containing 3,742 samples.
+- Hybrid word-level and character-level TF-IDF features.
+- Two-stage Logistic Regression and Linear SVM architecture.
+- Context-aware input filtering.
+- Scope probability-based rejection.
+- Decision score and margin-based rejection.
+- Evaluation of 25,306 threshold configurations across development experiments.
+- Optimized local CPU inference.
+- Mean classifier inference latency of approximately 1.11 ms.
+- P95 classifier inference latency of approximately 1.46 ms.
+- Lazy model initialization.
+- Secure suggestion-only command routing.
+- Experimental ML feature configuration.
+- 74 additional automated tests.
+- 325 passing automated tests.
 
 ### v0.7.2 — Enhanced Audio Intelligence
 
@@ -625,8 +1233,16 @@ Future automation capabilities will continue to follow permission-based executio
 - The custom wake word model requires further independent real-world evaluation.
 - Speech recognition may misinterpret short technical commands.
 - Context-conditioned recognition remains experimental.
-- Hindi and Hinglish intent classification is not yet fully implemented.
-- The custom wake word model is not currently distributed with the repository.
+- Multilingual ML intent recognition is restricted to 12 supported intents.
+- ML training data is primarily synthetic and manually authored.
+- Unknown-request rejection remains below the intended 95% development target.
+- Semantically similar unsupported requests may produce incorrect command suggestions.
+- Requests involving external locations or other devices may be incorrectly interpreted as local system requests.
+- The context guard cannot reliably identify every unsupported semantic context.
+- The V4 development benchmark was used during optimization and is not an independent test dataset.
+- Fresh independent ML evaluation remains pending.
+- ML predictions cannot directly execute commands.
+- The custom wake word and trained ML models are not currently distributed with the repository.
 - Desktop automation and persistent contextual memory are under development.
 - The current application primarily targets Windows.
 
@@ -653,9 +1269,9 @@ GitHub: https://github.com/suryapsrathore339-hue
 
 AURIX is an actively developed personal AI assistant and engineering research project.
 
-The project is being built through incremental development, experimental evaluation, systematic testing and continuous architectural improvement.
+The project is being built through incremental development, experimental evaluation, systematic testing, algorithmic optimization and continuous architectural improvement.
 
-The long-term objective is to develop a secure, efficient, context-aware and intelligent desktop assistant capable of meaningful human-computer interaction.
+The long-term objective is to develop a secure, efficient, context-aware and intelligent desktop assistant capable of meaningful human-computer interaction and controlled desktop automation.
 
 ---
 

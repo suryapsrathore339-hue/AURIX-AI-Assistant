@@ -1,0 +1,301 @@
+﻿text,intent,language
+Book a railway ticket,unknown,en
+Koi achhi si poem suna do,unknown,hinglish
+What assistance can I obtain from you,assistant.help,en
+बैटरी का ताजा आंकड़ा दीजिए,system.battery,hi
+कल का तापमान कितना रहेगा,unknown,hi
+मुझे एक कविता सुनाइए,unknown,hi
+Start playing my favorite song,unknown,en
+Display the current date on the calendar,utility.date,en
+लैपटॉप की बैटरी का प्रतिशत दिखाइए,system.battery,hi
+Apna installed version number bataiye,assistant.version,hinglish
+स्क्रीन की चमक कम करो,unknown,hi
+Meri disk ka consumption dikhao,system.disk,hinglish
+Tell me the battery level and the date,unknown,en
+Report the unused space on my computer drive,system.disk,en
+Recommend a memory module for gaming,unknown,en
+कौन सा प्रोसेसर गेमिंग के लिए अच्छा है,unknown,hi
+Gaming ke liye best RAM suggest karo,unknown,hinglish
+The computer started automatically yesterday,unknown,en
+Mere assistant ka naam kya hua,personality.identity,hinglish
+Report your installed software version,assistant.version,en
+Give me the elapsed duration since startup,system.uptime,en
+आज की पूरी तारीख दीजिए,utility.date,hi
+गेमिंग के लिए कौन सी रैम अच्छी है,unknown,hi
+मेरे भाई ने नया कंप्यूटर लिया,unknown,hi
+Abhi ghadi mein kya baj raha hai,utility.time,hinglish
+Kitne GB RAM use ho rahe,system.ram,hinglish
+Documents dusri drive mein move karo,unknown,hinglish
+France ke president ka naam batao,unknown,hinglish
+आपकी सुविधाओं का विवरण बताइए,assistant.help,hi
+मेरे डेस्कटॉप की तस्वीर लो,unknown,hi
+Give me a processor workload reading,system.cpu,en
+Tumse kya kya assistance mil sakti hai,assistant.help,hinglish
+Read the available physical memory,system.ram,en
+सीपीयू की वर्तमान रीडिंग दीजिए,system.cpu,hi
+Who is the president of France,unknown,en
+Calendar ki current date dikha do,utility.date,hinglish
+चार्ज का वर्तमान स्तर बताइए,system.battery,hi
+Read the clock for me please,utility.time,en
+Display the remaining storage capacity,system.disk,en
+Is machine ki hardware details chahiye,system.info,hinglish
+Tell me the exact time right now,utility.time,en
+Report the current session uptime,system.uptime,en
+Mera laptop baar baar hang ho raha,unknown,hinglish
+Give me an overview of this computer,system.info,en
+For how many hours has this machine been running,system.uptime,en
+Show the technical details of this device,system.info,en
+सुबह छह बजे का अलार्म लगाओ,unknown,hi
+एक जन्मदिन का संदेश लिखिए,unknown,hi
+आज कौन सी दिनांक लिखनी है,utility.date,hi
+कोई अच्छी फिल्म सुझाइए,unknown,hi
+My laptop battery lasts only an hour,unknown,en
+आपका परिचय क्या है,personality.identity,hi
+वाईफाई बंद कर दीजिए,unknown,hi
+How much time has passed since the last boot,system.uptime,en
+Bluetooth headphones ka charge batao,unknown,hinglish
+Desktop ka screenshot le lo,unknown,hinglish
+जरा अभी का समय बता दीजिए,utility.time,hi
+Could you announce the present time,utility.time,en
+What causes thunderstorms,unknown,en
+Abhi CPU kitna busy chal raha,system.cpu,hinglish
+बादल कैसे बनते हैं,unknown,hi
+Local drive ki free space reading do,system.disk,hinglish
+अभी कितनी बैटरी शेष है,system.battery,hi
+Compare two different laptop brands,unknown,en
+अपनी रिलीज संख्या बताइए,assistant.version,hi
+Report the amount of occupied RAM,system.ram,en
+प्रोसेसर के उपयोग का प्रतिशत बताओ,system.cpu,hi
+गणित के सवाल में मेरी सहायता करो,unknown,hi
+Storage ka remaining capacity bataiye,system.disk,hinglish
+Calculate the square root of eighty one,unknown,en
+Give me today's numerical date,utility.date,en
+आपकी सुबह मंगलमय हो,personality.greeting,hi
+इस वाक्य का अंग्रेजी अनुवाद करो,unknown,hi
+Predict tomorrow's temperature,unknown,en
+आपसे मिलकर प्रसन्नता हुई,personality.greeting,hi
+Meri purani photo dhundh do,unknown,hinglish
+इस मशीन के चलने की अवधि दिखाइए,system.uptime,hi
+सिस्टम का वर्तमान अपटाइम दीजिए,system.uptime,hi
+मेरे लैपटॉप की तकनीकी जानकारी दीजिए,system.info,hi
+Virtual memory ka matlab kya hai,unknown,hinglish
+Mujhe capabilities ki list chahiye,assistant.help,hinglish
+Tell me which requests you can handle,assistant.help,en
+How occupied is the central processor,system.cpu,en
+Hello there good to see you,personality.greeting,en
+Display the operating duration of this computer,system.uptime,en
+कैलेंडर में आज की तारीख दिखाओ,utility.date,hi
+Kaunsi date likhun aaj,utility.date,hinglish
+System specifications ka overview do,system.info,hinglish
+Read the current processor utilization,system.cpu,en
+Laptop ka charge level dikha do,system.battery,hinglish
+Set an alarm for six in the morning,unknown,en
+Zara current waqt bataiye,utility.time,hinglish
+कंप्यूटर के हार्डवेयर का विवरण दीजिए,system.info,hi
+कंप्यूटर की गति बढ़ाने का तरीका बताओ,unknown,hi
+अभी कितनी रैम व्यस्त है,system.ram,hi
+Is the CPU particularly busy right now,system.cpu,en
+Apne software ka version dikha dena,assistant.version,hinglish
+Assistant sahab apni identity bataiye,personality.identity,hinglish
+Subah chhe baje alarm laga dena,unknown,hinglish
+इस मशीन की कॉन्फिगरेशन बताओ,system.info,hi
+भारत की राजधानी क्या है,unknown,hi
+मेरे सिस्टम की विशेषताएं दिखाइए,system.info,hi
+How much working memory remains available,system.ram,en
+The storage device makes strange noises,unknown,en
+In dono laptops ko compare karo,unknown,hinglish
+दो लैपटॉप की तुलना कीजिए,unknown,hi
+अपना परिचय दीजिए,personality.identity,hi
+Display the percentage of CPU being used,system.cpu,en
+Should I upgrade to a faster processor,unknown,en
+इस वक्त कितने बजे हुए हैं,utility.time,hi
+Hello ji kaise ho aap,personality.greeting,hinglish
+Laptop itna heat kyun ho raha,unknown,hinglish
+PC ka running duration dikha do,system.uptime,hinglish
+वर्चुअल मेमोरी का अर्थ क्या है,unknown,hi
+पहली इलेक्ट्रॉनिक गणना मशीन किस वर्ष बनाई गई थी,unknown,hi
+Aaj ki dinank bataiye,utility.date,hinglish
+Tum kis naam se jaane jaate ho,personality.identity,hinglish
+Tokyo mein abhi kitne baje hain,unknown,hinglish
+Turn the screen brightness down,unknown,en
+Why is my laptop heating up,unknown,en
+Drive kitni bhar chuki hai,system.disk,hinglish
+आपका स्थापित सॉफ्टवेयर संस्करण क्या है,assistant.version,hi
+My phone has stopped charging,unknown,en
+Display the AURIX version identifier,assistant.version,en
+May I know the name of my assistant,personality.identity,en
+स्वतंत्रता दिवस कब मनाया जाता है,unknown,hi
+खाली मेमोरी का विवरण दिखाओ,system.ram,hi
+आपको मेरा सादर नमस्कार,personality.greeting,hi
+Remind me about my assignment,unknown,en
+Train ticket book karwa do,unknown,hinglish
+Tell me your own identity,personality.identity,en
+वर्तमान दिनांक क्या है,utility.date,hi
+Tell me your present release number,assistant.version,en
+Aaj wali numerical date chahiye,utility.date,hinglish
+Screen brightness kam kar do,unknown,hinglish
+Aaj raat ke liye movie suggest karo,unknown,hinglish
+अपने उपलब्ध कार्यों की सूची दीजिए,assistant.help,hi
+AURIX ka build identifier dikhao,assistant.version,hinglish
+Current release number chahiye,assistant.version,hinglish
+Give me the present charge reading,system.battery,en
+Aaj calendar mein kya date hai,utility.date,hinglish
+मेरे सामने कौन सा सहायक है,personality.identity,hi
+Tumhara software revision kya hai,assistant.version,hinglish
+Greetings my helpful companion,personality.greeting,en
+My friend has sixteen gigabytes of RAM,unknown,en
+Mere phone ki battery bahut jaldi drain hoti,unknown,hinglish
+ऑरिक्स आपको शुभ संध्या,personality.greeting,hi
+Mere PC ka complete system overview do,system.info,hinglish
+Zara CPU ki reading nikalna,system.cpu,hinglish
+लैपटॉप कितने घंटे से चालू है,system.uptime,hi
+Birthday invitation likh do,unknown,hinglish
+Which date should I write today,utility.date,en
+मेरे मित्र के पास सोलह जीबी रैम है,unknown,hi
+मुझे उपलब्ध सहायता के विकल्प दिखाओ,assistant.help,hi
+Assignments ke liye folder bana do,unknown,hinglish
+मेरा लैपटॉप बार बार अटकता है,unknown,hi
+लैपटॉप बहुत गर्म हो रहा है,unknown,hi
+इस कंप्यूटर का पूरा विवरण दिखाइए,system.info,hi
+Take a screenshot of my desktop,unknown,en
+Last boot se kitna waqt hua,system.uptime,hinglish
+What date was independence declared,unknown,en
+आपसे कौन कौन से काम लिए जा सकते हैं,assistant.help,hi
+Kitni battery remaining hai boss,system.battery,hinglish
+रैम के उपयोग का आंकड़ा दीजिए,system.ram,hi
+Processor kitne percent use ho raha,system.cpu,hinglish
+मुझे अपनी पहचान बताइए,personality.identity,hi
+Cricket wala joke suna do,unknown,hinglish
+पायथन का नया संस्करण कौन सा है,unknown,hi
+अपने सॉफ्टवेयर का संस्करण बताइए,assistant.version,hi
+डिस्क पर उपलब्ध स्थान कितना है,system.disk,hi
+घड़ी का वर्तमान समय बताइए,utility.time,hi
+What does virtual memory mean,unknown,en
+बैटरी गर्म होने से क्या होता है,unknown,hi
+Available physical memory dikhao,system.ram,hinglish
+Startup se ab tak ka duration kya hai,system.uptime,hinglish
+क्रिकेट का कोई चुटकुला सुनाओ,unknown,hi
+By which name are you known,personality.identity,en
+Processor utilization dikha dena,system.cpu,hinglish
+Independence day kab manate hain,unknown,hinglish
+आप किस नाम से जाने जाते हैं,personality.identity,hi
+Create a folder for my assignments,unknown,en
+Will my laptop need charging soon,system.battery,en
+Japan ki capital kya hai,unknown,hinglish
+Badal kaise bante hain,unknown,hinglish
+Clock par abhi kya time dikh raha,utility.time,hinglish
+क्या कंप्यूटर इंसानों की तरह सोचते हैं,unknown,hi
+भारत के पहले राष्ट्रपति कौन थे,unknown,hi
+ऑरिक्स का वर्तमान संस्करण नंबर दिखाओ,assistant.version,hi
+घड़ी देखकर वक्त बताओ,utility.time,hi
+कंप्यूटर में उपलब्ध रैम कितनी है,system.ram,hi
+Display the specifications of my machine,system.info,en
+List the functions you currently support,assistant.help,en
+मेरा पसंदीदा गाना चलाओ,unknown,hi
+Find my missing photograph,unknown,en
+मेरी पुरानी तस्वीर ढूंढो,unknown,hi
+Abhi battery percentage kya chal raha,system.battery,hinglish
+Maths homework mein help kar do,unknown,hinglish
+Pachaas ka square calculate karo,unknown,hinglish
+CPU ka present workload kya hai,system.cpu,hinglish
+I wonder whether computers can dream,unknown,en
+Display the current battery reserve,system.battery,en
+Hey there my digital friend,personality.greeting,en
+Give me the current memory utilization,system.ram,en
+Tell me a cricket joke,unknown,en
+Apni supported facilities bataiye,assistant.help,hinglish
+Which processor is better for gaming,unknown,en
+Computer kisne invent kiya tha,unknown,hinglish
+Who exactly is speaking to me,personality.identity,en
+Report the configuration of this laptop,system.info,en
+Introduce yourself to me please,personality.identity,en
+मेरे साथी आपको नमस्ते,personality.greeting,hi
+Mere bhai ne naya PC liya hai,unknown,hinglish
+मेरे लैपटॉप में बची हुई बैटरी दिखाओ,system.battery,hi
+Laptop ki technical details dikhao,system.info,hinglish
+Computer ki speed badhane ka tarika batao,unknown,hinglish
+Summarize my computer hardware information,system.info,en
+Memory ka current utilization bataiye,system.ram,hinglish
+Wireless connection disable kar do,unknown,hinglish
+आप किन आदेशों को संभाल सकते हैं,assistant.help,hi
+Abhi RAM ka consumption kitna hai,system.ram,hinglish
+Wonderful evening to you AURIX,personality.greeting,en
+Assignment ki yaad dila dena,unknown,hinglish
+I need assistance with my mathematics homework,unknown,en
+Give me a guide to your capabilities,assistant.help,en
+अभी सीपीयू पर कितना काम है,system.cpu,hi
+Gaming ke liye konsa processor sahi rahega,unknown,hinglish
+आज की कैलेंडर वाली तारीख बताइए,utility.date,hi
+पिछली बार चालू होने से अब तक का समय बताओ,system.uptime,hi
+Can a battery explode from overheating,unknown,en
+Tell me the time in Tokyo,unknown,en
+रैम की वर्तमान खपत बताइए,system.ram,hi
+मेरे लिए नया फोल्डर बनाओ,unknown,hi
+Kal laptop apne aap start hua tha,unknown,hinglish
+बैटरी और तारीख दोनों बताओ,unknown,hi
+Switch off the wireless connection,unknown,en
+Mere laptop ki battery reading do,system.battery,hinglish
+How full is my local drive,system.disk,en
+Let me know what the clock says,utility.time,en
+Mere dost ke paas 32 GB RAM hai,unknown,hinglish
+पचास का वर्ग निकालिए,unknown,hi
+Kal temperature kitna rahega,unknown,hinglish
+Move the documents to another drive,unknown,en
+Kaunse requests handle kar sakte ho,assistant.help,hinglish
+Meri RAM ki reading nikal do,system.ram,hinglish
+Check the charge on my Bluetooth headphones,unknown,en
+Apna introduction de sakte ho,personality.identity,hinglish
+Translate this sentence into French,unknown,en
+मेरे फोन की बैटरी जल्दी खत्म होती है,unknown,hi
+कल कंप्यूटर अपने आप चालू हुआ,unknown,hi
+Is there much battery power remaining,system.battery,en
+Read today's calendar date aloud,utility.date,en
+स्टोरेज की वर्तमान खपत बताओ,system.disk,hi
+Shubh sandhya mere saathi,personality.greeting,hinglish
+Read the remaining battery percentage,system.battery,en
+Badiya wali good morning AURIX,personality.greeting,hinglish
+Local time ki reading de do,utility.time,hinglish
+Read the available space on this machine,system.disk,en
+कंप्यूटर चालू हुए कितना वक्त बीता,system.uptime,hi
+Who invented the first computer,unknown,en
+Display my RAM consumption figures,system.ram,en
+Give me the current local clock reading,utility.time,en
+मेरी ड्राइव कितनी भरी हुई है,system.disk,hi
+दस्तावेज दूसरी ड्राइव में भेजो,unknown,hi
+Bacha hua charge check karoge,system.battery,hinglish
+Current session ka uptime bataiye,system.uptime,hinglish
+Which software build are you using,assistant.version,en
+Python ka latest version konsa hai,unknown,hinglish
+Arey AURIX namaste ji,personality.greeting,hinglish
+Battery overheat hone se kya hota,unknown,hinglish
+रेल का टिकट बुक करो,unknown,hi
+डिस्क में शेष क्षमता दिखाइए,system.disk,hi
+कंप्यूटर की खाली स्टोरेज दिखाइए,system.disk,hi
+ऑरिक्स का बिल्ड नंबर दीजिए,assistant.version,hi
+Write a birthday invitation,unknown,en
+Battery aur aaj ki date dono bata dena,unknown,hinglish
+Sing something cheerful for me,unknown,en
+What is your installed revision number,assistant.version,en
+Kitne GB storage available hain,system.disk,hinglish
+Give me the disk occupancy figures,system.disk,en
+मुझे परीक्षा की याद दिलाना,unknown,hi
+लंदन में अभी कितना समय है,unknown,hi
+सीपीयू कितना व्यस्त चल रहा है,system.cpu,hi
+Tumhare available commands dikhao,assistant.help,hinglish
+Mera favourite song chala do,unknown,hinglish
+Find a good movie for tonight,unknown,en
+मेरी घड़ी में कितनी बैटरी बची है,unknown,hi
+Apne baare mein introduction do,personality.identity,hinglish
+Namaskar mere digital dost,personality.greeting,hinglish
+Show me your available command options,assistant.help,en
+वर्तमान स्थानीय समय क्या है,utility.time,hi
+Laptop ko chalu hue kitne ghante hue,system.uptime,hinglish
+What is the latest version of Python,unknown,en
+A very pleasant morning to you,personality.greeting,en
+Kya computer sapne dekh sakta hai,unknown,hinglish
+प्रोसेसर का वर्तमान उपयोग दिखाइए,system.cpu,hi
+Tell me the capital of Japan,unknown,en
+Mere computer ka configuration bataiye,system.info,hinglish
+Tell me the present calendar date,utility.date,en
+Is sentence ko French mein translate karo,unknown,hinglish
+Is samay kitne baj rahe hain,utility.time,hinglish

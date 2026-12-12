@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.7.2"
+    version: str = "0.8.0"
 
     environment: str = "development"
     debug: bool = False
@@ -60,6 +60,7 @@ class Config:
     speech_sample_rate: int = 16000
     speech_context_enabled: bool = False
     speech_recovery_enabled: bool = False
+    ml_intent_enabled: bool = False
 
     # Text-to-speech configuration
 
@@ -151,6 +152,11 @@ class Config:
         if not isinstance(self.debug, bool):
             raise ConfigurationError(
                 "Debug must be a Boolean."
+            )
+
+        if not isinstance(self.ml_intent_enabled, bool):
+            raise ConfigurationError(
+                "ML intent flag must be a Boolean."
             )
 
         if self.environment == "production" and self.debug:
@@ -341,7 +347,10 @@ class Config:
 
             api_key=os.getenv(
                 "AURIX_API_KEY", ""
-            )
+            ),
+            ml_intent_enabled=parse_bool(
+                os.getenv("AURIX_ML_INTENT_ENABLED", "false")
+            ),
         )
 
 

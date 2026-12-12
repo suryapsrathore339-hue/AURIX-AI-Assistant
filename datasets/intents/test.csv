@@ -1,0 +1,380 @@
+﻿text,intent,language,template_id,source
+बैटरी की स्थिति बताओ,system.battery,hi,system.battery:hi:request:0,synthetic
+kya tum storage ka status bata sakte ho,system.disk,hinglish,system.disk:hinglish:request:8,synthetic
+please check current time,utility.time,en,utility.time:en:request:8,synthetic
+aaj ki tarikh check karo,utility.date,hinglish,utility.date:hinglish:request:2,synthetic
+display available memory,system.ram,en,system.ram:en:request:2,synthetic
+do not check available storage,unknown,en,unknown:system.disk:en:negative:0,synthetic
+disk capacity please,system.disk,en,system.disk:en:request:13,synthetic
+system ka uptime ka concept samjhao,unknown,hinglish,unknown:system.uptime:hinglish:negative:5,synthetic
+display RAM consumption,system.ram,en,system.ram:en:request:2,synthetic
+CPU ka usage batao,system.cpu,hinglish,system.cpu:hinglish:request:0,synthetic
+मुझे वर्तमान समय दिखाओ,utility.time,hi,utility.time:hi:request:6,synthetic
+mujhe AURIX ka version batao,assistant.version,hinglish,assistant.version:hinglish:request:4,synthetic
+mere files delete karo,unknown,hinglish,unknown:hinglish:manual:0,synthetic
+could you show CPU usage,system.cpu,en,system.cpu:en:request:7,synthetic
+do not check current version,unknown,en,unknown:assistant.version:en:negative:0,synthetic
+I don't need available storage,unknown,en,unknown:system.disk:en:negative:7,synthetic
+AURIX battery ka charge batao,system.battery,hinglish,system.battery:hinglish:request:6,synthetic
+write an article about present time,unknown,en,unknown:utility.time:en:negative:5,synthetic
+display help menu,assistant.help,en,assistant.help:en:request:2,synthetic
+disk ka usage mat dikhao,unknown,hinglish,unknown:system.disk:hinglish:negative:4,synthetic
+I am learning about current time,unknown,en,unknown:utility.time:en:negative:4,synthetic
+display device running time,system.uptime,en,system.uptime:en:request:2,synthetic
+never display today's date,unknown,en,unknown:utility.date:en:negative:2,synthetic
+aaj ka din check karo,utility.date,hinglish,utility.date:hinglish:request:2,synthetic
+आज की तारीख बताओ,utility.date,hi,utility.date:hi:request:0,synthetic
+AURIX disk ki space batao,system.disk,hinglish,system.disk:hinglish:request:6,synthetic
+मुझे अभी का समय दिखाओ,utility.time,hi,utility.time:hi:request:6,synthetic
+system kab se chalu hai ka concept samjhao,unknown,hinglish,unknown:system.uptime:hinglish:negative:5,synthetic
+I am learning about storage utilization,unknown,en,unknown:system.disk:en:negative:4,synthetic
+show AURIX version,assistant.version,en,assistant.version:en:request:1,synthetic
+mujhe memory ka status dekhna hai,system.ram,hinglish,system.ram:hinglish:request:9,synthetic
+आज का दिन दिखाओ,utility.date,hi,utility.date:hi:request:1,synthetic
+explain the concept of present time,unknown,en,unknown:utility.time:en:negative:6,synthetic
+current time mat batao,unknown,hinglish,unknown:utility.time:hinglish:negative:0,synthetic
+I don't need disk usage,unknown,en,unknown:system.disk:en:negative:7,synthetic
+show me supported commands,assistant.help,en,assistant.help:en:request:14,synthetic
+I want to know battery level,system.battery,en,system.battery:en:request:9,synthetic
+version number,assistant.version,en,assistant.version:en:request:12,synthetic
+display memory status,system.ram,en,system.ram:en:request:2,synthetic
+I am learning about battery charge,unknown,en,unknown:system.battery:en:negative:4,synthetic
+अभी कितने बजे हैं की जांच मत करो,unknown,hi,unknown:utility.time:hi:negative:2,synthetic
+explain the concept of current time,unknown,en,unknown:utility.time:en:negative:6,synthetic
+I want to know CPU usage,system.cpu,en,system.cpu:en:request:9,synthetic
+tell me time right now,utility.time,en,utility.time:en:request:3,synthetic
+क्या तुम सॉफ्टवेयर का संस्करण बता सकते हो,assistant.version,hi,assistant.version:hi:request:5,synthetic
+mujhe aaj ka din batao,utility.date,hinglish,utility.date:hinglish:request:4,synthetic
+what is computer specifications,system.info,en,system.info:en:request:5,synthetic
+battery ka level show karo,system.battery,hinglish,system.battery:hinglish:request:3,synthetic
+मुझे प्रोसेसर का उपयोग नहीं चाहिए,unknown,hi,unknown:system.cpu:hi:negative:3,synthetic
+zara aaj ki tarikh check karo,utility.date,hinglish,utility.date:hinglish:request:7,synthetic
+do not check assistant version,unknown,en,unknown:assistant.version:en:negative:0,synthetic
+do not check software version,unknown,en,unknown:assistant.version:en:negative:0,synthetic
+बैटरी का चार्ज बताओ,system.battery,hi,system.battery:hi:request:0,synthetic
+I am learning about remaining battery,unknown,en,unknown:system.battery:en:negative:4,synthetic
+commands ki list check karo,assistant.help,hinglish,assistant.help:hinglish:request:2,synthetic
+could you show command list,assistant.help,en,assistant.help:en:request:7,synthetic
+mujhe aaj ki tarikh batao,utility.date,hinglish,utility.date:hinglish:request:4,synthetic
+computer ka uptime ka concept samjhao,unknown,hinglish,unknown:system.uptime:hinglish:negative:5,synthetic
+do not check AURIX version,unknown,en,unknown:assistant.version:en:negative:0,synthetic
+कृपया वर्तमान तारीख बताओ,utility.date,hi,utility.date:hi:request:4,synthetic
+show current version,assistant.version,en,assistant.version:en:request:1,synthetic
+show version number,assistant.version,en,assistant.version:en:request:1,synthetic
+available commands check karo,assistant.help,hinglish,assistant.help:hinglish:request:2,synthetic
+processor ka status batao,system.cpu,hinglish,system.cpu:hinglish:request:0,synthetic
+मैं आपको क्या बुलाऊं,personality.identity,hi,personality.identity:hi:direct:6,synthetic
+disk usage please,system.disk,en,system.disk:en:request:13,synthetic
+I am learning about time right now,unknown,en,unknown:utility.time:en:negative:4,synthetic
+आज का दिन बताओ,utility.date,hi,utility.date:hi:request:0,synthetic
+do not check CPU load,unknown,en,unknown:system.cpu:en:negative:0,synthetic
+I am learning about free disk space,unknown,en,unknown:system.disk:en:negative:4,synthetic
+explain the concept of version number,unknown,en,unknown:assistant.version:en:negative:6,synthetic
+zara current date check karo,utility.date,hinglish,utility.date:hinglish:request:7,synthetic
+क्या तुम ऑरिक्स का संस्करण बता सकते हो,assistant.version,hi,assistant.version:hi:request:5,synthetic
+zara aaj ki date check karo,utility.date,hinglish,utility.date:hinglish:request:7,synthetic
+never display current version,unknown,en,unknown:assistant.version:en:negative:2,synthetic
+kya tum memory ka usage bata sakte ho,system.ram,hinglish,system.ram:hinglish:request:8,synthetic
+मुझे प्रोसेसर का लोड नहीं चाहिए,unknown,hi,unknown:system.cpu:hi:negative:3,synthetic
+kya tum assistant ka version bata sakte ho,assistant.version,hinglish,assistant.version:hinglish:request:8,synthetic
+battery ka charge,system.battery,hinglish,system.battery:hinglish:request:10,synthetic
+please check system details,system.info,en,system.info:en:request:8,synthetic
+show me help menu,assistant.help,en,assistant.help:en:request:14,synthetic
+available RAM show karo,system.ram,hinglish,system.ram:hinglish:request:3,synthetic
+I am learning about battery level,unknown,en,unknown:system.battery:en:negative:4,synthetic
+CPU ki utilization kya hai,system.cpu,hinglish,system.cpu:hinglish:request:11,synthetic
+kya tum disk ki space bata sakte ho,system.disk,hinglish,system.disk:hinglish:request:8,synthetic
+I am learning about remaining charge,unknown,en,unknown:system.battery:en:negative:4,synthetic
+मशीन लर्निंग क्या है,unknown,hi,unknown:hi:manual:8,synthetic
+storage space please,system.disk,en,system.disk:en:request:13,synthetic
+abhi kitne baje hain mat batao,unknown,hinglish,unknown:utility.time:hinglish:negative:0,synthetic
+let me see available storage,system.disk,en,system.disk:en:request:10,synthetic
+aaj ka din mat batao,unknown,hinglish,unknown:utility.date:hinglish:negative:0,synthetic
+what is system specifications,system.info,en,system.info:en:request:5,synthetic
+hello dost,personality.greeting,hinglish,personality.greeting:hinglish:direct:9,synthetic
+do not check processor usage,unknown,en,unknown:system.cpu:en:negative:0,synthetic
+please check computer configuration,system.info,en,system.info:en:request:8,synthetic
+good evening AURIX,personality.greeting,en,personality.greeting:en:direct:21,synthetic
+never display software version,unknown,en,unknown:assistant.version:en:negative:2,synthetic
+explain the concept of software version,unknown,en,unknown:assistant.version:en:negative:6,synthetic
+tell me who you are,personality.identity,en,personality.identity:en:direct:14,synthetic
+abhi kitne baje hain,utility.time,hinglish,utility.time:hinglish:direct:2,synthetic
+explain the concept of local time,unknown,en,unknown:utility.time:en:negative:6,synthetic
+what is RAM usage,system.ram,en,system.ram:en:request:5,synthetic
+could you show CPU load,system.cpu,en,system.cpu:en:request:7,synthetic
+CPU ka load batao,system.cpu,hinglish,system.cpu:hinglish:request:0,synthetic
+AURIX storage ka status batao,system.disk,hinglish,system.disk:hinglish:request:6,synthetic
+I want to know CPU status,system.cpu,en,system.cpu:en:request:9,synthetic
+बाकी बैटरी बताओ,system.battery,hi,system.battery:hi:request:0,synthetic
+could you show computer specifications,system.info,en,system.info:en:request:7,synthetic
+I am learning about available storage,unknown,en,unknown:system.disk:en:negative:4,synthetic
+मुझे सिस्टम का अपटाइम नहीं चाहिए,unknown,hi,unknown:system.uptime:hi:negative:3,synthetic
+सीपीयू की स्थिति की जांच मत करो,unknown,hi,unknown:system.cpu:hi:negative:2,synthetic
+CPU ka load kya hai,system.cpu,hinglish,system.cpu:hinglish:request:11,synthetic
+I don't need free disk space,unknown,en,unknown:system.disk:en:negative:7,synthetic
+do not check command list,unknown,en,unknown:assistant.help:en:negative:0,synthetic
+I want to know processor usage,system.cpu,en,system.cpu:en:request:9,synthetic
+आज की तारीख दिखाओ,utility.date,hi,utility.date:hi:request:1,synthetic
+software version,assistant.version,en,assistant.version:en:request:12,synthetic
+don't show battery status,unknown,en,unknown:system.battery:en:negative:1,synthetic
+could you show battery status,system.battery,en,system.battery:en:request:7,synthetic
+कृपया आज की तारीख बताओ,utility.date,hi,utility.date:hi:request:4,synthetic
+do not check available commands,unknown,en,unknown:assistant.help:en:negative:0,synthetic
+explain the concept of current version,unknown,en,unknown:assistant.version:en:negative:6,synthetic
+do not check disk usage,unknown,en,unknown:system.disk:en:negative:0,synthetic
+उपलब्ध मेमोरी बताओ,system.ram,hi,system.ram:hi:request:0,synthetic
+software ka version mat dikhao,unknown,hinglish,unknown:assistant.version:hinglish:negative:4,synthetic
+display supported commands,assistant.help,en,assistant.help:en:request:2,synthetic
+mujhe current date batao,utility.date,hinglish,utility.date:hinglish:request:4,synthetic
+mujhe storage ka usage batao,system.disk,hinglish,system.disk:hinglish:request:4,synthetic
+CPU ka usage mat dikhao,unknown,hinglish,unknown:system.cpu:hinglish:negative:4,synthetic
+samay show karo,utility.time,hinglish,utility.time:hinglish:request:3,synthetic
+storage kitni free hai ka concept samjhao,unknown,hinglish,unknown:system.disk:hinglish:negative:5,synthetic
+could you show computer configuration,system.info,en,system.info:en:request:7,synthetic
+mujhe RAM ka usage dekhna hai,system.ram,hinglish,system.ram:hinglish:request:9,synthetic
+don't show battery level,unknown,en,unknown:system.battery:en:negative:1,synthetic
+write an article about current time,unknown,en,unknown:utility.time:en:negative:5,synthetic
+show me system uptime,system.uptime,en,system.uptime:en:request:14,synthetic
+tell me current time,utility.time,en,utility.time:en:request:3,synthetic
+I want to know battery percentage,system.battery,en,system.battery:en:request:9,synthetic
+I am learning about battery status,unknown,en,unknown:system.battery:en:negative:4,synthetic
+aaj ki tarikh mat batao,unknown,hinglish,unknown:utility.date:hinglish:negative:0,synthetic
+I am learning about storage space,unknown,en,unknown:system.disk:en:negative:4,synthetic
+tell me your name,personality.identity,en,personality.identity:en:direct:6,synthetic
+mujhe CPU ki utilization nahi chahiye,unknown,hinglish,unknown:system.cpu:hinglish:negative:2,synthetic
+storage utilization please,system.disk,en,system.disk:en:request:13,synthetic
+could you show assistant capabilities,assistant.help,en,assistant.help:en:request:7,synthetic
+I am learning about battery percentage,unknown,en,unknown:system.battery:en:negative:4,synthetic
+I don't need disk capacity,unknown,en,unknown:system.disk:en:negative:7,synthetic
+mujhe storage ka status batao,system.disk,hinglish,system.disk:hinglish:request:4,synthetic
+do not check assistant capabilities,unknown,en,unknown:assistant.help:en:negative:0,synthetic
+laptop ka running time ka concept samjhao,unknown,hinglish,unknown:system.uptime:hinglish:negative:5,synthetic
+do not check version number,unknown,en,unknown:assistant.version:en:negative:0,synthetic
+mujhe processor ka status nahi chahiye,unknown,hinglish,unknown:system.cpu:hinglish:negative:2,synthetic
+please check system specifications,system.info,en,system.info:en:request:8,synthetic
+could you show remaining charge,system.battery,en,system.battery:en:request:7,synthetic
+please system ka uptime batao,system.uptime,hinglish,system.uptime:hinglish:request:5,synthetic
+hey there,personality.greeting,en,personality.greeting:en:direct:8,synthetic
+सिस्टम का विवरण दिखाओ,system.info,hi,system.info:hi:request:1,synthetic
+could you show help menu,assistant.help,en,assistant.help:en:request:7,synthetic
+I don't need storage space,unknown,en,unknown:system.disk:en:negative:7,synthetic
+could you show system details,system.info,en,system.info:en:request:7,synthetic
+सीपीयू का उपयोग की जांच मत करो,unknown,hi,unknown:system.cpu:hi:negative:2,synthetic
+processor ka status kya hai,system.cpu,hinglish,system.cpu:hinglish:request:11,synthetic
+current time ka concept samjhao,unknown,hinglish,unknown:utility.time:hinglish:negative:5,synthetic
+current time check karo,utility.time,hinglish,utility.time:hinglish:request:2,synthetic
+tell me local time,utility.time,en,utility.time:en:request:3,synthetic
+show assistant version,assistant.version,en,assistant.version:en:request:1,synthetic
+मुझे सिस्टम के चलने का समय बताओ,system.uptime,hi,system.uptime:hi:request:3,synthetic
+never display calendar date,unknown,en,unknown:utility.date:en:negative:2,synthetic
+machine learning kya hai,unknown,hinglish,unknown:hinglish:manual:9,synthetic
+प्रोसेसर का उपयोग की जांच मत करो,unknown,hi,unknown:system.cpu:hi:negative:2,synthetic
+could you show system information,system.info,en,system.info:en:request:7,synthetic
+storage kitni free hai mat dikhao,unknown,hinglish,unknown:system.disk:hinglish:negative:4,synthetic
+what is available memory,system.ram,en,system.ram:en:request:5,synthetic
+AURIX battery percentage batao,system.battery,hinglish,system.battery:hinglish:request:6,synthetic
+mujhe computer ka uptime nahi chahiye,unknown,hinglish,unknown:system.uptime:hinglish:negative:2,synthetic
+I am learning about present time,unknown,en,unknown:utility.time:en:negative:4,synthetic
+अपना परिचय दो,personality.identity,hi,personality.identity:hi:direct:2,synthetic
+could you show CPU status,system.cpu,en,system.cpu:en:request:7,synthetic
+mujhe version number batao,assistant.version,hinglish,assistant.version:hinglish:request:4,synthetic
+mujhe system ka uptime nahi chahiye,unknown,hinglish,unknown:system.uptime:hinglish:negative:2,synthetic
+do not check storage space,unknown,en,unknown:system.disk:en:negative:0,synthetic
+zara aaj ka din check karo,utility.date,hinglish,utility.date:hinglish:request:7,synthetic
+good evening,personality.greeting,en,personality.greeting:en:direct:4,synthetic
+could you show system specifications,system.info,en,system.info:en:request:7,synthetic
+what do people call you,personality.identity,en,personality.identity:en:direct:17,synthetic
+kya tum RAM ka usage bata sakte ho,system.ram,hinglish,system.ram:hinglish:request:8,synthetic
+कृपया प्रोसेसर का उपयोग बताओ,system.cpu,hi,system.cpu:hi:request:4,synthetic
+do not check CPU status,unknown,en,unknown:system.cpu:en:negative:0,synthetic
+please check computer specifications,system.info,en,system.info:en:request:8,synthetic
+what is RAM consumption,system.ram,en,system.ram:en:request:5,synthetic
+खाली रैम बताओ,system.ram,hi,system.ram:hi:request:0,synthetic
+AURIX ka version mat dikhao,unknown,hinglish,unknown:assistant.version:hinglish:negative:4,synthetic
+कृपया सीपीयू का उपयोग बताओ,system.cpu,hi,system.cpu:hi:request:4,synthetic
+let me see storage utilization,system.disk,en,system.disk:en:request:10,synthetic
+CPU ka load mat dikhao,unknown,hinglish,unknown:system.cpu:hinglish:negative:4,synthetic
+प्रोसेसर का लोड की जांच मत करो,unknown,hi,unknown:system.cpu:hi:negative:2,synthetic
+do not check what can you do,unknown,en,unknown:assistant.help:en:negative:0,synthetic
+free disk space please,system.disk,en,system.disk:en:request:13,synthetic
+kya tum AURIX ka version bata sakte ho,assistant.version,hinglish,assistant.version:hinglish:request:8,synthetic
+battery ka level,system.battery,hinglish,system.battery:hinglish:request:10,synthetic
+mujhe laptop ka running time nahi chahiye,unknown,hinglish,unknown:system.uptime:hinglish:negative:2,synthetic
+CPU ki utilization batao,system.cpu,hinglish,system.cpu:hinglish:request:0,synthetic
+सिस्टम का विवरण जांचो,system.info,hi,system.info:hi:request:2,synthetic
+कृपया आज का दिन बताओ,utility.date,hi,utility.date:hi:request:4,synthetic
+कंप्यूटर का विवरण जांचो,system.info,hi,system.info:hi:request:2,synthetic
+never display version number,unknown,en,unknown:assistant.version:en:negative:2,synthetic
+वर्तमान तारीख बताओ,utility.date,hi,utility.date:hi:request:0,synthetic
+aapka naam kya hai,personality.identity,hinglish,personality.identity:hinglish:direct:5,synthetic
+memory ka status show karo,system.ram,hinglish,system.ram:hinglish:request:3,synthetic
+write an article about local time,unknown,en,unknown:utility.time:en:negative:5,synthetic
+aaj ki date mat batao,unknown,hinglish,unknown:utility.date:hinglish:negative:0,synthetic
+current date mat batao,unknown,hinglish,unknown:utility.date:hinglish:negative:0,synthetic
+AURIX battery ka level batao,system.battery,hinglish,system.battery:hinglish:request:6,synthetic
+AURIX storage ka usage batao,system.disk,hinglish,system.disk:hinglish:request:6,synthetic
+processor ka load mat dikhao,unknown,hinglish,unknown:system.cpu:hinglish:negative:4,synthetic
+सिस्टम का अपटाइम बताओ,system.uptime,hi,system.uptime:hi:request:0,synthetic
+मुझे सिस्टम का अपटाइम बताओ,system.uptime,hi,system.uptime:hi:request:3,synthetic
+show me computer uptime,system.uptime,en,system.uptime:en:request:14,synthetic
+explain the concept of time right now,unknown,en,unknown:utility.time:en:negative:6,synthetic
+display assistant capabilities,assistant.help,en,assistant.help:en:request:2,synthetic
+डिवाइस की जानकारी दिखाओ,system.info,hi,system.info:hi:request:1,synthetic
+never display assistant version,unknown,en,unknown:assistant.version:en:negative:2,synthetic
+abhi ka time check karo,utility.time,hinglish,utility.time:hinglish:request:2,synthetic
+show me available commands,assistant.help,en,assistant.help:en:request:14,synthetic
+रैम का उपयोग बताओ,system.ram,hi,system.ram:hi:request:0,synthetic
+kya tum disk ka usage bata sakte ho,system.disk,hinglish,system.disk:hinglish:request:8,synthetic
+kya tum storage ka usage bata sakte ho,system.disk,hinglish,system.disk:hinglish:request:8,synthetic
+could you show processor load,system.cpu,en,system.cpu:en:request:7,synthetic
+storage ka status mat dikhao,unknown,hinglish,unknown:system.disk:hinglish:negative:4,synthetic
+let me see disk usage,system.disk,en,system.disk:en:request:10,synthetic
+मुझे सीपीयू का उपयोग नहीं चाहिए,unknown,hi,unknown:system.cpu:hi:negative:3,synthetic
+मेमोरी की स्थिति बताओ,system.ram,hi,system.ram:hi:request:0,synthetic
+write an article about time right now,unknown,en,unknown:utility.time:en:negative:5,synthetic
+available storage please,system.disk,en,system.disk:en:request:13,synthetic
+battery percentage show karo,system.battery,hinglish,system.battery:hinglish:request:3,synthetic
+memory ka usage show karo,system.ram,hinglish,system.ram:hinglish:request:3,synthetic
+सिस्टम की जानकारी जांचो,system.info,hi,system.info:hi:request:2,synthetic
+processor ka status mat dikhao,unknown,hinglish,unknown:system.cpu:hinglish:negative:4,synthetic
+battery ka status show karo,system.battery,hinglish,system.battery:hinglish:request:3,synthetic
+कृपया प्रोसेसर का लोड बताओ,system.cpu,hi,system.cpu:hi:request:4,synthetic
+display computer operating duration,system.uptime,en,system.uptime:en:request:2,synthetic
+बैटरी का प्रतिशत बताओ,system.battery,hi,system.battery:hi:request:0,synthetic
+what is memory utilization,system.ram,en,system.ram:en:request:5,synthetic
+what is the meaning of time,unknown,en,unknown:en:manual:14,synthetic
+assistant version,assistant.version,en,assistant.version:en:request:12,synthetic
+मुझे सीपीयू की स्थिति नहीं चाहिए,unknown,hi,unknown:system.cpu:hi:negative:3,synthetic
+could you show supported commands,assistant.help,en,assistant.help:en:request:7,synthetic
+storage ka usage ka concept samjhao,unknown,hinglish,unknown:system.disk:hinglish:negative:5,synthetic
+assistant ka version mat dikhao,unknown,hinglish,unknown:assistant.version:hinglish:negative:4,synthetic
+show me command list,assistant.help,en,assistant.help:en:request:14,synthetic
+AURIX battery ka status batao,system.battery,hinglish,system.battery:hinglish:request:6,synthetic
+मुझे कंप्यूटर कितनी देर से चालू है नहीं चाहिए,unknown,hi,unknown:system.uptime:hi:negative:3,synthetic
+disk ki space ka concept samjhao,unknown,hinglish,unknown:system.disk:hinglish:negative:5,synthetic
+could you show available commands,assistant.help,en,assistant.help:en:request:7,synthetic
+show software version,assistant.version,en,assistant.version:en:request:1,synthetic
+tell me present time,utility.time,en,utility.time:en:request:3,synthetic
+do not check disk capacity,unknown,en,unknown:system.disk:en:negative:0,synthetic
+battery ka charge show karo,system.battery,hinglish,system.battery:hinglish:request:3,synthetic
+I want to know remaining charge,system.battery,en,system.battery:en:request:9,synthetic
+let me see free disk space,system.disk,en,system.disk:en:request:10,synthetic
+show me system running duration,system.uptime,en,system.uptime:en:request:14,synthetic
+could you show battery percentage,system.battery,en,system.battery:en:request:7,synthetic
+let me see storage space,system.disk,en,system.disk:en:request:10,synthetic
+zara system ka uptime check karo,system.uptime,hinglish,system.uptime:hinglish:request:7,synthetic
+what is device information,system.info,en,system.info:en:request:5,synthetic
+abhi ka time ka concept samjhao,unknown,hinglish,unknown:utility.time:hinglish:negative:5,synthetic
+do not check CPU usage,unknown,en,unknown:system.cpu:en:negative:0,synthetic
+I am learning about disk capacity,unknown,en,unknown:system.disk:en:negative:4,synthetic
+show me computer operating duration,system.uptime,en,system.uptime:en:request:14,synthetic
+current version,assistant.version,en,assistant.version:en:request:12,synthetic
+please check present time,utility.time,en,utility.time:en:request:8,synthetic
+mujhe available RAM dekhna hai,system.ram,hinglish,system.ram:hinglish:request:9,synthetic
+कंप्यूटर का विवरण दिखाओ,system.info,hi,system.info:hi:request:1,synthetic
+क्रिकेट का स्कोर बताओ,unknown,hi,unknown:hi:manual:4,synthetic
+I want to know processor load,system.cpu,en,system.cpu:en:request:9,synthetic
+I am learning about local time,unknown,en,unknown:utility.time:en:negative:4,synthetic
+could you show remaining battery,system.battery,en,system.battery:en:request:7,synthetic
+don't show battery charge,unknown,en,unknown:system.battery:en:negative:1,synthetic
+could you show processor usage,system.cpu,en,system.cpu:en:request:7,synthetic
+version number mat dikhao,unknown,hinglish,unknown:assistant.version:hinglish:negative:4,synthetic
+disk ka usage ka concept samjhao,unknown,hinglish,unknown:system.disk:hinglish:negative:5,synthetic
+do not check storage utilization,unknown,en,unknown:system.disk:en:negative:0,synthetic
+current date check karo,utility.date,hinglish,utility.date:hinglish:request:2,synthetic
+storage ka usage mat dikhao,unknown,hinglish,unknown:system.disk:hinglish:negative:4,synthetic
+kya tum available RAM bata sakte ho,system.ram,hinglish,system.ram:hinglish:request:8,synthetic
+I want to know remaining battery,system.battery,en,system.battery:en:request:9,synthetic
+कृपया सीपीयू की स्थिति बताओ,system.cpu,hi,system.cpu:hi:request:4,synthetic
+display system uptime,system.uptime,en,system.uptime:en:request:2,synthetic
+अभी का समय की जांच मत करो,unknown,hi,unknown:utility.time:hi:negative:2,synthetic
+CPU ki utilization mat dikhao,unknown,hinglish,unknown:system.cpu:hinglish:negative:4,synthetic
+क्या तुम सहायक का संस्करण बता सकते हो,assistant.version,hi,assistant.version:hi:request:5,synthetic
+I want to know processor utilization,system.cpu,en,system.cpu:en:request:9,synthetic
+what is memory status,system.ram,en,system.ram:en:request:5,synthetic
+आपका स्वागत है,personality.greeting,hi,personality.greeting:hi:direct:14,synthetic
+do not check processor utilization,unknown,en,unknown:system.cpu:en:negative:0,synthetic
+let me see disk capacity,system.disk,en,system.disk:en:request:10,synthetic
+never display AURIX version,unknown,en,unknown:assistant.version:en:negative:2,synthetic
+what assistant am I talking to,personality.identity,en,personality.identity:en:direct:19,synthetic
+abhi ka time show karo,utility.time,hinglish,utility.time:hinglish:request:3,synthetic
+show me device running time,system.uptime,en,system.uptime:en:request:14,synthetic
+current time show karo,utility.time,hinglish,utility.time:hinglish:request:3,synthetic
+samay check karo,utility.time,hinglish,utility.time:hinglish:request:2,synthetic
+mujhe processor ka load nahi chahiye,unknown,hinglish,unknown:system.cpu:hinglish:negative:2,synthetic
+disk ki space mat dikhao,unknown,hinglish,unknown:system.disk:hinglish:negative:4,synthetic
+please laptop ka running time batao,system.uptime,hinglish,system.uptime:hinglish:request:5,synthetic
+never display current date,unknown,en,unknown:utility.date:en:negative:2,synthetic
+mujhe CPU ka usage nahi chahiye,unknown,hinglish,unknown:system.cpu:hinglish:negative:2,synthetic
+could you show battery charge,system.battery,en,system.battery:en:request:7,synthetic
+could you show processor utilization,system.cpu,en,system.cpu:en:request:7,synthetic
+kya tum software ka version bata sakte ho,assistant.version,hinglish,assistant.version:hinglish:request:8,synthetic
+explain the concept of AURIX version,unknown,en,unknown:assistant.version:en:negative:6,synthetic
+don't show battery percentage,unknown,en,unknown:system.battery:en:negative:1,synthetic
+abhi kitne baje hain ka concept samjhao,unknown,hinglish,unknown:utility.time:hinglish:negative:5,synthetic
+kya tum version number bata sakte ho,assistant.version,hinglish,assistant.version:hinglish:request:8,synthetic
+sab theek hai,personality.greeting,hinglish,personality.greeting:hinglish:direct:12,synthetic
+mujhe aaj ki date batao,utility.date,hinglish,utility.date:hinglish:request:4,synthetic
+नमस्ते ऑरिक्स,personality.greeting,hi,personality.greeting:hi:direct:11,synthetic
+could you show device information,system.info,en,system.info:en:request:7,synthetic
+वर्तमान समय की जांच मत करो,unknown,hi,unknown:utility.time:hi:negative:2,synthetic
+processor ka load kya hai,system.cpu,hinglish,system.cpu:hinglish:request:11,synthetic
+display command list,assistant.help,en,assistant.help:en:request:2,synthetic
+mujhe software ka version batao,assistant.version,hinglish,assistant.version:hinglish:request:4,synthetic
+what is computer configuration,system.info,en,system.info:en:request:5,synthetic
+क्या तुम वर्तमान संस्करण बता सकते हो,assistant.version,hi,assistant.version:hi:request:5,synthetic
+please check system information,system.info,en,system.info:en:request:8,synthetic
+CPU ka usage kya hai,system.cpu,hinglish,system.cpu:hinglish:request:11,synthetic
+could you show battery level,system.battery,en,system.battery:en:request:7,synthetic
+zara laptop ka running time check karo,system.uptime,hinglish,system.uptime:hinglish:request:7,synthetic
+show me assistant capabilities,assistant.help,en,assistant.help:en:request:14,synthetic
+I want to know CPU load,system.cpu,en,system.cpu:en:request:9,synthetic
+please check local time,utility.time,en,utility.time:en:request:8,synthetic
+I want to know battery status,system.battery,en,system.battery:en:request:9,synthetic
+सिस्टम के चलने का समय बताओ,system.uptime,hi,system.uptime:hi:request:0,synthetic
+shut down the computer,unknown,en,unknown:en:manual:1,synthetic
+I want to know battery charge,system.battery,en,system.battery:en:request:9,synthetic
+do not check help menu,unknown,en,unknown:assistant.help:en:negative:0,synthetic
+never display date today,unknown,en,unknown:utility.date:en:negative:2,synthetic
+kya tum memory ka status bata sakte ho,system.ram,hinglish,system.ram:hinglish:request:8,synthetic
+aaj ki date check karo,utility.date,hinglish,utility.date:hinglish:request:2,synthetic
+please check time right now,utility.time,en,utility.time:en:request:8,synthetic
+abhi ka time mat batao,unknown,hinglish,unknown:utility.time:hinglish:negative:0,synthetic
+please computer ka uptime batao,system.uptime,hinglish,system.uptime:hinglish:request:5,synthetic
+samay mat batao,unknown,hinglish,unknown:utility.time:hinglish:negative:0,synthetic
+display system running duration,system.uptime,en,system.uptime:en:request:2,synthetic
+what is system details,system.info,en,system.info:en:request:5,synthetic
+वर्तमान तारीख दिखाओ,utility.date,hi,utility.date:hi:request:1,synthetic
+what is free RAM,system.ram,en,system.ram:en:request:5,synthetic
+display memory utilization,system.ram,en,system.ram:en:request:2,synthetic
+do not check supported commands,unknown,en,unknown:assistant.help:en:negative:0,synthetic
+don't show remaining battery,unknown,en,unknown:system.battery:en:negative:1,synthetic
+mujhe CPU ka load nahi chahiye,unknown,hinglish,unknown:system.cpu:hinglish:negative:2,synthetic
+please check device information,system.info,en,system.info:en:request:8,synthetic
+don't show remaining charge,unknown,en,unknown:system.battery:en:negative:1,synthetic
+samay ka concept samjhao,unknown,hinglish,unknown:utility.time:hinglish:negative:5,synthetic
+सिस्टम की जानकारी दिखाओ,system.info,hi,system.info:hi:request:1,synthetic
+मुझे सिस्टम के चलने का समय नहीं चाहिए,unknown,hi,unknown:system.uptime:hi:negative:3,synthetic
+RAM ka usage show karo,system.ram,hinglish,system.ram:hinglish:request:3,synthetic
+display free RAM,system.ram,en,system.ram:en:request:2,synthetic
+I am learning about disk usage,unknown,en,unknown:system.disk:en:negative:4,synthetic
+what is system information,system.info,en,system.info:en:request:5,synthetic
+storage ka status ka concept samjhao,unknown,hinglish,unknown:system.disk:hinglish:negative:5,synthetic
+battery ka status,system.battery,hinglish,system.battery:hinglish:request:10,synthetic
+AURIX disk ka usage batao,system.disk,hinglish,system.disk:hinglish:request:6,synthetic
+display RAM usage,system.ram,en,system.ram:en:request:2,synthetic
+do not check free disk space,unknown,en,unknown:system.disk:en:negative:0,synthetic
+डिवाइस की जानकारी जांचो,system.info,hi,system.info:hi:request:2,synthetic
+zara computer ka uptime check karo,system.uptime,hinglish,system.uptime:hinglish:request:7,synthetic
+mujhe assistant ka version batao,assistant.version,hinglish,assistant.version:hinglish:request:4,synthetic
+I don't need storage utilization,unknown,en,unknown:system.disk:en:negative:7,synthetic
+mujhe disk ki space batao,system.disk,hinglish,system.disk:hinglish:request:4,synthetic
+mujhe memory ka usage dekhna hai,system.ram,hinglish,system.ram:hinglish:request:9,synthetic
+display computer uptime,system.uptime,en,system.uptime:en:request:2,synthetic
+explain the concept of assistant version,unknown,en,unknown:assistant.version:en:negative:6,synthetic
+mujhe system kab se chalu hai nahi chahiye,unknown,hinglish,unknown:system.uptime:hinglish:negative:2,synthetic
+display available commands,assistant.help,en,assistant.help:en:request:2,synthetic
+AURIX version,assistant.version,en,assistant.version:en:request:12,synthetic
+do not check processor load,unknown,en,unknown:system.cpu:en:negative:0,synthetic
+mujhe disk ka usage batao,system.disk,hinglish,system.disk:hinglish:request:4,synthetic
+processor ka load batao,system.cpu,hinglish,system.cpu:hinglish:request:0,synthetic

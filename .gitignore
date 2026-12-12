@@ -36,3 +36,4 @@ models/
 # Audio files
 *.wav
 *.mp3
+experiments/

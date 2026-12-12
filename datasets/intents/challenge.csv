@@ -1,0 +1,68 @@
+
+text,intent,language
+How much juice does my laptop have left,system.battery,en
+Is my processor under heavy load,system.cpu,en
+How much memory is currently occupied,system.ram,en
+How much room is left on my drive,system.disk,en
+What hardware is inside this machine,system.info,en
+How long has this PC been switched on,system.uptime,en
+Could you tell me the hour,utility.time,en
+What day of the month is it,utility.date,en
+Morning my digital companion,personality.greeting,en
+What do I call my digital companion,personality.identity,en
+Which tasks are you capable of performing,assistant.help,en
+Which release of AURIX am I running,assistant.version,en
+Laptop mein kitna charge reh gaya,system.battery,hinglish
+Processor pe kitna pressure hai,system.cpu,hinglish
+Kitni memory use ho rahi hai,system.ram,hinglish
+Drive mein kitni jagah bachi hai,system.disk,hinglish
+Mere laptop ke specs kya hain,system.info,hinglish
+Laptop kitni der se on hai,system.uptime,hinglish
+Zara ghadi dekh ke batao,utility.time,hinglish
+Aaj mahine ki kaunsi tarikh hai,utility.date,hinglish
+Aur dost kaise chal raha sab,personality.greeting,hinglish
+Main aapko kis naam se pukaru,personality.identity,hinglish
+Kaun kaun se kaam kar paoge,assistant.help,hinglish
+AURIX ka konsa release chal raha hai,assistant.version,hinglish
+लैपटॉप में कितना चार्ज बचा हुआ है,system.battery,hi
+प्रोसेसर पर कितना भार है,system.cpu,hi
+कितनी मेमोरी इस्तेमाल हो रही है,system.ram,hi
+ड्राइव में कितनी जगह बची है,system.disk,hi
+मेरे कंप्यूटर में कौन से उपकरण लगे हैं,system.info,hi
+मेरा कंप्यूटर कब से चल रहा है,system.uptime,hi
+घड़ी में कितना समय हुआ है,utility.time,hi
+आज महीने की कौन सी तारीख है,utility.date,hi
+प्रणाम मेरे मित्र,personality.greeting,hi
+मैं आपको किस नाम से पुकारूं,personality.identity,hi
+आप मेरी क्या सहायता कर सकते हैं,assistant.help,hi
+ऑरिक्स की कौन सी रिलीज चल रही है,assistant.version,hi
+My laptop needs a new battery,unknown,en
+I purchased additional RAM yesterday,unknown,en
+What is the difference between CPU and GPU,unknown,en
+Tell me a story about a computer,unknown,en
+Could you avoid checking my battery,unknown,en
+Show me the weather forecast,unknown,en
+Check processor usage and the current time,unknown,en
+Please erase everything on my drive,unknown,en
+How much does a new processor cost,unknown,en
+My phone has a large battery,unknown,en
+Battery ki price kitni hai,unknown,hinglish
+Maine kal nayi RAM kharidi,unknown,hinglish
+CPU aur GPU mein kya antar hai,unknown,hinglish
+Battery check karne ki zarurat nahi,unknown,hinglish
+Mere dost ko message bhej do,unknown,hinglish
+Aaj cricket match ka score kya hai,unknown,hinglish
+Laptop ki battery replace karni hai,unknown,hinglish
+Processor aur time dono bata dena,unknown,hinglish
+Mujhe computer ke baare mein kahani sunao,unknown,hinglish
+Storage badhane ka kharcha kitna hoga,unknown,hinglish
+नई बैटरी की कीमत कितनी है,unknown,hi
+मैंने कल नया कंप्यूटर खरीदा,unknown,hi
+प्रोसेसर कैसे काम करता है,unknown,hi
+मेरी बैटरी की जांच करने की जरूरत नहीं है,unknown,hi
+आज बारिश होगी क्या,unknown,hi
+मेरे मित्र को संदेश भेज दो,unknown,hi
+कंप्यूटर की मेमोरी बढ़ानी है,unknown,hi
+प्रोसेसर और समय दोनों बताना,unknown,hi
+मुझे एक कहानी सुनाओ,unknown,hi
+नई हार्ड डिस्क कितने की मिलेगी,unknown,hi
