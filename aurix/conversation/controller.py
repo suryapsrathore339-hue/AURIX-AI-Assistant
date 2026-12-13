@@ -134,6 +134,16 @@ class ConversationController:
         return False
 
     def handle_conversation(self) -> None:
+        clear_context = getattr(self.assistant, "clear_context", None)
+        if callable(clear_context):
+            clear_context()
+        try:
+            self._handle_conversation()
+        finally:
+            if callable(clear_context):
+                clear_context()
+
+    def _handle_conversation(self) -> None:
 
         self._transition(
             ConversationState.SPEAKING

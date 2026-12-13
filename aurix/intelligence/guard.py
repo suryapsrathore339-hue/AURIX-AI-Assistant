@@ -4,7 +4,7 @@
 import re
 from dataclasses import dataclass
 
-from aurix.intelligence.features import normalize_text
+from aurix.intelligence.text_utils import normalize_text
 
 
 @dataclass(frozen=True)

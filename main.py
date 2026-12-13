@@ -391,6 +391,7 @@ def main():
             )
 
             if len(raw_input) > 500:
+                assistant.clear_context()
 
                 response.respond(
                     "Input exceeds the maximum length.",
@@ -402,6 +403,7 @@ def main():
             user_input = raw_input.strip()
 
             if not user_input:
+                assistant.clear_context()
 
                 continue
 
@@ -417,6 +419,9 @@ def main():
                 )
 
                 break
+
+            if user_input.startswith("/"):
+                assistant.clear_context()
 
             if handle_tts_command(
                 user_input,
@@ -499,6 +504,9 @@ def main():
             else:
                 answer = assistant.process_command(user_input)
 
+            if spoken:
+                assistant.clear_context()
+
             response.respond(
                 answer,
                 sensitive=True
@@ -512,6 +520,8 @@ def main():
         )
 
     finally:
+
+        assistant.clear_context()
 
         try:
 

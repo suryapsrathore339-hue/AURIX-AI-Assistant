@@ -1,10 +1,9 @@
-
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![Version](https://img.shields.io/badge/version-0.9.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-325%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-744%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -16,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.8.0 — Multilingual ML Intent Intelligence
+**Current Version:** 0.9.0 — Hybrid Intelligence and Context Awareness
 
 ## Project Objectives
 
@@ -224,6 +223,21 @@ Unlike deterministic command matching, the ML intelligence layer attempts to rec
 - Graceful fallback when classification fails.
 
 The ML intelligence layer is experimental, disabled by default and restricted to command suggestions.
+
+### 11. Hybrid Intelligence and Context Awareness
+
+Introduced in version 0.9.0.
+
+- Multilingual entity extraction for applications, system resources, filenames, percentages, durations and references.
+- Immutable structured intents with source, disposition, entities and optional classifier scores.
+- Unified routing across deterministic commands, contextual follow-ups, speech recovery and ML suggestions.
+- Short-term, in-memory context with a default capacity of 10 entries and a 120-second expiration period.
+- Context records only successful eligible deterministic read-only system commands.
+- Session isolation and cleanup on normal termination and exceptions.
+- Lightweight text normalization and linguistic guards without importing ML dependencies.
+- Backward-compatible normalization interfaces for existing serialized V4 models.
+
+Contextual intelligence is experimental and disabled by default. Entity extraction does not authorize actions. Contextual suggestions require a separate explicit registered command before execution.
 
 ## Machine Learning Architecture
 
@@ -493,7 +507,7 @@ The 300-sample benchmark was initially used as a holdout for V2. It was subseque
 
 A fresh independent evaluation is required before making production-level reliability claims.
 
-### Runtime Performance
+### Runtime Performance (v0.8.0 baseline)
 
 The V4 runtime benchmark evaluated 300 unique requests across five repeated runs, producing 1,500 predictions.
 
@@ -550,6 +564,42 @@ Consequently:
 - Predictions cannot directly execute registered handlers.
 - Independent evaluation remains a future development objective.
 
+## Hybrid Routing Performance (v0.9.0)
+
+Measured on the development machine using 500 repeated routing requests per category.
+
+| Route | First request (ms) | Median (ms) | P95 (ms) |
+|---|---:|---:|---:|
+| Deterministic | 0.105 | 0.084 | 0.102 |
+| Context | 3.266 | 0.134 | 0.163 |
+| Guard rejection | 0.134 | 0.086 | 0.106 |
+| ML | 1543.960 | 1.466 | 2.114 |
+
+Context cold-start latency decreased from 1352.977 ms to 3.266 ms (approximately 414x speedup). Heavy ML imports are deferred until needed, shifting initialization overhead to the first ML request. Standalone guard import measured 24.830 ms, above the original 20 ms target. Earlier import profiling measured 1479.420 ms using a different measurement method.
+
+### V4 Compatibility Benchmark
+
+| Metric | v0.9.0 result |
+|---|---:|
+| Unique inputs | 300 |
+| Predictions | 1500 |
+| Development accuracy | 87.67% |
+| Model load time | 996.3 ms |
+| Mean inference | 1.3162 ms |
+| Median inference | 1.2521 ms |
+| P95 inference | 1.7257 ms |
+| P99 inference | 2.1686 ms |
+| Maximum inference | 4.0693 ms |
+| Estimated serial throughput | 759.77 predictions/s |
+| Prediction consistency | PASS |
+
+No model retraining was performed. The existing development benchmark is not an independent test set. Routing and classifier benchmarks exclude speech, hardware execution and response generation. Throughput is estimated, not measured concurrent capacity.
+
+```powershell
+python -m scripts.benchmark_hybrid
+python -m scripts.benchmark_v4_runtime
+```
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -573,55 +623,49 @@ MME was retained based on the observed development results.
 ## System Architecture
 
 ```text
-                         USER
-                           |
-             +-------------+-------------+
-             |                           |
-         Text Input                  Voice Input
-             |                           |
-             |                    Wake Word Detection
-             |                           |
-             |                     Audio Processing
-             |                           |
-             |                    Whisper Recognition
-             |                           |
-             +-------------+-------------+
-                           |
-                   Input Normalization
-                           |
-                  Deterministic Router
-                    /              \
-              Recognized         Unrecognized
-                  |                   |
-           Security Manager    Speech Recovery
-                  |              (when enabled)
-          Registered Handler          |
-                  |             ML Intelligence
-                  |              (when enabled)
-                  |                   |
-                  |            Command Suggestion
-                  |             or Unknown Reply
-                  |                   |
-                  +---------+---------+
-                            |
-                   Response Controller
-                            |
-              +-------------+-------------+
-              |                           |
-          Text Output                Voice Output
+Text input / Voice input (wake word, audio, Whisper)
+                    |
+       Validate and normalize input
+                    |
+            Extract entities
+                    |
+       Hybrid Intelligence Router
+                    |
+          Exact registered match?
+           /                  \
+         Yes                   No
+          |                     |
+   Security Manager      Linguistic guard
+          |                     |
+   Registered handler    Context resolution (optional)
+          |                     |
+   Record eligible       Speech recovery (optional)
+   successful context           |
+          |              ML classifier (optional)
+          |                     |
+          |              Validate read-only mapping
+          |                     |
+          |              Suggestion / clarification / rejection
+          |                     |
+          +----------+----------+
+                     |
+              Response Controller
+                     |
+              Text / Voice output
 ```
 
 ### Command Processing Priority
 
-1. Validate and normalize the user request.
-2. Attempt deterministic command matching.
-3. Apply the security policy before registered command execution.
-4. Attempt speech recovery for unmatched spoken requests when enabled.
-5. Attempt ML-based intent classification when enabled.
-6. Validate the predicted intent against the registered read-only command mapping.
-7. Return a clarification suggestion or an unknown-command response.
+1. Validate and normalize input, then extract entities.
+2. Match registered commands deterministically and enforce the security policy before execution.
+3. For unmatched requests, apply linguistic guards when optional intelligence is enabled.
+4. Resolve supported contextual follow-ups when enabled; unresolved follow-ups request clarification.
+5. Attempt speech recovery for spoken input when enabled.
+6. Attempt ML classification when enabled.
+7. Validate suggestions against the registered canonical read-only command mapping.
+8. Return a suggestion, clarification or unknown-command response.
 
-An ML-generated suggestion requires a separate explicit user request before execution.
+Suggestions never directly execute handlers. A separate explicit registered command is required. Context is cleared at voice session boundaries and on relevant invalidation paths.
 
 ## Technology Stack
 
@@ -654,7 +698,7 @@ An ML-generated suggestion requires a separate explicit user request before exec
 - SQLite for persistent contextual memory.
 - PySide6 for graphical user interfaces.
 - Desktop automation libraries.
-- Entity extraction and contextual intent processing.
+- Expanded entity extraction and contextual intent processing.
 - Optional external intelligence services.
 
 ## Project Structure
@@ -671,6 +715,11 @@ AURIX/
 |   |-- intelligence/
 |   |   |-- __init__.py
 |   |   |-- classifier.py
+|   |   |-- context.py
+|   |   |-- entities.py
+|   |   |-- hybrid.py
+|   |   |-- structured_intent.py
+|   |   |-- text_utils.py
 |   |   |-- features.py
 |   |   |-- guard.py
 |   |   |-- models.py
@@ -975,6 +1024,7 @@ AURIX_SPEECH_CONTEXT_ENABLED=false
 AURIX_SPEECH_RECOVERY_ENABLED=false
 
 AURIX_ML_INTENT_ENABLED=false
+AURIX_CONVERSATION_CONTEXT_ENABLED=false
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -1012,6 +1062,24 @@ The ML model is initialized lazily when an unmatched request requires classifica
 
 Recognized deterministic commands do not require ML model initialization.
 
+### Enable Experimental Conversational Context
+
+```powershell
+$env:AURIX_CONVERSATION_CONTEXT_ENABLED="true"
+python main.py
+```
+
+Context does not require the ML model. Example interaction (illustrative battery reading):
+
+```text
+User: battery
+AURIX: Battery status: 80% | Discharging
+User: check it again
+AURIX: Sir, were you referring to 'battery'? Please say or type 'battery' to check it again.
+```
+
+Context expires after 120 seconds and is not persisted to disk. Independent wake-word sessions do not inherit prior context. Disable the feature by setting the flag to `false` and restarting AURIX.
+
 ## Testing
 
 AURIX follows a modular testing approach using pytest.
@@ -1025,7 +1093,7 @@ python -m pytest tests/ -q
 Current regression test result:
 
 ```text
-325 passed in 2.70s
+744 passed in 4.19s
 ```
 
 ### Test Coverage Areas
@@ -1071,6 +1139,28 @@ The integration tests use mock classifiers to verify routing behavior, permissio
 
 Passing integration tests do not establish independent ML prediction accuracy.
 
+### Hybrid Intelligence Testing (v0.9.0)
+
+| Test module | Passing tests |
+|---|---:|
+| Entity extraction | 106 |
+| Structured intents | 76 |
+| Context management | 111 |
+| Hybrid routing | 55 |
+| Hybrid integration | 32 |
+| Lightweight imports | 22 |
+| Context lifecycle | 17 |
+| Total additional tests | 419 |
+| Complete regression suite | 744 |
+
+```powershell
+python -m pytest tests/test_context_lifecycle.py -v
+python -m pytest tests/test_lightweight_imports.py -q
+python -m pytest tests/ -q
+```
+
+Lifecycle tests use the real assistant and context manager with simulated microphone, response and sensor interfaces. They do not establish live hardware reliability.
+
 ### Test Suite Progression
 
 | Development Milestone | Passing Tests |
@@ -1083,6 +1173,7 @@ Passing integration tests do not establish independent ML prediction accuracy.
 | Custom wake word integration | 227 |
 | Enhanced audio intelligence | 251 |
 | Multilingual ML intelligence | 325 |
+| Hybrid intelligence and context awareness | 744 |
 
 ## Privacy and Security
 
@@ -1102,6 +1193,8 @@ AURIX is designed with a local-first approach.
 - Unsupported and unmapped intents cannot directly execute commands.
 - Classifier failures return to the standard unknown-command response.
 - Trusted local model artifacts are required for ML inference.
+- Context is short-lived and stored in memory only.
+- Contextual and speech-recovery suggestions cannot directly execute handlers.
 
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
 
@@ -1123,9 +1216,9 @@ Future automation capabilities will continue to follow permission-based executio
 | Two-stage intent classification | Implemented — Experimental |
 | ML inference optimization | Initial implementation completed |
 | Independent ML evaluation | Pending |
-| Entity extraction | Planned |
-| Hybrid intelligence architecture | Planned |
-| Contextual conversation intelligence | Planned |
+| Entity extraction | Implemented |
+| Hybrid intelligence architecture | Implemented |
+| Contextual conversation intelligence | Implemented — Experimental |
 | Desktop application automation | Planned |
 | File and directory management | Planned |
 | System control automation | Planned |
@@ -1138,6 +1231,17 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.9.0 — Hybrid Intelligence and Context Awareness
+
+- Multilingual entity extraction and structured intent representation.
+- Short-term context with expiration and session isolation.
+- Unified suggestion-only hybrid intelligence routing.
+- Lightweight linguistic guard and deferred ML imports.
+- Approximately 414x contextual cold-start speedup on the development benchmark.
+- Existing V4 model compatibility verified without retraining.
+- 419 additional automated tests; 744 passing tests in total.
+- No additional dependencies.
 
 ### v0.8.0 — Multilingual ML Intent Intelligence
 
@@ -1245,6 +1349,12 @@ Future automation capabilities will continue to follow permission-based executio
 - The custom wake word and trained ML models are not currently distributed with the repository.
 - Desktop automation and persistent contextual memory are under development.
 - The current application primarily targets Windows.
+- Context resolution supports a limited set of follow-up phrases and read-only system commands.
+- Entity extraction is heuristic and does not establish authorization or reliable full semantic understanding.
+- First ML routing request measured approximately 1.54 seconds after deferred initialization.
+- CPU utilization sampling remains blocking.
+- Context lifecycle tests use simulated hardware; live voice reliability requires further evaluation.
+- Fresh-clone reproducibility has not yet been verified.
 
 ## Author
 

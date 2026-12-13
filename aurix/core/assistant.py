@@ -19,6 +19,9 @@ from aurix.core.exceptions import (
 )
 from aurix.core.security import SecurityManager
 
+from aurix.intelligence.hybrid import HybridIntelligenceRouter
+from aurix.intelligence.structured_intent import IntentSource
+
 logger = get_logger("assistant")
 
 class Aurix:
@@ -36,6 +39,9 @@ class Aurix:
         self._intent_classifier = intent_classifier
 
         self._register_commands()
+        self.intelligence = HybridIntelligenceRouter(
+            registry=self.registry, predictor=self._predict_intent
+        )
 
 
     def _register_commands(self):
@@ -99,123 +105,76 @@ class Aurix:
 
         return "\n".join(lines)
     
-    def _get_ml_suggestion(self, text: str) -> str | None:
+    def _predict_intent(self, text):
+        if self._intent_classifier is None:
+            from aurix.intelligence.two_stage import TwoStageIntentClassifier
+            self._intent_classifier = TwoStageIntentClassifier()
+        return self._intent_classifier.predict(text)
 
-        if not config.ml_intent_enabled:
-            return None
-  
-        try:
+    def clear_context(self):
+        self.intelligence.clear_context()
 
-            from aurix.intelligence.suggestions import (
-                suggest_command,
-            )
-
-            if self._intent_classifier is None:
-
-                from aurix.intelligence.two_stage import (
-                    TwoStageIntentClassifier,
-                )
-
-                self._intent_classifier = (
-                    TwoStageIntentClassifier()
-                )
-
-            prediction = self._intent_classifier.predict(
-                text
-            )
-
-            suggestion = suggest_command(
-                prediction,
-                self.registry,
-            )
-
-            if suggestion is not None:
-
-                logger.info(
-                    "Experimental ML suggestion: %s",
-                    suggestion,
-                )
-
-            return suggestion
-
-        except Exception:
-
-            logger.warning(
-                "ML suggestion unavailable.",
-                exc_info=True,
-            )
-
-            return None
+    def _format_suggestion(self, result):
+        suggestion = result.command
+        if result.source is IntentSource.SPEECH_RECOVERY:
+            return (f"Did you mean {suggestion}, Sir? "
+                    f"Please say or type {suggestion}.")
+        if result.source is IntentSource.CONTEXT:
+            return (f"Sir, were you referring to '{suggestion}'? "
+                    f"Please say or type '{suggestion}' to check it again.")
+        return (f"Sir, I may have misunderstood your request. "
+                f"Did you mean '{suggestion}'? "
+                f"Please say or type '{suggestion}' if that is what you intended.")
 
     def process_command(self, command: str, *, spoken: bool = False) -> str:
-
         try:
-
             if not isinstance(command, str):
-
-                raise InvalidCommandError(
-                    "Command must be a string."
-              )
-
+                raise InvalidCommandError("Command must be a string.")
             if len(command) > 500:
-
-                logger.warning(
-                    "Command rejected: input length exceeded."
-                )
-
-                return (
-                    "Sir, that command is too long. "
-                    "Please keep it concise."
-                )
-
+                self.clear_context()
+                return "Sir, that command is too long. Please keep it concise."
             command = self.registry.normalize(command)
-
             if not command:
-
-                logger.debug("Empty command received.")
-
+                self.clear_context()
                 return "Sir, please enter a command."
-
-            response = self.registry.execute(command)
-
-            
-            if response is None:
-
-                # Priority 2: Existing speech recovery.
-                if spoken and config.speech_recovery_enabled:
-
-                    from aurix.speech.recovery import recover_command
-
-                    suggestion = recover_command(command)
-
-                    if suggestion is not None:
-                        return (
-                            f"Did you mean {suggestion}, Sir? "
-                            f"Please say or type {suggestion}."
-                        )
-
-                # Priority 3: Experimental ML intent suggestions.
-                suggestion = self._get_ml_suggestion(command)
-
-                if suggestion is not None:
-                    return (
-                        f"Sir, I may have misunderstood your request. "
-                        f"Did you mean '{suggestion}'? "
-                        f"Please say or type '{suggestion}' "
-                        f"if that is what you intended."
+            enabled = config.conversation_context_enabled
+            if not enabled:
+                self.clear_context()
+            result = self.intelligence.route(
+                command, spoken=spoken,
+                speech_recovery_enabled=config.speech_recovery_enabled,
+                context_enabled=enabled, ml_enabled=config.ml_intent_enabled,
+            )
+            if result.is_matched:
+                response = self.registry.execute(command)
+                if response is None:
+                    self.clear_context()
+                    return self.personality.unknown_command()
+                if enabled:
+                    self.intelligence.record_execution(
+                        result,
+                        succeeded="Battery information unavailable." not in response,
                     )
-
-                return self.personality.unknown_command()
-
-            return response
+                return response
+            if result.is_suggestion:
+                if result.source is not IntentSource.CONTEXT:
+                    self.clear_context()
+                return self._format_suggestion(result)
+            self.clear_context()
+            if result.requires_clarification:
+                return ("Sir, I am not sure which command you are referring to. "
+                        "Could you specify it?")
+            return self.personality.unknown_command()
 
         except InvalidCommandError:
+            self.clear_context()
 
             logger.warning("Invalid command format.")
 
             return "Sir, the command format is invalid."
 
         except CommandExecutionError:
+            self.clear_context()
 
             logger.warning(
             "Command execution failure handled."
@@ -228,6 +187,7 @@ class Aurix:
             )
 
         except PermissionDeniedError:
+            self.clear_context()
 
             logger.warning(
                 "Restricted command blocked."
@@ -240,6 +200,7 @@ class Aurix:
            )
 
         except ConfirmationRequiredError:
+            self.clear_context()
 
             logger.info(
                 "Sensitive command not approved."

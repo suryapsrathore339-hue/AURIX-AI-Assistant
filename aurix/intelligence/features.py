@@ -1,31 +1,27 @@
 
 """Multilingual TF-IDF feature extraction for AURIX."""
 
-import re
-import unicodedata
-
 import numpy as np
+
 from sklearn.pipeline import FeatureUnion
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from aurix.intelligence.text_utils import (
+    normalize_text as _normalize_text,
+    tokenize_text as _tokenize_text,
+)
+
 
 def normalize_text(text: str) -> str:
-    """Normalize text while preserving Hindi characters."""
+    """Backward-compatible normalization interface."""
 
-    text = unicodedata.normalize("NFKC", text)
-    text = text.casefold().strip()
-
-    text = text.replace("’", "'")
-    text = re.sub(r"[.,!?;:।]+", " ", text)
-    text = re.sub(r"\s+", " ", text)
-
-    return text.strip()
+    return _normalize_text(text)
 
 
 def tokenize_text(text: str) -> list[str]:
-    """Preserve complete multilingual words."""
+    """Backward-compatible tokenization interface."""
 
-    return text.split()
+    return _tokenize_text(text)
 
 
 def build_word_vectorizer() -> TfidfVectorizer:
