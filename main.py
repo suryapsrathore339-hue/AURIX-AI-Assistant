@@ -7,6 +7,7 @@ from aurix.core.assistant import Aurix
 from aurix.core.command import Command
 from aurix.core.logger import setup_logging
 from aurix.core.security import SecurityManager
+from aurix.handlers.desktop import desktop_allowed_actions
 
 from aurix.core.exceptions import (
     AudioError,
@@ -318,11 +319,13 @@ def main():
     setup_logging()
 
     security = SecurityManager(
+        allowed_actions=desktop_allowed_actions(),
         confirmation_callback=confirm_action
     )
 
     assistant = Aurix(
-        security=security
+        security=security,
+        desktop_enabled=True
     )
 
     voice = VoiceController()

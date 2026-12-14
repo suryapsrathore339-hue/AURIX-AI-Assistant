@@ -31,6 +31,7 @@ class Aurix:
         self,
         security: SecurityManager | None = None,
         intent_classifier=None,
+        desktop_enabled: bool = False,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
@@ -39,6 +40,9 @@ class Aurix:
         self._intent_classifier = intent_classifier
 
         self._register_commands()
+        if desktop_enabled:
+            from aurix.handlers.desktop import register_desktop_commands
+            register_desktop_commands(self.registry)
         self.intelligence = HybridIntelligenceRouter(
             registry=self.registry, predictor=self._predict_intent
         )

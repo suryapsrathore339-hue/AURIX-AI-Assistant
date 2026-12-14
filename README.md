@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.9.0-blue)
+![Version](https://img.shields.io/badge/version-0.10.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-744%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-854%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.9.0 — Hybrid Intelligence and Context Awareness
+**Current Version:** 0.10.0 — Secure Desktop Automation and Process Intelligence
 
 ## Project Objectives
 
@@ -238,6 +238,19 @@ Introduced in version 0.9.0.
 - Backward-compatible normalization interfaces for existing serialized V4 models.
 
 Contextual intelligence is experimental and disabled by default. Entity extraction does not authorize actions. Contextual suggestions require a separate explicit registered command before execution.
+
+### 12. Secure Desktop Automation (v0.10.0)
+
+- Immutable allowlisted application registry with normalized aliases.
+- Executable discovery through approved installation locations, with cached paths revalidated before use.
+- Application launching without shell execution or arbitrary command arguments.
+- Two-stage process discovery using name-based hash lookup followed by detailed identity verification for candidates.
+- Window inventory and focus, minimize, maximize, restore and graceful close requests for supported applications.
+- Explicit confirmation for close requests, protected application restrictions and rejection of ambiguous window selections.
+- Forty additional canonical commands: eight launch commands, thirty window commands and two inventory commands.
+- Deterministic execution through the existing permission manager; ML suggestions remain limited to the original read-only intent mapping.
+
+Supported application registry: Chrome, Notepad, Calculator, VS Code, Edge, Firefox, File Explorer and Task Manager. Availability depends on installation and process identity verification. File Explorer and Task Manager are protected from window manipulation. Packaged Calculator window identification is not fully supported.
 
 ## Machine Learning Architecture
 
@@ -600,6 +613,29 @@ python -m scripts.benchmark_hybrid
 python -m scripts.benchmark_v4_runtime
 ```
 
+## Desktop Automation Performance (v0.10.0)
+
+The initial scanner retrieved PID, name, executable path and creation time for all processes. The optimized scanner first enumerates PID and name, filters approved candidates using a hash map, and retrieves detailed identities only for those candidates. Overall complexity remains O(N), while expensive identity queries scale with the number of candidates K. The process iterator cache is cleared on each scan to reduce stale identity information.
+
+| Metric | Previous scanner | Optimized scanner |
+|---|---:|---:|
+| Uncached median (ms) | 596.3719 | 12.5448 |
+| Repeated scan median (ms) | 4.1950 | 12.7704 |
+| Repeated scan mean (ms) | 4.4799 | 14.5325 |
+| Repeated scan P95 (ms) | 5.6131 | 17.6874 |
+| Estimated serial throughput (ops/s) | 223.22 | 68.81 |
+
+Observed uncached speedup: 47.54x; latency reduction: 97.90%. Repeated scans are approximately 3.04x slower, an accepted trade-off for fresh identity checks. The optimized benchmark reported 37 verified candidates among 327 processes. Counts are snapshots and can change between scans.
+
+| Other component (pre-optimization) | Median (ms) | P95 (ms) |
+|---|---:|---:|
+| Registry lookup | 0.0004 | 0.0004 |
+| Executable discovery | 0.1934 | 0.2216 |
+| Installed application inventory | 1.7635 | 2.1672 |
+| Verified window inventory | 5.1946 | 10.3524 |
+
+The uncached comparison uses five measurements per implementation and the repeated comparison uses 50. These are local development measurements, not full application startup or end-to-end voice latency. Window inventory latency was not rebenchmarked after optimization. Throughput is estimated from mean serial latency.
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -688,6 +724,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Online speech synthesis | Edge TTS |
 | Audio playback | Pygame |
 | System monitoring | psutil |
+| Desktop automation | subprocess, psutil, PyWin32 |
 | Terminal interface | Rich |
 | Configuration | python-dotenv |
 | Testing | pytest |
@@ -697,7 +734,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 
 - SQLite for persistent contextual memory.
 - PySide6 for graphical user interfaces.
-- Desktop automation libraries.
+- Expanded desktop automation capabilities.
 - Expanded entity extraction and contextual intent processing.
 - Optional external intelligence services.
 
@@ -709,6 +746,12 @@ AURIX/
 |-- aurix/
 |   |-- audio/
 |   |-- automation/
+|   |   |-- models.py
+|   |   |-- registry.py
+|   |   |-- discovery.py
+|   |   |-- launcher.py
+|   |   |-- processes.py
+|   |   |-- windows.py
 |   |-- conversation/
 |   |-- core/
 |   |-- handlers/
@@ -911,6 +954,24 @@ python main.py
 | version | Display current version |
 | exit | Close AURIX |
 
+### Desktop Commands
+
+| Command | Description |
+|---|---|
+| show installed applications | List discovered approved applications |
+| show running applications | List verified running approved applications |
+| open chrome | Request Chrome launch |
+| open calculator | Request Calculator launch |
+| focus chrome | Request foreground focus |
+| minimize notepad | Minimize a uniquely verified Notepad window |
+| maximize chrome | Maximize a uniquely verified Chrome window |
+| restore chrome | Restore a uniquely verified Chrome window |
+| close chrome | Request graceful closure after explicit confirmation |
+| chrome kholo | Hinglish launch alias |
+| नोटपैड खोलो | Hindi launch alias |
+
+Launch commands are registered for all eight approved applications. Window commands are registered for Chrome, Notepad, Calculator, VS Code (`vscode`), Edge and Firefox. A window operation requires exactly one verified matching window. Close requests may trigger save prompts and do not forcibly terminate processes.
+
 ### Voice Input
 
 | Command | Description |
@@ -1093,7 +1154,7 @@ python -m pytest tests/ -q
 Current regression test result:
 
 ```text
-744 passed in 4.19s
+854 passed, 1 skipped in 5.38s
 ```
 
 ### Test Coverage Areas
@@ -1161,6 +1222,21 @@ python -m pytest tests/ -q
 
 Lifecycle tests use the real assistant and context manager with simulated microphone, response and sensor interfaces. They do not establish live hardware reliability.
 
+### Desktop Automation Testing (v0.10.0)
+
+- 110 additional passing automated tests; 854 passing tests in the full suite, one skipped.
+- 36 targeted process and window tests passed in 1.28 seconds after optimization.
+- 16 live integration checks completed, including launch, window state changes, multilingual aliases and rejection or cancellation of unsupported operations.
+- Regression tests cover candidate filtering, process disappearance, changed names, PID reuse, access denial, window ambiguity and stale identities.
+
+```powershell
+python -m pytest tests/test_application_processes.py tests/test_application_windows.py -v
+python -m scripts.test_window_demo list
+python -m pytest tests/ -q
+```
+
+Mocked tests do not establish complete Windows compatibility. Successful live graceful closure has not been independently demonstrated in the supplied logs.
+
 ### Test Suite Progression
 
 | Development Milestone | Passing Tests |
@@ -1174,6 +1250,7 @@ Lifecycle tests use the real assistant and context manager with simulated microp
 | Enhanced audio intelligence | 251 |
 | Multilingual ML intelligence | 325 |
 | Hybrid intelligence and context awareness | 744 |
+| Secure desktop automation | 854 |
 
 ## Privacy and Security
 
@@ -1219,7 +1296,7 @@ Future automation capabilities will continue to follow permission-based executio
 | Entity extraction | Implemented |
 | Hybrid intelligence architecture | Implemented |
 | Contextual conversation intelligence | Implemented — Experimental |
-| Desktop application automation | Planned |
+| Desktop application automation | Implemented — limited Windows support |
 | File and directory management | Planned |
 | System control automation | Planned |
 | Browser automation | Planned |
@@ -1231,6 +1308,16 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.10.0 — Secure Desktop Automation and Process Intelligence
+
+- Eight approved applications and forty additional canonical commands.
+- Secure executable discovery and shell-free application launching.
+- Verified process and window inventory, with controlled window operations.
+- Two-stage process filtering and fresh identity checks.
+- 47.54x uncached process scanner speedup on the development machine.
+- 110 additional passing tests; 854 passed and one skipped in total.
+- Existing suggestion-only ML and context execution policy retained.
 
 ### v0.9.0 — Hybrid Intelligence and Context Awareness
 
@@ -1347,7 +1434,7 @@ Future automation capabilities will continue to follow permission-based executio
 - Fresh independent ML evaluation remains pending.
 - ML predictions cannot directly execute commands.
 - The custom wake word and trained ML models are not currently distributed with the repository.
-- Desktop automation and persistent contextual memory are under development.
+- Persistent contextual memory and broader desktop automation are under development.
 - The current application primarily targets Windows.
 - Context resolution supports a limited set of follow-up phrases and read-only system commands.
 - Entity extraction is heuristic and does not establish authorization or reliable full semantic understanding.
@@ -1355,6 +1442,15 @@ Future automation capabilities will continue to follow permission-based executio
 - CPU utilization sampling remains blocking.
 - Context lifecycle tests use simulated hardware; live voice reliability requires further evaluation.
 - Fresh-clone reproducibility has not yet been verified.
+
+### Desktop automation limitations
+
+- Executable path verification does not establish binary authenticity or eliminate filesystem replacement races.
+- Process and window identity revalidation reduces but does not eliminate PID/HWND reuse and time-of-check/time-of-use races.
+- Central close authorization is application-level, not bound to a specific window identity before confirmation.
+- Windows foreground restrictions, multiple windows and packaged application layouts may prevent operations.
+- Successful live graceful closure remains unverified in the supplied logs; no forced termination is implemented.
+- The skipped test concerns symlink behavior on the development environment. Fresh-clone reproduction remains pending.
 
 ## Author
 
