@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.10.0"
+    version: str = "0.11.0"
 
     environment: str = "development"
     debug: bool = False
@@ -62,6 +62,8 @@ class Config:
     speech_recovery_enabled: bool = False
     ml_intent_enabled: bool = False
     conversation_context_enabled: bool = False
+
+    filesystem_roots_json: str = "{}"
 
     # Text-to-speech configuration
 
@@ -294,6 +296,7 @@ class Config:
             log_path = BASE_DIR / log_path
 
         return cls(
+            filesystem_roots_json=os.getenv("AURIX_FILESYSTEM_ROOTS", "{}"),
             speech_context_enabled=parse_bool(os.getenv("AURIX_SPEECH_CONTEXT_ENABLED", "false")),
             speech_recovery_enabled=parse_bool(os.getenv("AURIX_SPEECH_RECOVERY_ENABLED", "false")),
             tts_enabled=parse_bool(

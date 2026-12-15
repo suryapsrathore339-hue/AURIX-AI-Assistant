@@ -1,3 +1,4 @@
+import json
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
@@ -323,9 +324,28 @@ def main():
         confirmation_callback=confirm_action
     )
 
+    from aurix.handlers.filesystem import FilesystemHandler
+
+    def confirm_file(prompt):
+        console.print(Text(prompt))
+        try:
+            return console.input("Type YES to continue: ") == "YES"
+        except (EOFError, KeyboardInterrupt):
+            return False
+
+    try:
+        roots = json.loads(config.filesystem_roots_json)
+        if not isinstance(roots, dict):
+            raise ValueError("Expected root mapping")
+        filesystem = FilesystemHandler(roots, confirm=confirm_file)
+    except (ValueError, TypeError, OSError):
+        console.print("Invalid filesystem configuration; access disabled.")
+        filesystem = FilesystemHandler({})
+
     assistant = Aurix(
         security=security,
-        desktop_enabled=True
+        desktop_enabled=True,
+        filesystem=filesystem
     )
 
     voice = VoiceController()
@@ -505,7 +525,7 @@ def main():
             if spoken and config.speech_recovery_enabled:
                 answer = assistant.process_command(user_input, spoken=True)
             else:
-                answer = assistant.process_command(user_input)
+                answer = assistant.process_command(user_input) if spoken else assistant.process_command(user_input, typed=True)
 
             if spoken:
                 assistant.clear_context()

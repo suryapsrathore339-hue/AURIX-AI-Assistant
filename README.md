@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.10.0-blue)
+![Version](https://img.shields.io/badge/version-0.11.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-854%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1059%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.10.0 — Secure Desktop Automation and Process Intelligence
+**Current Version:** 0.11.0 — File and Directory Intelligence
 
 ## Project Objectives
 
@@ -251,6 +251,19 @@ Contextual intelligence is experimental and disabled by default. Entity extracti
 - Deterministic execution through the existing permission manager; ML suggestions remain limited to the original read-only intent mapping.
 
 Supported application registry: Chrome, Notepad, Calculator, VS Code, Edge, Firefox, File Explorer and Task Manager. Availability depends on installation and process identity verification. File Explorer and Task Manager are protected from window manipulation. Packaged Calculator window identification is not fully supported.
+
+### 13. File and Directory Intelligence (v0.11.0)
+
+- Explicitly authorized local directory roots; access disabled when no roots are configured.
+- Strict typed command grammar preserving filename capitalization, with quoted paths for file operations.
+- Recursive filename and extension discovery, recent-file and size-based ranking, and bounded file listing.
+- File metadata, approved document opening, directory creation, copying, moving and renaming.
+- Full path validation, protected-component filtering, symbolic-link and reparse-point restrictions, and hard-link rejection.
+- Explicit confirmation for filesystem modifications; no overwrite or permanent deletion support.
+- Bounded traversal and top-K ranking with final candidate revalidation.
+- Filesystem commands are handled through a separate deterministic typed-input path before hybrid routing; ML and voice cannot directly invoke this handler.
+
+This is a local-first development feature, not a production-grade filesystem sandbox.
 
 ## Machine Learning Architecture
 
@@ -636,6 +649,38 @@ Observed uncached speedup: 47.54x; latency reduction: 97.90%. Repeated scans are
 
 The uncached comparison uses five measurements per implementation and the repeated comparison uses 50. These are local development measurements, not full application startup or end-to-end voice latency. Window inventory latency was not rebenchmarked after optimization. Throughput is estimated from mean serial latency.
 
+## Filesystem Intelligence Performance (v0.11.0)
+
+The original search algorithm resolved every matching candidate independently. Profiling nine searches attributed 9.319 of 12.672 seconds of cumulative search time (73.54%) to path resolution, with 15,858 resolver calls. The optimized algorithm validates traversed directories, filters candidates using lightweight metadata, maintains a bounded top-K heap, and fully revalidates shortlisted results before returning them. No persistent authorization cache is used.
+
+For N entries, M matching candidates, K requested results and average path depth D, candidate-related work changes from approximately O(N + MD + M log K) to O(N + M log K + KD), excluding directory validation and operating-system costs. Failed final validations produce explicitly incomplete results rather than guaranteed replacement candidates.
+
+| Workload | Baseline median (ms) | Optimized median (ms) | Speedup | Ranking |
+|---|---:|---:|---:|---|
+| PDF filter | 177.575 | 72.175 | 2.46x | PASS |
+| All files | 1605.858 | 87.306 | 18.39x | PASS |
+| Filename filter | 85.257 | 52.455 | 1.63x | PASS |
+
+The comparison uses identical synthetic workloads of 5,000 files across 20 directories, alternating execution order and excluding warm-up. All-file search latency decreased by 94.56%. Ranking equivalence was observed on all three benchmark workloads, not established for every possible filesystem state.
+
+| Additional metric | Result |
+|---|---:|
+| Parser median | 0.004400 ms |
+| Parser mean | 0.005996 ms |
+| Parser P95 | 0.012000 ms |
+| Parser P99 | 0.021900 ms |
+| Parser maximum | 0.761700 ms |
+| Metadata median | 0.2965 ms |
+| Directory creation median | 1.1086 ms |
+
+Parser measurements cover 10,000 calls after 500 warm-up calls. Estimated serial parsing throughput is approximately 166,778 calls/s, not measured concurrent or end-to-end assistant throughput. Metadata and directory creation timings exclude human confirmation delays. All six latency targets were met on the development machine.
+
+```powershell
+python -m scripts.benchmark_filesystem_comparison
+```
+
+The baseline implementation is retained for comparison, not normal command execution.
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -692,6 +737,8 @@ Text input / Voice input (wake word, audio, Whisper)
 
 ### Command Processing Priority
 
+For explicitly typed filesystem requests, a separate deterministic parser and scoped filesystem handler run before the hybrid routing pipeline below. Filesystem modifications use operation-level confirmation and path checks.
+
 1. Validate and normalize input, then extract entities.
 2. Match registered commands deterministically and enforce the security policy before execution.
 3. For unmatched requests, apply linguistic guards when optional intelligence is enabled.
@@ -725,6 +772,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Audio playback | Pygame |
 | System monitoring | psutil |
 | Desktop automation | subprocess, psutil, PyWin32 |
+| Filesystem intelligence | pathlib, os.scandir, heapq, re, Python standard library |
 | Terminal interface | Rich |
 | Configuration | python-dotenv |
 | Testing | pytest |
@@ -752,9 +800,19 @@ AURIX/
 |   |   |-- launcher.py
 |   |   |-- processes.py
 |   |   |-- windows.py
+|   |   |-- filesystem/
+|   |       |-- __init__.py
+|   |       |-- models.py
+|   |       |-- policy.py
+|   |       |-- resolver.py
+|   |       |-- search.py
+|   |       |-- search_baseline.py
+|   |       |-- operations.py
+|   |       |-- parser.py
 |   |-- conversation/
 |   |-- core/
 |   |-- handlers/
+|   |   |-- filesystem.py
 |   |-- intelligence/
 |   |   |-- __init__.py
 |   |   |-- classifier.py
@@ -972,6 +1030,27 @@ python main.py
 
 Launch commands are registered for all eight approved applications. Window commands are registered for Chrome, Notepad, Calculator, VS Code (`vscode`), Edge and Firefox. A window operation requires exactly one verified matching window. Close requests may trigger save prompts and do not forcibly terminate processes.
 
+### Filesystem Commands
+
+The examples assume an explicitly configured root alias named `documents` or `downloads`. Paths are relative to the selected root; quote paths as shown.
+
+| Command | Description |
+|---|---|
+| `show authorized folders` | List authorized root aliases |
+| `find resume in documents` | Search filenames |
+| `find pdf files in downloads` | Filter by extension |
+| `recent files in documents` | Rank by modification time |
+| `large files in downloads` | Rank by file size |
+| `show files in documents` | Bounded recursive file listing |
+| `file info "resume.pdf" in documents` | Retrieve file metadata |
+| `open file "resume.pdf" in documents` | Request opening an approved file type |
+| `create folder "Projects" in documents` | Create a directory after confirmation |
+| `copy "a.txt" to "b.txt" in documents` | Copy a file after confirmation |
+| `move "a.txt" to "Projects/a.txt" in documents` | Move a file after confirmation |
+| `rename "a.txt" to "b.txt" in documents` | Rename a file after confirmation |
+
+Search returns up to ten ranked results by default. The backend supports bounded entry counts, traversal depth and timeout; partial searches are explicitly identified. Commands use strict English syntax and are terminal-only. File operations do not accept arbitrary shell commands, overwrite existing files or permanently delete files.
+
 ### Voice Input
 
 | Command | Description |
@@ -1086,6 +1165,7 @@ AURIX_SPEECH_RECOVERY_ENABLED=false
 
 AURIX_ML_INTENT_ENABLED=false
 AURIX_CONVERSATION_CONTEXT_ENABLED=false
+AURIX_FILESYSTEM_ROOTS={}
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -1141,20 +1221,40 @@ AURIX: Sir, were you referring to 'battery'? Please say or type 'battery' to che
 
 Context expires after 120 seconds and is not persisted to disk. Independent wake-word sessions do not inherit prior context. Disable the feature by setting the flag to `false` and restarting AURIX.
 
+### Configure Filesystem Intelligence
+
+The default `AURIX_FILESYSTEM_ROOTS` value is `{}`, which disables filesystem access. Authorize only a dedicated existing directory that you trust. For example, in PowerShell:
+
+```powershell
+$root = Join-Path $HOME "AURIX-Files"
+New-Item -ItemType Directory -Path $root -Force | Out-Null
+$env:AURIX_FILESYSTEM_ROOTS = @{ documents = $root } | ConvertTo-Json -Compress
+python main.py
+```
+
+Use `show authorized folders` to inspect the configured aliases. Invalid root configuration disables access. Do not authorize an entire drive or home directory. After exiting AURIX, remove the temporary environment setting:
+
+```powershell
+Remove-Item Env:AURIX_FILESYSTEM_ROOTS -ErrorAction SilentlyContinue
+```
+
+Restart the assistant after changing authorization. Root configuration is not a substitute for operating-system access controls.
+
 ## Testing
 
 AURIX follows a modular testing approach using pytest.
 
-Run the complete test suite:
+Run the complete test suite using a unique temporary directory outside protected AppData paths:
 
 ```powershell
-python -m pytest tests/ -q
+$testRoot = Join-Path $HOME ("AURIX-test-" + [guid]::NewGuid().ToString("N"))
+python -m pytest tests/ -q --basetemp="$testRoot"
 ```
 
 Current regression test result:
 
 ```text
-854 passed, 1 skipped in 5.38s
+1059 passed, 3 skipped in 6.27s
 ```
 
 ### Test Coverage Areas
@@ -1237,6 +1337,28 @@ python -m pytest tests/ -q
 
 Mocked tests do not establish complete Windows compatibility. Successful live graceful closure has not been independently demonstrated in the supplied logs.
 
+### Filesystem Intelligence Testing (v0.11.0)
+
+| Development stage | Additional passing tests | Full suite passing |
+|---|---:|---:|
+| Secure path resolution | 53 | 907 |
+| File discovery | 33 | 940 |
+| File operations | 43 | 983 |
+| Integration | 51 | 1034 |
+| Search optimization and hardening | 25 | 1059 |
+
+The full suite gained 205 passing tests (24.00%). The final targeted search and hardening run reported 58 passed and one skipped in 0.52 seconds. The complete regression run reported 1059 passed and three skipped in 6.27 seconds, with no failures. Eight backend demonstration checks and twenty live integration checks were reported successful during development.
+
+Tests cover path traversal, protected components, hard links, confirmation, overwrite rejection, search budgets, ranking equivalence, parser syntax and integration. Windows symbolic-link creation was unavailable for the skipped tests; junction-specific validation remains pending.
+
+```powershell
+$testRoot = Join-Path $HOME ("AURIX-test-" + [guid]::NewGuid().ToString("N"))
+python -m pytest tests/test_filesystem_hardening.py tests/test_filesystem_search.py -v --basetemp="$testRoot"
+python -m scripts.benchmark_filesystem_comparison
+```
+
+A permanent safe temporary-directory fixture has not yet been implemented. Use a fresh test root for each test invocation.
+
 ### Test Suite Progression
 
 | Development Milestone | Passing Tests |
@@ -1251,6 +1373,7 @@ Mocked tests do not establish complete Windows compatibility. Successful live gr
 | Multilingual ML intelligence | 325 |
 | Hybrid intelligence and context awareness | 744 |
 | Secure desktop automation | 854 |
+| File and directory intelligence | 1059 |
 
 ## Privacy and Security
 
@@ -1297,7 +1420,7 @@ Future automation capabilities will continue to follow permission-based executio
 | Hybrid intelligence architecture | Implemented |
 | Contextual conversation intelligence | Implemented — Experimental |
 | Desktop application automation | Implemented — limited Windows support |
-| File and directory management | Planned |
+| File and directory management | Implemented — development, typed-only |
 | System control automation | Planned |
 | Browser automation | Planned |
 | Persistent contextual memory | Planned |
@@ -1308,6 +1431,15 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.11.0 — File and Directory Intelligence
+
+- Twelve deterministic typed filesystem command families with explicit root authorization.
+- Bounded recursive discovery, metadata inspection and controlled file operations.
+- Two-stage candidate filtering and final path verification with top-K ranking.
+- 18.39x unrestricted search speedup on the 5,000-file development benchmark.
+- 205 additional passing automated tests; 1059 passed and three skipped in total.
+- No additional dependencies; existing ML suggestion-only policy retained.
 
 ### v0.10.0 — Secure Desktop Automation and Process Intelligence
 
@@ -1451,6 +1583,16 @@ Future automation capabilities will continue to follow permission-based executio
 - Windows foreground restrictions, multiple windows and packaged application layouts may prevent operations.
 - Successful live graceful closure remains unverified in the supplied logs; no forced termination is implemented.
 - The skipped test concerns symlink behavior on the development environment. Fresh-clone reproduction remains pending.
+
+### Filesystem intelligence limitations
+
+- Path validation and identity checks reduce but do not eliminate filesystem replacement races. Authorization is not an OS-enforced sandbox.
+- Protected-name filtering cannot identify every sensitive file. Windows junction-specific tests and live symbolic-link validation remain pending.
+- Interrupted copying can leave a partial destination file; automatic rollback is not implemented.
+- If a shortlisted candidate fails final verification, results may be incomplete rather than replenished.
+- Search is bounded and does not maintain a persistent index; larger datasets have not been benchmarked.
+- Filesystem commands are typed-only and use strict syntax; no permanent deletion, overwrite or arbitrary executable opening is supported.
+- The three skipped tests remain outstanding; a permanent safe test-directory fixture and fresh-clone reproduction are pending.
 
 ## Author
 

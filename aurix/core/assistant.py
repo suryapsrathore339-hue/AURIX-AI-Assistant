@@ -32,12 +32,14 @@ class Aurix:
         security: SecurityManager | None = None,
         intent_classifier=None,
         desktop_enabled: bool = False,
+        filesystem=None,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
         self.registry = CommandRegistry(security=security)
 
         self._intent_classifier = intent_classifier
+        self.filesystem = filesystem
 
         self._register_commands()
         if desktop_enabled:
@@ -105,6 +107,9 @@ class Aurix:
                     f"  {command.name} - {command.description}"
                 )
 
+        if self.filesystem is not None:
+            from aurix.handlers.filesystem import HELP
+            lines.append(HELP)
         lines.append("\nexit - Close AURIX")
 
         return "\n".join(lines)
@@ -130,13 +135,18 @@ class Aurix:
                 f"Did you mean '{suggestion}'? "
                 f"Please say or type '{suggestion}' if that is what you intended.")
 
-    def process_command(self, command: str, *, spoken: bool = False) -> str:
+    def process_command(self, command: str, *, spoken: bool = False, typed: bool = False) -> str:
         try:
             if not isinstance(command, str):
                 raise InvalidCommandError("Command must be a string.")
             if len(command) > 500:
                 self.clear_context()
                 return "Sir, that command is too long. Please keep it concise."
+            if typed is True and not spoken and self.filesystem is not None:
+                response = self.filesystem.handle(command)
+                if response is not None:
+                    self.clear_context()
+                    return response
             command = self.registry.normalize(command)
             if not command:
                 self.clear_context()
