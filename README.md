@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.11.0-blue)
+![Version](https://img.shields.io/badge/version-0.12.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-1059%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1333%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.11.0 — File and Directory Intelligence
+**Current Version:** 0.12.0 — System Control Intelligence and Native Performance Optimization
 
 ## Project Objectives
 
@@ -264,6 +264,18 @@ Supported application registry: Chrome, Notepad, Calculator, VS Code, Edge, Fire
 - Filesystem commands are handled through a separate deterministic typed-input path before hybrid routing; ML and voice cannot directly invoke this handler.
 
 This is a local-first development feature, not a production-grade filesystem sandbox.
+
+### 14. System Control Intelligence (v0.12.0)
+
+- Native Windows Core Audio volume and mute control through Pycaw, with readback verification.
+- Internal display brightness control through WMI, with bounded polling for delayed hardware updates.
+- Battery capacity, health, cycle count, charging state and runtime estimates, where supported by hardware telemetry.
+- CPU, RAM, swap, disk and top-memory-consumer diagnostics.
+- Fresh PDH process discovery and counter collection, with WMI and psutil fallbacks and bounded top-K ranking.
+- Strict deterministic English command grammar; modifications require explicitly typed input.
+- Lock, sleep, restart and shutdown are confirmation-gated simulations only; no actual power action is executed.
+
+The new commands are handled separately from ML suggestions. Hardware access is best-effort and does not require model initialization.
 
 ## Machine Learning Architecture
 
@@ -681,6 +693,41 @@ python -m scripts.benchmark_filesystem_comparison
 
 The baseline implementation is retained for comparison, not normal command execution.
 
+## System Control Performance (v0.12.0)
+
+Process profiling identified per-process metadata retrieval as the likely dominant cost. Deferring process names did not materially improve latency. Bulk WMI improved retrieval, but PDH delivered the best measured results. The integrated implementation creates a fresh query, discovers process instances, registers PID and working-set counters, collects readings and closes the query. Invalid or duplicate records trigger fallback. No persistent result cache is used.
+
+| Exploratory provider | Top-5 median (ms) |
+|---|---:|
+| Original psutil | 666.3875 |
+| Deferred process names | 684.3906 |
+| Standard WMI | 210.2910 |
+| Performance WMI | 309.7888 |
+| PDH warm collection | 5.1048 |
+
+The exploratory PDH result (130.54x relative to the exploratory psutil baseline) excludes discovery and registration. It is not the integrated speedup.
+
+| Integrated benchmark | Baseline median (ms) | Automatic median (ms) | Automatic maximum (ms) | Median speedup |
+|---|---:|---:|---:|---:|
+| Top 5 | 774.4930 | 25.2765 | 192.1350 | 30.64x |
+| Top 20 | 698.0033 | 25.6522 | 29.3248 | 27.21x |
+
+PDH was selected in both integrated workloads. Median reductions were 96.74% and 96.32%, respectively. Both median targets of 100 ms were met, but the Top-5 maximum exceeded that target. Results are local development measurements, not hard real-time guarantees or full voice-command timings. Ranking uses O(N log K) time and a bounded heap; provider records and duplicate validation require additional O(N) storage.
+
+| Other development benchmark | Median (ms) |
+|---|---:|
+| Audio status query | 14.69435 |
+| Display status query (before polling correction) | 6.3353 |
+| Battery snapshot | 29.0537 |
+| Warm resource snapshot (before final hardening) | 0.3415 |
+| System control parser (before final hardening) | 0.0008 |
+
+The first resource snapshot now deliberately samples CPU for 100 ms. The earlier warm snapshot measurement does not include this interval. Hardware modification latency and query latency are distinct.
+
+```powershell
+python -m scripts.benchmark_system_processes
+```
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -737,6 +784,8 @@ Text input / Voice input (wake word, audio, Whisper)
 
 ### Command Processing Priority
 
+System-control requests use a separate deterministic handler before hybrid routing, with typed-only modifications and confirmation-gated power simulations.
+
 For explicitly typed filesystem requests, a separate deterministic parser and scoped filesystem handler run before the hybrid routing pipeline below. Filesystem modifications use operation-level confirmation and path checks.
 
 1. Validate and normalize input, then extract entities.
@@ -771,6 +820,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Online speech synthesis | Edge TTS |
 | Audio playback | Pygame |
 | System monitoring | psutil |
+| Native system control | Pycaw, Core Audio, PyWin32, WMI, PDH |
 | Desktop automation | subprocess, psutil, PyWin32 |
 | Filesystem intelligence | pathlib, os.scandir, heapq, re, Python standard library |
 | Terminal interface | Rich |
@@ -800,6 +850,14 @@ AURIX/
 |   |   |-- launcher.py
 |   |   |-- processes.py
 |   |   |-- windows.py
+|   |   |-- system_control/
+|   |   |   |-- __init__.py
+|   |   |   |-- models.py
+|   |   |   |-- audio.py
+|   |   |   |-- display.py
+|   |   |   |-- battery.py
+|   |   |   |-- resources.py
+|   |   |   |-- power.py
 |   |   |-- filesystem/
 |   |       |-- __init__.py
 |   |       |-- models.py
@@ -813,6 +871,7 @@ AURIX/
 |   |-- core/
 |   |-- handlers/
 |   |   |-- filesystem.py
+|   |   |-- system_control.py
 |   |-- intelligence/
 |   |   |-- __init__.py
 |   |   |-- classifier.py
@@ -1051,6 +1110,30 @@ The examples assume an explicitly configured root alias named `documents` or `do
 
 Search returns up to ten ranked results by default. The backend supports bounded entry counts, traversal depth and timeout; partial searches are explicitly identified. Commands use strict English syntax and are terminal-only. File operations do not accept arbitrary shell commands, overwrite existing files or permanently delete files.
 
+### System Control Commands
+
+| Command | Description |
+|---|---|
+| `volume status` | Read default audio endpoint volume and mute state |
+| `set volume 50` | Set volume (0–100) |
+| `increase volume 10` / `decrease volume 10` | Adjust volume by percentage points |
+| `mute volume` / `unmute volume` | Change mute state |
+| `brightness status` / `display status` | Read internal display brightness |
+| `set brightness 60` | Set brightness (10–100) |
+| `increase brightness 10` / `decrease brightness 10` | Adjust brightness within safe supported levels |
+| `battery health` | Report capacity-based health, wear and cycles |
+| `charging status` | Report charging and power state |
+| `battery runtime` | Report available runtime estimates |
+| `resource status` | Combined CPU, memory and disk diagnostics |
+| `cpu diagnostics` | CPU utilization, cores and frequency |
+| `memory diagnostics` | RAM and swap utilization |
+| `disk diagnostics` | Disk usage and free space |
+| `top processes` | Top five accessible working-set memory consumers |
+| `lock computer` / `sleep computer` | Confirmation-gated simulations |
+| `restart computer` / `shutdown computer` | Confirmation-gated simulations |
+
+All modifications require typed input. Numeric arguments must be whole percentages; relative changes are bounded. Read-only diagnostics may be requested through voice. Power simulations require explicit YES confirmation and never perform real power actions.
+
 ### Voice Input
 
 | Command | Description |
@@ -1254,7 +1337,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-1059 passed, 3 skipped in 6.27s
+1333 passed, 3 skipped in 7.96s
 ```
 
 ### Test Coverage Areas
@@ -1359,6 +1442,23 @@ python -m scripts.benchmark_filesystem_comparison
 
 A permanent safe temporary-directory fixture has not yet been implemented. Use a fresh test root for each test invocation.
 
+### System Control Testing (v0.12.0)
+
+| Development stage | Additional passing tests | Full suite passing |
+|---|---:|---:|
+| Audio control | 55 | 1114 |
+| Display control and readback fixes | 53 | 1167 |
+| Battery, resources and power | 55 | 1222 |
+| Secure integration | 79 | 1301 |
+| Optimization and hardening | 32 | 1333 |
+
+The full suite gained 274 passing tests (25.87%). Final Windows regression: 1333 passed, three skipped in 7.96 seconds; dependency integrity clean. The final live demonstration produced all 12 expected responses, including positive lock simulation, restart cancellation, malformed command rejection and diagnostics. No actual power action was performed.
+
+```powershell
+python -m pytest tests/test_system_control_hardening.py -q
+python -m scripts.benchmark_system_processes
+```
+
 ### Test Suite Progression
 
 | Development Milestone | Passing Tests |
@@ -1374,6 +1474,7 @@ A permanent safe temporary-directory fixture has not yet been implemented. Use a
 | Hybrid intelligence and context awareness | 744 |
 | Secure desktop automation | 854 |
 | File and directory intelligence | 1059 |
+| System control intelligence | 1333 |
 
 ## Privacy and Security
 
@@ -1421,7 +1522,7 @@ Future automation capabilities will continue to follow permission-based executio
 | Contextual conversation intelligence | Implemented — Experimental |
 | Desktop application automation | Implemented — limited Windows support |
 | File and directory management | Implemented — development, typed-only |
-| System control automation | Planned |
+| System control automation | Implemented — Windows, power simulations only |
 | Browser automation | Planned |
 | Persistent contextual memory | Planned |
 | Advanced personality intelligence | Planned |
@@ -1431,6 +1532,16 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.12.0 — System Control Intelligence and Native Performance Optimization
+
+- 23 canonical system-control command patterns, including numeric command families.
+- Native volume and internal display control, battery and resource diagnostics.
+- PDH process retrieval with WMI and psutil fallbacks; 30.64x and 27.21x integrated median speedups.
+- Typed-only modifications, readback verification and confirmation-gated power simulations.
+- Initial CPU sampling correction and malformed-command hardening.
+- 274 additional passing tests; 1333 passed and three skipped in total.
+- Added Windows Pycaw dependency; no further dependencies required for process optimization.
 
 ### v0.11.0 — File and Directory Intelligence
 
@@ -1593,6 +1704,17 @@ Future automation capabilities will continue to follow permission-based executio
 - Search is bounded and does not maintain a persistent index; larger datasets have not been benchmarked.
 - Filesystem commands are typed-only and use strict syntax; no permanent deletion, overwrite or arbitrary executable opening is supported.
 - The three skipped tests remain outstanding; a permanent safe test-directory fixture and fresh-clone reproduction are pending.
+
+### System control limitations
+
+- Brightness control targets supported internal WMI displays, not arbitrary external monitors. Hardware writes may succeed even if readback fails; native calls may exceed polling deadlines.
+- Audio control targets the default endpoint; device changes and hardware quantization can affect verification.
+- Battery telemetry is hardware-dependent; capacity-based health can exceed 100%, and runtime estimates fluctuate with load.
+- PDH uses English counter names and fresh instance enumeration. Process churn, inaccessible records and instance-name changes can affect coverage and identity consistency. Fallbacks may be slower; no guaranteed sub-100 ms deadline is provided.
+- Working-set memory is not unique private memory; shared pages may be counted across processes.
+- The first resource snapshot includes a 100 ms CPU sample; later nonblocking samples depend on elapsed time.
+- System-control authorization is a separate deterministic handler, not a complete OS security boundary. Power operations remain simulations. Malformed nonnumeric commands can receive a generic numeric-parameter error.
+- Three skipped tests and fresh-clone reproducibility remain outstanding.
 
 ## Author
 

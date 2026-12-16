@@ -342,10 +342,14 @@ def main():
         console.print("Invalid filesystem configuration; access disabled.")
         filesystem = FilesystemHandler({})
 
+    from aurix.handlers.system_control import SystemControlHandler
+    system_control = SystemControlHandler(confirm=lambda op: confirm_file(f"Simulate {op}? No actual power action."))
+
     assistant = Aurix(
         security=security,
         desktop_enabled=True,
-        filesystem=filesystem
+        filesystem=filesystem,
+        system_control=system_control
     )
 
     voice = VoiceController()

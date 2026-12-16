@@ -33,6 +33,7 @@ class Aurix:
         intent_classifier=None,
         desktop_enabled: bool = False,
         filesystem=None,
+        system_control=None,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
@@ -40,6 +41,7 @@ class Aurix:
 
         self._intent_classifier = intent_classifier
         self.filesystem = filesystem
+        self.system_control = system_control
 
         self._register_commands()
         if desktop_enabled:
@@ -110,6 +112,9 @@ class Aurix:
         if self.filesystem is not None:
             from aurix.handlers.filesystem import HELP
             lines.append(HELP)
+        if self.system_control is not None:
+            from aurix.handlers.system_control import HELP
+            lines.append(HELP)
         lines.append("\nexit - Close AURIX")
 
         return "\n".join(lines)
@@ -142,6 +147,11 @@ class Aurix:
             if len(command) > 500:
                 self.clear_context()
                 return "Sir, that command is too long. Please keep it concise."
+            if self.system_control is not None:
+                response = self.system_control.handle(command, typed=typed, spoken=spoken)
+                if response is not None:
+                    self.clear_context()
+                    return response
             if typed is True and not spoken and self.filesystem is not None:
                 response = self.filesystem.handle(command)
                 if response is not None:
