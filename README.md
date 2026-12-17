@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.12.0-blue)
+![Version](https://img.shields.io/badge/version-0.13.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-1333%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1645%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.12.0 — System Control Intelligence and Native Performance Optimization
+**Current Version:** 0.13.0 — Browser Automation and Hardware Intelligence
 
 ## Project Objectives
 
@@ -276,6 +276,14 @@ This is a local-first development feature, not a production-grade filesystem san
 - Lock, sleep, restart and shutdown are confirmation-gated simulations only; no actual power action is executed.
 
 The new commands are handled separately from ML suggestions. Hardware access is best-effort and does not require model initialization.
+
+### 15. Browser Automation and Hardware Intelligence (v0.13.0)
+
+- Deterministic typed-only browser navigation with seven registered destinations, HTTPS URL validation and explicit confirmation for custom URLs and searches.
+- Read-only processor, GPU, RAM, motherboard, BIOS, storage and computer inventories; fresh NVIDIA telemetry.
+- Static hardware cache with a 300-second TTL and explicit refresh; failed queries are not cached.
+- Native SetupAPI USB/input inventory with WMI fallback, PortAudio endpoints, display modes and network link status.
+- Concise summaries and optional detailed output; no new dependencies required for this release.
 
 ## Machine Learning Architecture
 
@@ -728,6 +736,24 @@ The first resource snapshot now deliberately samples CPU for 100 ms. The earlier
 python -m scripts.benchmark_system_processes
 ```
 
+## Browser and Hardware Performance (v0.13.0)
+
+Windows development measurements on Lenovo LOQ, Intel i5-13450HX, RTX 3050 6 GiB and 16 GiB RAM. These are local measurements, not guaranteed deadlines.
+
+| Operation | Median (ms) | Target median (ms) |
+|---|---:|---:|
+| URL validation | 0.0047 | 1 |
+| Warm hardware snapshot | 0.0074 | 100 |
+| USB inventory (SetupAPI) | 18.7027 | 300 |
+| Audio inventory | 0.1066 | 10 |
+| Display inventory | 0.0079 | 10 |
+| Network inventory | 5.2188 | 50 |
+| Integrated parser (10,000 samples) | 0.0016 | 0.05 |
+
+Equivalent USB inventory benchmark (10 runs): WMI median 680.3448 ms versus SetupAPI 18.7027 ms, 36.38x speedup and 97.25% reduction. All compared grouped counts and fields matched on this machine. Native status semantics may differ on other systems.
+
+Static hardware cold snapshot median 174.8847 ms versus warm 0.0074 ms. The final direct handler demonstration returned all nine expected responses; cached processor details took 0.039 ms, USB 20.351 ms and initial audio 232.068 ms. Cold latency is not represented by warm medians. Parser maximum was 0.1468 ms.
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -1166,6 +1192,22 @@ During an active voice conversation, the user can say:
 | /tts status | Display speech configuration |
 | /tts test | Test voice output |
 
+### Browser, hardware and peripheral commands (v0.13.0)
+
+| Command | Purpose |
+|---|---|
+| `open google`, `open youtube`, `open github`, `open linkedin`, `open gmail`, `open stackoverflow`, `open wikipedia` | Registered destinations, typed only |
+| `open website https://python.org` | Validated HTTPS navigation, explicit confirmation |
+| `search web Python ML`, `search youtube Python tutorials` | Encoded search, explicit confirmation |
+| `processor information`, `gpu information`, `ram information` | Static hardware |
+| `motherboard information`, `bios information`, `storage information`, `computer information` | System inventory |
+| `gpu telemetry` | Fresh NVIDIA temperature and utilization |
+| `hardware status`, `refresh hardware` | Snapshot and explicit refresh |
+| `usb devices`, `audio devices`, `microphone devices`, `speaker devices` | Peripheral inventory |
+| `display devices`, `network adapters`, `peripheral status` | Display, link and combined inventory |
+
+Append `detailed` to hardware/peripheral commands for raw properties. Summaries show up to eight records per category (audio aggregates counts); detailed mode shows up to 40, with explicit truncation and a 12,000-character response cap. Browser launch success means navigation requested, not page loaded.
+
 ## Multilingual Intent Interaction
 
 When experimental ML intelligence is enabled and the required local model is available, AURIX can attempt to recognize natural language requests.
@@ -1337,7 +1379,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-1333 passed, 3 skipped in 7.96s
+1645 passed, 3 skipped in 7.15s
 ```
 
 ### Test Coverage Areas
@@ -1475,6 +1517,19 @@ python -m scripts.benchmark_system_processes
 | Secure desktop automation | 854 |
 | File and directory intelligence | 1059 |
 | System control intelligence | 1333 |
+| Browser and hardware intelligence | 1645 |
+
+### Browser and hardware testing (v0.13.0)
+
+| Stage | Additional passing tests | Cumulative |
+|---|---:|---:|
+| Browser | 85 | 1418 |
+| Hardware | 65 | 1483 |
+| Peripherals and native optimization | 57 | 1540 |
+| Integration | 66 | 1606 |
+| Hardening | 39 | 1645 |
+
+Final Windows suite: 1645 passed, 3 skipped in 7.15 seconds. No broken requirements found. Tests establish observed behavior, not universal security or compatibility.
 
 ## Privacy and Security
 
@@ -1523,7 +1578,8 @@ Future automation capabilities will continue to follow permission-based executio
 | Desktop application automation | Implemented — limited Windows support |
 | File and directory management | Implemented — development, typed-only |
 | System control automation | Implemented — Windows, power simulations only |
-| Browser automation | Planned |
+| Browser automation | Implemented — typed-only, restricted HTTPS navigation |
+| Hardware and peripheral intelligence | Implemented — Windows |
 | Persistent contextual memory | Planned |
 | Advanced personality intelligence | Planned |
 | Proactive recommendations | Planned |
@@ -1532,6 +1588,15 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.13.0 — Browser Automation and Hardware Intelligence
+
+- Secure registered browser navigation and confirmed custom HTTPS URLs/searches.
+- Cached hardware discovery, live GPU telemetry and native peripheral inventories.
+- SetupAPI optimization, bounded summary/detailed output and deterministic integration.
+- 312 additional passing tests (23.41% growth): 1645 passed, 3 skipped in 7.15 seconds; pip check clean.
+- 105 targeted integration/hardening tests passed in 0.14 seconds; final handler demonstration 9/9.
+
 
 ### v0.12.0 — System Control Intelligence and Native Performance Optimization
 
@@ -1715,6 +1780,14 @@ Future automation capabilities will continue to follow permission-based executio
 - The first resource snapshot includes a 100 ms CPU sample; later nonblocking samples depend on elapsed time.
 - System-control authorization is a separate deterministic handler, not a complete OS security boundary. Power operations remain simulations. Malformed nonnumeric commands can receive a generic numeric-parameter error.
 - Three skipped tests and fresh-clone reproducibility remain outstanding.
+
+### Browser and hardware limitations
+
+- URL validation does not inspect DNS resolution, redirects or destination content; it is not a network security boundary. Browser history, cookies and credentials are not accessed.
+- Windows hardware providers are best effort; WMI calls can block, and NVIDIA telemetry depends on a supported native utility. Integrated GPU dedicated VRAM may be unavailable.
+- USB records are grouped device/interface entries, not a physical USB device count. PortAudio endpoints may be duplicated across host APIs, names may be truncated and hotplug visibility may lag.
+- Network link rates are not measured internet throughput. Unavailable link speeds may display awkward wording.
+- Three skipped tests remain; fresh-clone and cross-machine reproduction are pending. Final formatting was verified directly through the handler, not a new end-to-end terminal run.
 
 ## Author
 

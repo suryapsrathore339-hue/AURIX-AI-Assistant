@@ -345,11 +345,15 @@ def main():
     from aurix.handlers.system_control import SystemControlHandler
     system_control = SystemControlHandler(confirm=lambda op: confirm_file(f"Simulate {op}? No actual power action."))
 
+    from aurix.handlers.device_intelligence import DeviceIntelligenceHandler
+    device_intelligence = DeviceIntelligenceHandler(confirm=lambda url: confirm_file(f"Navigate to {url}?"))
+
     assistant = Aurix(
         security=security,
         desktop_enabled=True,
         filesystem=filesystem,
-        system_control=system_control
+        system_control=system_control,
+        device_intelligence=device_intelligence
     )
 
     voice = VoiceController()
