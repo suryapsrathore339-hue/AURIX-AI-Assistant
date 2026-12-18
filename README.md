@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.13.0-blue)
+![Version](https://img.shields.io/badge/version-0.14.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-1645%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1826%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.13.0 — Browser Automation and Hardware Intelligence
+**Current Version:** 0.14.0 — Persistent Memory Intelligence
 
 ## Project Objectives
 
@@ -284,6 +284,19 @@ The new commands are handled separately from ML suggestions. Hardware access is 
 - Static hardware cache with a 300-second TTL and explicit refresh; failed queries are not cached.
 - Native SetupAPI USB/input inventory with WMI fallback, PortAudio endpoints, display modes and network link status.
 - Concise summaries and optional detailed output; no new dependencies required for this release.
+
+### 16. Persistent Memory Intelligence (v0.14.0)
+
+- Opt-in local SQLite storage for explicitly supplied facts and preferences.
+- Persistent recall across application restarts; case-insensitive keys and case-preserving Unicode values.
+- Create, recall, list, update, forget, exact-key and prefix retrieval.
+- FTS5 literal keyword search with weighted BM25 ranking, deterministic key tie-breaking, bounded query work and result limits.
+- Transactional record/index synchronization, schema migrations and revision/generation checks for concurrent record changes.
+- Typed-only command provenance; explicit confirmation for all modifications, with a 60-second confirmation window.
+- Reserved memory commands bypass ML inference, speech recovery and contextual command resolution.
+- Local literal text presentation without normal TTS response handling.
+- Explicit structural and FTS5 integrity verification for trusted maintenance code; no automatic repair.
+- No automatic conversation recording, credential vault, or encryption. Sensitive-pattern screening is best effort.
 
 ## Machine Learning Architecture
 
@@ -754,6 +767,40 @@ Equivalent USB inventory benchmark (10 runs): WMI median 680.3448 ms versus Setu
 
 Static hardware cold snapshot median 174.8847 ms versus warm 0.0074 ms. The final direct handler demonstration returned all nine expected responses; cached processor details took 0.039 ms, USB 20.351 ms and initial audio 232.068 ms. Cold latency is not represented by warm medians. Parser maximum was 0.1468 ms.
 
+## Persistent Memory Performance (v0.14.0)
+
+Windows 11 development environment: Python 3.12.10, SQLite 3.49.1 with FTS5, Lenovo LOQ, Intel Core i5-13450HX, 16 GiB RAM. Benchmarks use temporary synthetic databases, never the user's stored memories.
+
+| Phase 3 search workload (100,000 records) | Median (ms) |
+|---|---:|
+| Exact key | 0.3608 |
+| Key prefix | 0.4016 |
+| FTS5 selective (100 matches) | 1.7725 |
+| Unindexed substring scan (selective fixture) | 16.0558 |
+| FTS5 broad (100,000 matches) | 64.4520 |
+
+On this selective fixture FTS5 was 9.06x faster (88.96% lower median latency); the compared top results matched. These queries are not generally semantically equivalent. FTS5 is token-based, not vector or semantic similarity search.
+
+### Final ranking comparison (100,000 synthetic records)
+
+| Workload | Existing BM25 median (ms) | Native rank median (ms) | Two-stage median (ms) |
+|---|---:|---:|---:|
+| Selective | 2.0561 | 2.0381 | 2.1072 |
+| Broad | 64.3640 | 63.7016 | 72.2756 |
+| Filtered broad | 46.1768 | 43.3687 | 50.1167 |
+
+- All compared ranking results matched exactly.
+- Database structural and index integrity check: PASS, 667.843 ms.
+- Existing exact BM25 ranking retained. Alternative queries did not show a sufficiently consistent benefit; the broad-query median remains above the 50 ms development target.
+- Parser (10,000 samples): median 0.0055 ms, P95 0.0076 ms, maximum 0.2504 ms.
+- Benchmarks are local observations, not latency guarantees. The integrity check is explicit maintenance, not a per-command operation.
+
+```powershell
+python -m scripts.benchmark_memory_search
+python -m scripts.benchmark_memory_parser
+python -m scripts.benchmark_memory_hardening
+```
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -810,6 +857,8 @@ Text input / Voice input (wake word, audio, Whisper)
 
 ### Command Processing Priority
 
+Reserved memory requests are intercepted before general normalization and hybrid routing. Explicit typed provenance is required, even for read-only memory commands. Memory modifications use operation-specific confirmation. Memory values are data and are never executed as commands. The following general routing pipeline applies to non-memory requests.
+
 System-control requests use a separate deterministic handler before hybrid routing, with typed-only modifications and confirmation-gated power simulations.
 
 For explicitly typed filesystem requests, a separate deterministic parser and scoped filesystem handler run before the hybrid routing pipeline below. Filesystem modifications use operation-level confirmation and path checks.
@@ -849,6 +898,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Native system control | Pycaw, Core Audio, PyWin32, WMI, PDH |
 | Desktop automation | subprocess, psutil, PyWin32 |
 | Filesystem intelligence | pathlib, os.scandir, heapq, re, Python standard library |
+| Persistent memory | SQLite, FTS5, Python sqlite3 |
 | Terminal interface | Rich |
 | Configuration | python-dotenv |
 | Testing | pytest |
@@ -856,7 +906,6 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 
 ### Planned Technologies
 
-- SQLite for persistent contextual memory.
 - PySide6 for graphical user interfaces.
 - Expanded desktop automation capabilities.
 - Expanded entity extraction and contextual intent processing.
@@ -884,6 +933,9 @@ AURIX/
 |   |   |   |-- battery.py
 |   |   |   |-- resources.py
 |   |   |   |-- power.py
+|   |   |-- browser/
+|   |   |-- hardware/
+|   |   |-- peripherals/
 |   |   |-- filesystem/
 |   |       |-- __init__.py
 |   |       |-- models.py
@@ -898,6 +950,15 @@ AURIX/
 |   |-- handlers/
 |   |   |-- filesystem.py
 |   |   |-- system_control.py
+|   |   |-- device_intelligence.py
+|   |   |-- memory.py
+|   |-- memory/
+|   |   |-- __init__.py
+|   |   |-- models.py
+|   |   |-- validation.py
+|   |   |-- store.py
+|   |   |-- search.py
+|   |   |-- controller.py
 |   |-- intelligence/
 |   |   |-- __init__.py
 |   |   |-- classifier.py
@@ -1208,6 +1269,24 @@ During an active voice conversation, the user can say:
 
 Append `detailed` to hardware/peripheral commands for raw properties. Summaries show up to eight records per category (audio aggregates counts); detailed mode shows up to 40, with explicit truncation and a 12,000-character response cap. Browser launch success means navigation requested, not page loaded.
 
+### Persistent memory commands (v0.14.0)
+
+All commands are typed only; memory is disabled by default.
+
+| Command | Purpose |
+|---|---|
+| `memory status` | Check memory opt-in status |
+| `remember preference language as Python` | Save a preference after confirmation |
+| `remember project as AURIX` | Save a fact after confirmation |
+| `recall language` | Retrieve an exact key |
+| `show memories` | List bounded stored records |
+| `search memories Python` | Search literal FTS5 keywords |
+| `prefix memories lang` | Retrieve by key prefix |
+| `update language to C++` | Modify a record after confirmation |
+| `forget language` | Delete an active record after confirmation |
+
+Use a fresh, explicit `YES` for each write. Use dotted keys if a key contains a delimiter such as "as" or "to". Memory commands are not voice or ML-executable.
+
 ## Multilingual Intent Interaction
 
 When experimental ML intelligence is enabled and the required local model is available, AURIX can attempt to recognize natural language requests.
@@ -1291,6 +1370,7 @@ AURIX_SPEECH_RECOVERY_ENABLED=false
 AURIX_ML_INTENT_ENABLED=false
 AURIX_CONVERSATION_CONTEXT_ENABLED=false
 AURIX_FILESYSTEM_ROOTS={}
+AURIX_MEMORY_ENABLED=false
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -1365,6 +1445,19 @@ Remove-Item Env:AURIX_FILESYSTEM_ROOTS -ErrorAction SilentlyContinue
 
 Restart the assistant after changing authorization. Root configuration is not a substitute for operating-system access controls.
 
+### Enable persistent memory
+
+In PowerShell:
+
+```powershell
+$env:AURIX_MEMORY_ENABLED = "true"
+python main.py
+```
+
+The database is stored at `~/.aurix/memory.sqlite3` outside the repository (under the current user's home directory on Windows). Initialization of the database is lazy. Back up an existing database while closed before upgrading. The database is unencrypted and relies on OS access permissions. Do not store passwords, tokens, payment details or other sensitive information.
+
+To disable access, exit AURIX, set `$env:AURIX_MEMORY_ENABLED = "false"` and restart. Disabling memory does not delete saved records. No new third-party dependency was added in this release.
+
 ## Testing
 
 AURIX follows a modular testing approach using pytest.
@@ -1379,7 +1472,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-1645 passed, 3 skipped in 7.15s
+1826 passed, 3 skipped, 168 subtests passed in 10.57s
 ```
 
 ### Test Coverage Areas
@@ -1518,6 +1611,7 @@ python -m scripts.benchmark_system_processes
 | File and directory intelligence | 1059 |
 | System control intelligence | 1333 |
 | Browser and hardware intelligence | 1645 |
+| Persistent memory intelligence | 1826 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -1530,6 +1624,25 @@ python -m scripts.benchmark_system_processes
 | Hardening | 39 | 1645 |
 
 Final Windows suite: 1645 passed, 3 skipped in 7.15 seconds. No broken requirements found. Tests establish observed behavior, not universal security or compatibility.
+
+### Persistent memory testing (v0.14.0)
+
+| Stage | Additional passing tests | Cumulative |
+|---|---:|---:|
+| SQLite storage and validation | 53 | 1698 |
+| Indexed search | 34 | 1732 |
+| Memory controller | 40 | 1772 |
+| Parser and integration | 41 | 1813 |
+| Hardening | 13 | 1826 |
+
+Final Windows suite: 1826 passed, 3 skipped, 168 subtests passed in 10.57 seconds. No broken requirements found. The final hardening and integration subset passed 28 tests and 14 subtests.
+
+Live terminal verification confirmed explicit save, recall, list, search, update, persistence after exit/restart, confirmed deletion and subsequent missing-key recall.
+
+```powershell
+python -m pytest tests/test_memory_store.py tests/test_memory_validation.py tests/test_memory_search.py tests/test_memory_controller.py tests/test_memory_parser.py tests/test_memory_integration.py tests/test_memory_hardening.py -q
+python -m scripts.test_memory_demo
+```
 
 ## Privacy and Security
 
@@ -1549,7 +1662,9 @@ AURIX is designed with a local-first approach.
 - Unsupported and unmapped intents cannot directly execute commands.
 - Classifier failures return to the standard unknown-command response.
 - Trusted local model artifacts are required for ML inference.
-- Context is short-lived and stored in memory only.
+- Conversation context is short-lived and stored in memory only; separately opted-in facts/preferences persist locally in SQLite.
+- Persistent memory is typed-only, with consent for writes and text-only presentation. Underlying audio recognition, terminal history, backups and other clients are not covered by this guarantee.
+- Memory data is not encrypted; heuristic sensitive-data rejection does not make it a credential vault.
 - Contextual and speech-recovery suggestions cannot directly execute handlers.
 
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
@@ -1580,7 +1695,8 @@ Future automation capabilities will continue to follow permission-based executio
 | System control automation | Implemented — Windows, power simulations only |
 | Browser automation | Implemented — typed-only, restricted HTTPS navigation |
 | Hardware and peripheral intelligence | Implemented — Windows |
-| Persistent contextual memory | Planned |
+| Persistent facts and preferences | Implemented — opt-in, typed-only |
+| Automatic personalized context retrieval | Planned |
 | Advanced personality intelligence | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
@@ -1588,6 +1704,15 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.14.0 — Persistent Memory Intelligence
+
+- Added transactional SQLite storage, FTS5 search and explicit persistent facts/preferences.
+- Added typed-only memory commands, confirmation gates, revision/generation checks and text-only responses.
+- Added database/index integrity maintenance, privacy hardening and exact ranking comparison benchmarks.
+- Verified real-world save, search, update, persistence after restart and confirmed forgetting.
+- Added 181 passing tests (11.00% growth over v0.13.0): 1826 passed, 3 skipped, 168 subtests passed in 10.57 seconds; pip check clean.
+- No new third-party dependencies.
 
 ### v0.13.0 — Browser Automation and Hardware Intelligence
 
@@ -1742,7 +1867,7 @@ Future automation capabilities will continue to follow permission-based executio
 - Fresh independent ML evaluation remains pending.
 - ML predictions cannot directly execute commands.
 - The custom wake word and trained ML models are not currently distributed with the repository.
-- Persistent contextual memory and broader desktop automation are under development.
+- Explicit persistent facts and preferences are implemented; automatic contextual memory and broader automation remain under development.
 - The current application primarily targets Windows.
 - Context resolution supports a limited set of follow-up phrases and read-only system commands.
 - Entity extraction is heuristic and does not establish authorization or reliable full semantic understanding.
@@ -1788,6 +1913,16 @@ Future automation capabilities will continue to follow permission-based executio
 - USB records are grouped device/interface entries, not a physical USB device count. PortAudio endpoints may be duplicated across host APIs, names may be truncated and hotplug visibility may lag.
 - Network link rates are not measured internet throughput. Unavailable link speeds may display awkward wording.
 - Three skipped tests remain; fresh-clone and cross-machine reproduction are pending. Final formatting was verified directly through the handler, not a new end-to-end terminal run.
+
+### Persistent memory limitations
+
+- SQLite storage is plaintext. Do not store sensitive data; screening is heuristic.
+- Deleting records and enabling secure-delete do not guarantee erasure from backups, storage media, terminal history or logs.
+- FTS5 availability is build-dependent. Exact and prefix search remain available without FTS5; keyword search requires it.
+- BM25 search is lexical, not semantic embedding retrieval. Broad search remains above the 50 ms development target on the synthetic fixture.
+- Integrity verification is manual and potentially expensive, and does not automatically repair corrupted data.
+- Confirmation and provenance checks are application-level controls, not an OS authentication or security isolation boundary.
+- No automatic conversation capture, memory-based intent execution or voice memory access is implemented. Three skipped tests and fresh-clone/cross-machine validation remain outstanding.
 
 ## Author
 

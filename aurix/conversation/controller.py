@@ -1,6 +1,7 @@
 from time import monotonic
 
 from aurix.config import config
+from aurix.handlers.memory import MemoryResponse, is_memory_command
 from aurix.audio.stream import AudioStream
 from aurix.wakeword.detector import WakeWordDetector
 
@@ -217,6 +218,14 @@ class ConversationController:
                 flush=True
             )
 
+            command = ""
+            if not result.is_silent and result.has_text:
+                command = self.voice.normalize_text(result.text)
+                if is_memory_command(result.text) or is_memory_command(command):
+                    self._transition(ConversationState.SPEAKING)
+                    print("Access denied, Sir. Type memory commands explicitly.", flush=True)
+                    break
+
             print(
                 f"Recognized: {result.text!r}",
                 flush=True
@@ -249,10 +258,6 @@ class ConversationController:
                 )
 
                 break
-
-            command = self.voice.normalize_text(
-                result.text
-            )
 
             print(
                 f"Normalized command: {command!r}",
@@ -313,10 +318,13 @@ class ConversationController:
                 ConversationState.SPEAKING
             )
 
-            self.response.respond(
-                answer,
-                sensitive=True
-            )
+            if isinstance(answer, MemoryResponse):
+                print(f"AURIX > {answer}", flush=True)
+            else:
+                self.response.respond(
+                    answer,
+                    sensitive=True
+                )
 
             if not config.conversation_followup:
                 break

@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.13.0"
+    version: str = "0.14.0"
 
     environment: str = "development"
     debug: bool = False
@@ -111,6 +111,7 @@ class Config:
     conversation_max_turns: int = 5
     conversation_followup: bool = True
     wake_activation_timeout: float = 300.0
+    memory_enabled: bool = False
 
     def __post_init__(self):
 
@@ -156,6 +157,9 @@ class Config:
             raise ConfigurationError(
                 "Debug must be a Boolean."
             )
+
+        if type(self.memory_enabled) is not bool:
+            raise ConfigurationError("Memory opt-in flag must be a Boolean.")
 
         if not isinstance(self.conversation_context_enabled, bool):
             raise ConfigurationError("Conversation context flag must be a Boolean.")
@@ -297,6 +301,7 @@ class Config:
 
         return cls(
             filesystem_roots_json=os.getenv("AURIX_FILESYSTEM_ROOTS", "{}"),
+            memory_enabled=parse_bool(os.getenv("AURIX_MEMORY_ENABLED", "false")),
             speech_context_enabled=parse_bool(os.getenv("AURIX_SPEECH_CONTEXT_ENABLED", "false")),
             speech_recovery_enabled=parse_bool(os.getenv("AURIX_SPEECH_RECOVERY_ENABLED", "false")),
             tts_enabled=parse_bool(

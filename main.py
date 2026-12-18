@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from rich.console import Console
 from rich.panel import Panel
 from rich.text import Text
@@ -9,6 +10,7 @@ from aurix.core.command import Command
 from aurix.core.logger import setup_logging
 from aurix.core.security import SecurityManager
 from aurix.handlers.desktop import desktop_allowed_actions
+from aurix.handlers.memory import MemoryHandler, MemoryResponse, is_memory_command
 
 from aurix.core.exceptions import (
     AudioError,
@@ -315,6 +317,14 @@ def handle_wake_command(
     return False
 
 
+def present_answer(answer, response, output_console):
+    if isinstance(answer, MemoryResponse):
+        # Literal local rendering, bypassing TTS and normal response handling.
+        output_console.print(Text(f"AURIX > {answer}"))
+    else:
+        response.respond(answer, sensitive=True)
+
+
 def main():
 
     setup_logging()
@@ -348,12 +358,25 @@ def main():
     from aurix.handlers.device_intelligence import DeviceIntelligenceHandler
     device_intelligence = DeviceIntelligenceHandler(confirm=lambda url: confirm_file(f"Navigate to {url}?"))
 
+    memory = MemoryHandler()
+    if config.memory_enabled:
+        try:
+            from aurix.memory import MemoryController
+            memory_dir = Path.home() / ".aurix"
+            memory_dir.mkdir(exist_ok=True)
+            memory = MemoryHandler(MemoryController(
+                memory_dir / "memory.sqlite3", enabled=True, confirm=confirm_file
+            ))
+        except (ImportError, OSError, ValueError):
+            console.print("Local memory initialization unavailable; memory disabled.", markup=False)
+
     assistant = Aurix(
         security=security,
         desktop_enabled=True,
         filesystem=filesystem,
         system_control=system_control,
-        device_intelligence=device_intelligence
+        device_intelligence=device_intelligence,
+        memory=memory
     )
 
     voice = VoiceController()
@@ -431,6 +454,13 @@ def main():
 
                 continue
 
+            # Preserve the original typed memory request so edge controls
+            # cannot be removed before strict validation.
+            if is_memory_command(raw_input):
+                answer = assistant.process_command(raw_input, typed=True)
+                present_answer(answer, response, console)
+                continue
+
             user_input = raw_input.strip()
 
             if not user_input:
@@ -494,6 +524,13 @@ def main():
 
                         continue
 
+                    user_input = voice.normalize_text(result.text)
+                    if is_memory_command(result.text) or is_memory_command(user_input):
+                        # Refuse reserved voice requests without echoing their contents.
+                        assistant.clear_context()
+                        console.print(Text("Access denied, Sir. Type memory commands explicitly."))
+                        continue
+
                     console.print(
                         Text(
                             f"Recognized: {result.text}"
@@ -505,10 +542,6 @@ def main():
                             f"Language: {result.language} | "
                             f"RTF: {result.real_time_factor:.3f}"
                         )
-                    )
-
-                    user_input = voice.normalize_text(
-                        result.text
                     )
 
                     if not user_input:
@@ -538,10 +571,7 @@ def main():
             if spoken:
                 assistant.clear_context()
 
-            response.respond(
-                answer,
-                sensitive=True
-            )
+            present_answer(answer, response, console)
 
     except (KeyboardInterrupt, EOFError):
 
