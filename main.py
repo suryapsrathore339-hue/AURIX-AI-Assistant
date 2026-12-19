@@ -11,6 +11,7 @@ from aurix.core.logger import setup_logging
 from aurix.core.security import SecurityManager
 from aurix.handlers.desktop import desktop_allowed_actions
 from aurix.handlers.memory import MemoryHandler, MemoryResponse, is_memory_command
+from aurix.handlers.personalization import PersonalizationHandler, is_personalization_command, is_social_command
 
 from aurix.core.exceptions import (
     AudioError,
@@ -359,14 +360,21 @@ def main():
     device_intelligence = DeviceIntelligenceHandler(confirm=lambda url: confirm_file(f"Navigate to {url}?"))
 
     memory = MemoryHandler()
+    personalization = PersonalizationHandler()
     if config.memory_enabled:
         try:
             from aurix.memory import MemoryController
             memory_dir = Path.home() / ".aurix"
             memory_dir.mkdir(exist_ok=True)
-            memory = MemoryHandler(MemoryController(
+            memory_controller = MemoryController(
                 memory_dir / "memory.sqlite3", enabled=True, confirm=confirm_file
-            ))
+            )
+            memory = MemoryHandler(memory_controller)
+            if config.personalization_enabled:
+                from aurix.personalization import ProfileController, ContextRetriever
+                profile = ProfileController(memory_controller, enabled=True)
+                context = ContextRetriever(memory_controller, enabled=True) if config.personal_context_enabled else None
+                personalization = PersonalizationHandler(profile, context)
         except (ImportError, OSError, ValueError):
             console.print("Local memory initialization unavailable; memory disabled.", markup=False)
 
@@ -376,7 +384,8 @@ def main():
         filesystem=filesystem,
         system_control=system_control,
         device_intelligence=device_intelligence,
-        memory=memory
+        memory=memory,
+        personalization=personalization
     )
 
     voice = VoiceController()
@@ -456,7 +465,8 @@ def main():
 
             # Preserve the original typed memory request so edge controls
             # cannot be removed before strict validation.
-            if is_memory_command(raw_input):
+            if (is_memory_command(raw_input) or is_personalization_command(raw_input)
+                    or (personalization.enabled and is_social_command(raw_input))):
                 answer = assistant.process_command(raw_input, typed=True)
                 present_answer(answer, response, console)
                 continue
@@ -529,6 +539,11 @@ def main():
                         # Refuse reserved voice requests without echoing their contents.
                         assistant.clear_context()
                         console.print(Text("Access denied, Sir. Type memory commands explicitly."))
+                        continue
+
+                    if is_personalization_command(result.text) or is_personalization_command(user_input):
+                        assistant.clear_context()
+                        console.print(Text("Access denied, Sir. Type personalization commands explicitly."))
                         continue
 
                     console.print(

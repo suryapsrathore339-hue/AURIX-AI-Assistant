@@ -4,7 +4,7 @@ from threading import Lock
 from time import monotonic
 
 from .models import (
-    MemoryResult, MemoryValidationError, MemoryConflict, MemoryNotFound,
+    MemoryRecord, MemoryResult, MemoryValidationError, MemoryConflict, MemoryNotFound,
     MemoryStorageError,
 )
 from .store import MemoryStore
@@ -78,12 +78,33 @@ class MemoryController:
             "Confirmation expired." if status == "expired" else "Confirmation required."
         ))
 
+    def recall_many(self, keys, *, typed=False, spoken=False):
+        """Trusted caller API; same explicit provenance and opt-in as recall."""
+        if typed is not True or spoken is not False:
+            return MemoryResult("rejected", reason="Explicit typed input required.")
+        if not self._enabled:
+            return MemoryResult("disabled", reason="Persistent memory is not enabled.")
+        try:
+            if type(keys) not in (tuple, list) or not 1 <= len(keys) <= _MAX_RESULTS:
+                raise MemoryValidationError("Invalid memory key batch.")
+            keys = tuple(validate_key(key) for key in keys)
+            return MemoryResult("completed", self._get_store().get_many(keys))
+        except MemoryValidationError:
+            return MemoryResult("rejected", reason="Invalid memory parameters.")
+        except (MemoryStorageError, OSError):
+            return MemoryResult("unavailable", reason="Local memory storage unavailable.")
+
     def execute(self, operation, *, typed=False, spoken=False,
-                key=None, value=None, kind=None, query=None, limit=None):
+                key=None, value=None, kind=None, query=None, limit=None, expected_record=None):
         if typed is not True or spoken is not False:
             return MemoryResult("rejected", reason="Explicit typed input required.")
         if type(operation) is not str or operation not in _OPERATIONS:
             return MemoryResult("rejected", reason="Unsupported memory operation.")
+        # Optional trusted snapshot guard, never part of the command grammar.
+        if expected_record is not None and (
+            operation not in ("update", "forget") or type(expected_record) is not MemoryRecord
+        ):
+            return MemoryResult("rejected", reason="Invalid expected record.")
         supplied = {name for name, val in (
             ("key", key), ("value", value), ("kind", kind),
             ("query", query), ("limit", limit)
@@ -130,6 +151,11 @@ class MemoryController:
             if operation == "prefix":
                 return MemoryResult("completed", store.search_prefix(query, kind=kind, limit=limit))
             current = store.get(key)
+            # Reject changes between the caller's validation and our own read,
+            # before prompting. Store revision/generation checks still protect
+            # the interval during confirmation.
+            if expected_record is not None and current != expected_record:
+                return MemoryResult("conflict", reason="Memory changed; retry explicitly.")
             if current is None:
                 return MemoryResult("not_found")
             if operation == "update":

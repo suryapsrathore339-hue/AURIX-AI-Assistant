@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.14.0-blue)
+![Version](https://img.shields.io/badge/version-0.15.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-1826%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-1967%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.14.0 — Persistent Memory Intelligence
+**Current Version:** 0.15.0 — Adaptive Personality and Personal Context Intelligence
 
 ## Project Objectives
 
@@ -297,6 +297,20 @@ The new commands are handled separately from ML suggestions. Hardware access is 
 - Local literal text presentation without normal TTS response handling.
 - Explicit structural and FTS5 integrity verification for trusted maintenance code; no automatic repair.
 - No automatic conversation recording, credential vault, or encryption. Sensitive-pattern screening is best effort.
+
+### 17. Adaptive Personality and Personal Context Intelligence (v0.15.0)
+
+- Eight independently configurable communication preferences: address, language, tone, humor, detail, proactive suggestion style, relationship and correction style.
+- Persistent, explicitly confirmed profile changes stored in the existing local SQLite memory database; one batched exact-key read for profile snapshots.
+- Contextual forms of address, including casual and formal greetings; bounded English, Hindi and Hinglish templates with exact supported social phrases.
+- Situation-aware communication policy and rotating original humor, with thread-safe session-wide cooldowns and suppression in private, formal, warning and critical situations.
+- Constructive correction prompts; technical content, permission requests and security warnings are preserved by the policy engine.
+- Explicit, typed-only personal context retrieval with fixed topic/field allowlists, lexical relevance, ambiguity abstention, bounded results, memory opt-outs and duplicate suppression.
+- Pre-confirmation expected-record checks and existing post-confirmation revision/generation checks protect preference updates and resets against concurrent changes.
+- Local-only rendering of personalized replies, profile and context data; no automatic speech synthesis or ML/automation fallback for reserved commands.
+- All personalization features are opt-in. No new dependencies, external model, background monitoring or automatic execution introduced.
+
+Response detail and proactive preferences are exposed by the policy engine for future consumers; the current assistant does not automatically shorten arbitrary responses, proactively recommend actions or perform general-purpose reasoning. The original personality, automation and system commands remain available outside the limited typed personalization routes.
 
 ## Machine Learning Architecture
 
@@ -801,6 +815,33 @@ python -m scripts.benchmark_memory_parser
 python -m scripts.benchmark_memory_hardening
 ```
 
+## Adaptive Personality and Personal Context Performance (v0.15.0)
+
+Measured on the development Windows laptop (Python 3.12.10) using temporary synthetic SQLite fixtures. These values are local processing times, not end-to-end speech/chat latency.
+
+| Operation | Sequential median | Batched median | Speedup |
+|---|---:|---:|---:|
+| Full profile (8 keys) | 3.1276 ms | 0.5622 ms | 5.56x |
+| Context (3 keys) | 1.1995 ms | 0.5297 ms | 2.26x |
+
+Both comparisons verified equivalent records on every measured iteration. The existing batched lookup is retained; this is not a speedup comparison against Phase 5.
+
+| Operation | Median | P95 | Maximum |
+|---|---:|---:|---:|
+| Context planning | 0.0174 ms | 0.0329 ms | 0.2915 ms |
+| Context retrieval | 0.6324 ms | 1.4799 ms | 30.9503 ms |
+| Personalized greeting | 0.6167 ms | 0.7920 ms | 1.1398 ms |
+
+The observed context retrieval maximum shows that sub-millisecond medians are not a worst-case latency guarantee. No profile/context cache is introduced, so subsequent authorized reads reflect updated records.
+
+```powershell
+python -m scripts.benchmark_personalization_profile
+python -m scripts.benchmark_personalization_context
+python -m scripts.benchmark_personalization_personality
+python -m scripts.benchmark_personalization_integration
+python -m scripts.benchmark_personalization_hardening
+```
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -857,7 +898,7 @@ Text input / Voice input (wake word, audio, Whisper)
 
 ### Command Processing Priority
 
-Reserved memory requests are intercepted before general normalization and hybrid routing. Explicit typed provenance is required, even for read-only memory commands. Memory modifications use operation-specific confirmation. Memory values are data and are never executed as commands. The following general routing pipeline applies to non-memory requests.
+Reserved memory requests are intercepted before general normalization and hybrid routing. Explicit typed provenance is required, even for read-only memory commands. Memory modifications use operation-specific confirmation. Memory values are data and are never executed as commands. Reserved profile and personal context requests also bypass general routing and require explicit typed input. When opted in, exact typed social phrases load a fresh communication profile and produce local text responses. Other requests continue through the existing routing paths.
 
 System-control requests use a separate deterministic handler before hybrid routing, with typed-only modifications and confirmation-gated power simulations.
 
@@ -952,6 +993,7 @@ AURIX/
 |   |   |-- system_control.py
 |   |   |-- device_intelligence.py
 |   |   |-- memory.py
+|   |   |-- personalization.py
 |   |-- memory/
 |   |   |-- __init__.py
 |   |   |-- models.py
@@ -959,6 +1001,11 @@ AURIX/
 |   |   |-- store.py
 |   |   |-- search.py
 |   |   |-- controller.py
+|   |-- personalization/
+|   |   |-- __init__.py
+|   |   |-- profile.py
+|   |   |-- context.py
+|   |   |-- personality.py
 |   |-- intelligence/
 |   |   |-- __init__.py
 |   |   |-- classifier.py
@@ -1287,6 +1334,32 @@ All commands are typed only; memory is disabled by default.
 
 Use a fresh, explicit `YES` for each write. Use dotted keys if a key contains a delimiter such as "as" or "to". Memory commands are not voice or ML-executable.
 
+### Personalization commands (v0.15.0)
+
+| Command | Purpose |
+|---|---|
+| `profile status` | Check profile/context availability |
+| `show profile` | View effective preferences, stored or default |
+| `set profile language to hinglish` | Save an allowlisted setting after confirmation |
+| `reset profile language` | Remove a saved preference after confirmation |
+| `personal context my coding language` | Retrieve explicitly shared, relevant local context |
+| `personal context my coding without using memory` | Suppress context retrieval |
+| `hello`, `good morning`, `how are you`, `thank you` | Supported social replies |
+| `challenge my reasoning` | Invite reasoning for constructive evaluation |
+
+| Field | Supported values |
+|---|---|
+| address | sir, mr. rathore, none, contextual |
+| language | english, hindi, hinglish, adaptive |
+| tone | adaptive, professional, witty, friendly, analytical, supportive |
+| humor | off, subtle, medium, adaptive |
+| detail | brief, balanced, detailed, adaptive |
+| proactive | off, occasional, contextual |
+| relationship | formal, companion, executive |
+| correction | polite, constructive |
+
+To demonstrate explicit context retrieval, save a nonsensitive synthetic preference using `remember preference context.coding.language as Python`, confirm the write, then request `personal context my coding language`. Remove the demonstration record using `forget context.coding.language` and confirm. Supported context topics are coding, study, productivity and fitness, with fixed field schemas. Other context, arbitrary queries and ambiguous multi-topic requests are not automatically retrieved.
+
 ## Multilingual Intent Interaction
 
 When experimental ML intelligence is enabled and the required local model is available, AURIX can attempt to recognize natural language requests.
@@ -1371,6 +1444,8 @@ AURIX_ML_INTENT_ENABLED=false
 AURIX_CONVERSATION_CONTEXT_ENABLED=false
 AURIX_FILESYSTEM_ROOTS={}
 AURIX_MEMORY_ENABLED=false
+AURIX_PERSONALIZATION_ENABLED=false
+AURIX_PERSONAL_CONTEXT_ENABLED=false
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -1458,6 +1533,17 @@ The database is stored at `~/.aurix/memory.sqlite3` outside the repository (unde
 
 To disable access, exit AURIX, set `$env:AURIX_MEMORY_ENABLED = "false"` and restart. Disabling memory does not delete saved records. No new third-party dependency was added in this release.
 
+### Enable adaptive personality and personal context
+
+```powershell
+$env:AURIX_MEMORY_ENABLED = "true"
+$env:AURIX_PERSONALIZATION_ENABLED = "true"
+$env:AURIX_PERSONAL_CONTEXT_ENABLED = "true"
+python main.py
+```
+
+Enable context separately only when desired. Use `show profile` to inspect defaults, and `set profile FIELD to VALUE` to choose preferences interactively. Each change requires fresh confirmation and persists across restarts. Exit and set the relevant environment flag to false to disable the feature without deleting records. Profile/context output is deliberately local text even if TTS is enabled.
+
 ## Testing
 
 AURIX follows a modular testing approach using pytest.
@@ -1472,7 +1558,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-1826 passed, 3 skipped, 168 subtests passed in 10.57s
+1967 passed, 3 skipped, 331 subtests passed in 11.11s
 ```
 
 ### Test Coverage Areas
@@ -1612,6 +1698,7 @@ python -m scripts.benchmark_system_processes
 | System control intelligence | 1333 |
 | Browser and hardware intelligence | 1645 |
 | Persistent memory intelligence | 1826 |
+| Adaptive personality and personal context | 1967 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -1644,6 +1731,23 @@ python -m pytest tests/test_memory_store.py tests/test_memory_validation.py test
 python -m scripts.test_memory_demo
 ```
 
+### Adaptive personality and personal context testing (v0.15.0)
+
+| Stage | Additional passing tests | Cumulative |
+|---|---:|---:|
+| Communication profile and batched reads | 25 | 1851 |
+| Explicit context retrieval | 29 | 1880 |
+| Personality policy | 32 | 1912 |
+| Command and response integration | 33 | 1945 |
+| Hardening | 22 | 1967 |
+
+Final Windows regression: 1967 passed, 3 skipped, 331 subtests passed in 11.11 seconds; pip check reported no broken requirements. Hardening subset: 22 tests and 18 subtests passed in 0.38 seconds. Live verification confirmed persistence after restart, contextual addressing, Hinglish greetings, suppression of explicit memory opt-outs and legacy system command behavior.
+
+```powershell
+python -m pytest tests/test_personalization_profile.py tests/test_personalization_context.py tests/test_personalization_personality.py tests/test_personalization_handler.py tests/test_personalization_integration.py tests/test_personalization_hardening.py -q
+python -m scripts.benchmark_personalization_hardening
+```
+
 ## Privacy and Security
 
 AURIX is designed with a local-first approach.
@@ -1666,6 +1770,8 @@ AURIX is designed with a local-first approach.
 - Persistent memory is typed-only, with consent for writes and text-only presentation. Underlying audio recognition, terminal history, backups and other clients are not covered by this guarantee.
 - Memory data is not encrypted; heuristic sensitive-data rejection does not make it a credential vault.
 - Contextual and speech-recovery suggestions cannot directly execute handlers.
+- Profile and personal context access use independent opt-in flags and explicit typed provenance; profile mutations require confirmation. Personalized data is not sent to speech synthesis.
+- Personal context lookup uses fixed keys and explicit query intent; memory content is never an executable instruction. No automatic capture or context cache is introduced.
 
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
 
@@ -1697,13 +1803,23 @@ Future automation capabilities will continue to follow permission-based executio
 | Hardware and peripheral intelligence | Implemented — Windows |
 | Persistent facts and preferences | Implemented — opt-in, typed-only |
 | Automatic personalized context retrieval | Planned |
-| Advanced personality intelligence | Planned |
+| Adaptive personality and explicit personal context | Implemented — bounded, opt-in templates |
+| General conversational reasoning and broader personality integration | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
 | Animated assistant interface | Planned |
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.15.0 — Adaptive Personality and Personal Context Intelligence
+
+- Added persistent communication profiles, explicit scoped context lookup, adaptive language hints, contextual forms of address and situation-aware humor.
+- Integrated local typed-only profile management and social responses while preserving existing security and automation paths.
+- Hardened preference mutation against stale snapshots, context duplicate ambiguity, opt-out variants and concurrent banter generation.
+- Verified batched retrieval equivalence: 5.56x for eight profile keys and 2.26x for three context keys on the development laptop.
+- Added 141 passing tests (7.72% growth over v0.14.0): 1967 passed, 3 skipped, 331 subtests passed in 11.11 seconds. No broken requirements.
+- No new third-party dependencies.
 
 ### v0.14.0 — Persistent Memory Intelligence
 
@@ -1923,6 +2039,16 @@ Future automation capabilities will continue to follow permission-based executio
 - Integrity verification is manual and potentially expensive, and does not automatically repair corrupted data.
 - Confirmation and provenance checks are application-level controls, not an OS authentication or security isolation boundary.
 - No automatic conversation capture, memory-based intent execution or voice memory access is implemented. Three skipped tests and fresh-clone/cross-machine validation remain outstanding.
+
+### Personality and personal context limitations
+
+- Typed social interactions use an exact phrase allowlist; informal variations such as "how are u" may fall through to the legacy unsupported-command response.
+- General-purpose conversation, reasoning, free-form multilingual translation and autonomous proactive recommendations are not implemented by the personalization layer.
+- Startup greetings, goodbye messages, non-personalized system commands and spoken social interactions retain legacy behavior.
+- Profile and context data remain in the unencrypted local database. Spoken personalization and personalized TTS remain disabled; the explicit local output boundary does not cover OS access, terminal history, underlying speech recognition or backups.
+- Lexical context selection is limited to fixed topics/fields and supported opt-out phrasings. It is not semantic retrieval.
+- Humor cooldown is in-process, not persisted across restarts. No cache of personal context is used.
+- Context retrieval has variable tail latency; results reflect a single development machine, not broad deployment validation.
 
 ## Author
 

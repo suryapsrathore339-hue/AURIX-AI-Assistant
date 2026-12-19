@@ -2,6 +2,7 @@ from time import monotonic
 
 from aurix.config import config
 from aurix.handlers.memory import MemoryResponse, is_memory_command
+from aurix.handlers.personalization import is_personalization_command
 from aurix.audio.stream import AudioStream
 from aurix.wakeword.detector import WakeWordDetector
 
@@ -224,6 +225,10 @@ class ConversationController:
                 if is_memory_command(result.text) or is_memory_command(command):
                     self._transition(ConversationState.SPEAKING)
                     print("Access denied, Sir. Type memory commands explicitly.", flush=True)
+                    break
+                if is_personalization_command(result.text) or is_personalization_command(command):
+                    self._transition(ConversationState.SPEAKING)
+                    print("Access denied, Sir. Type personalization commands explicitly.", flush=True)
                     break
 
             print(

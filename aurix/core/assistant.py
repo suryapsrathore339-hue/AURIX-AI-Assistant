@@ -9,6 +9,7 @@ from aurix.handlers.personality import register_personality_commands
 from aurix.handlers.system import register_system_commands
 from aurix.handlers.utility import register_utility_commands
 from aurix.handlers.memory import MemoryHandler, is_memory_command
+from aurix.handlers.personalization import PersonalizationHandler, is_personalization_command, is_social_command
 from aurix.core.exceptions import (
     CommandExecutionError,
     InvalidCommandError
@@ -37,6 +38,7 @@ class Aurix:
         system_control=None,
         device_intelligence=None,
         memory=None,
+        personalization=None,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
@@ -47,6 +49,7 @@ class Aurix:
         self.system_control = system_control
         self.device_intelligence = device_intelligence
         self.memory = memory
+        self.personalization = personalization
 
         self._register_commands()
         if desktop_enabled:
@@ -126,6 +129,9 @@ class Aurix:
         if self.memory is not None:
             from aurix.handlers.memory import HELP
             lines.append(HELP)
+        if self.personalization is not None:
+            from aurix.handlers.personalization import HELP
+            lines.append(HELP)
         lines.append("\nexit - Close AURIX")
 
         return "\n".join(lines)
@@ -158,6 +164,13 @@ class Aurix:
             if is_memory_command(command):
                 self.clear_context()
                 handler = self.memory if self.memory is not None else MemoryHandler()
+                return handler.handle(command, typed=typed, spoken=spoken)
+            if is_personalization_command(command) or (
+                self.personalization is not None and self.personalization.enabled
+                and typed is True and spoken is False and is_social_command(command)
+            ):
+                self.clear_context()
+                handler = self.personalization if self.personalization is not None else PersonalizationHandler()
                 return handler.handle(command, typed=typed, spoken=spoken)
             if len(command) > 500:
                 self.clear_context()

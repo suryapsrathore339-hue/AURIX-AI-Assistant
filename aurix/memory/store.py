@@ -186,6 +186,19 @@ class MemoryStore:
         with self._connection() as conn:
             return self._fetch(conn, key)
 
+    def get_many(self, keys):
+        """Bounded exact-key reads in a single SQLite statement."""
+        if type(keys) not in (tuple, list) or not 1 <= len(keys) <= 20:
+            raise MemoryValidationError("Supply between 1 and 20 memory keys.")
+        normalized = tuple(sorted({validate_key(key) for key in keys}))
+        placeholders = ",".join("?" for _ in normalized)
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT " + _COLUMNS + " FROM memory_records "
+                "WHERE key IN (" + placeholders + ") ORDER BY key", normalized
+            ).fetchall()
+            return tuple(MemoryRecord(*row) for row in rows)
+
     def update(self, key, value, *, expected_revision, kind=None, expected_generation=None):
         key, value = validate_key(key), validate_value(value)
         revision = validate_revision(expected_revision)

@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.14.0"
+    version: str = "0.15.0"
 
     environment: str = "development"
     debug: bool = False
@@ -112,6 +112,8 @@ class Config:
     conversation_followup: bool = True
     wake_activation_timeout: float = 300.0
     memory_enabled: bool = False
+    personalization_enabled: bool = False
+    personal_context_enabled: bool = False
 
     def __post_init__(self):
 
@@ -157,6 +159,9 @@ class Config:
             raise ConfigurationError(
                 "Debug must be a Boolean."
             )
+
+        if type(self.personalization_enabled) is not bool or type(self.personal_context_enabled) is not bool:
+            raise ConfigurationError("Personalization opt-in flags must be Boolean.")
 
         if type(self.memory_enabled) is not bool:
             raise ConfigurationError("Memory opt-in flag must be a Boolean.")
@@ -302,6 +307,8 @@ class Config:
         return cls(
             filesystem_roots_json=os.getenv("AURIX_FILESYSTEM_ROOTS", "{}"),
             memory_enabled=parse_bool(os.getenv("AURIX_MEMORY_ENABLED", "false")),
+            personalization_enabled=parse_bool(os.getenv("AURIX_PERSONALIZATION_ENABLED", "false")),
+            personal_context_enabled=parse_bool(os.getenv("AURIX_PERSONAL_CONTEXT_ENABLED", "false")),
             speech_context_enabled=parse_bool(os.getenv("AURIX_SPEECH_CONTEXT_ENABLED", "false")),
             speech_recovery_enabled=parse_bool(os.getenv("AURIX_SPEECH_RECOVERY_ENABLED", "false")),
             tts_enabled=parse_bool(
