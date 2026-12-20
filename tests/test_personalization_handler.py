@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import Mock
 from aurix.memory import MemoryController
 from aurix.handlers.memory import MemoryResponse
+from aurix.handlers.response_types import LocalSpeechResponse
 from aurix.handlers.personalization import PersonalizationHandler, is_personalization_command, is_social_command
 from aurix.personalization import ProfileController, ContextRetriever
 
@@ -87,7 +88,7 @@ class TestPersonalizationHandler(unittest.TestCase):
         self.handle("set profile language to hinglish")
         self.handle("set profile tone to friendly")
         r=self.handle("hello")
-        self.assertIsInstance(r,MemoryResponse)
+        self.assertIsInstance(r,LocalSpeechResponse)
         self.assertIn("Namaste",r)
         self.assertIn("Bataiye",r)
 

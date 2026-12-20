@@ -10,6 +10,7 @@ from aurix.memory import MemoryController, MemoryRecord, MemoryResult
 from aurix.personalization import ContextRetriever, ProfileController, UserProfile, Situation, PersonalityEngine, plan_context
 from aurix.handlers.personalization import PersonalizationHandler
 from aurix.handlers.memory import MemoryResponse
+from aurix.handlers.response_types import LocalSpeechResponse
 
 
 class TestSnapshotGuard(unittest.TestCase):
@@ -143,7 +144,7 @@ class TestCommunicationHardening(unittest.TestCase):
     def test_adaptive_hindi(self):
         self.profile.set("language","adaptive",typed=True)
         result=self.handler.handle("नमस्ते",typed=True)
-        self.assertIsInstance(result,MemoryResponse)
+        self.assertIsInstance(result,LocalSpeechResponse)
         self.assertIn("बताइए",result)
 
     def test_adaptive_hinglish(self):

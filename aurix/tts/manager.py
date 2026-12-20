@@ -1,9 +1,12 @@
 from aurix.config import config
+from aurix.handlers.memory import MemoryResponse
+from aurix.handlers.response_types import LocalSpeechResponse
 
 from aurix.tts.base import TTSBackend
+from aurix.tts.language import detect_language, normalize_hinglish
 from aurix.tts.models import SpeechResult
 from aurix.tts.online import OnlineTTS
-from aurix.tts.offline import OfflineTTS
+from aurix.tts.winrt import WinRTTTS
 
 from aurix.core.exceptions import TTSError
 from aurix.core.logger import get_logger
@@ -32,7 +35,7 @@ class TTSManager:
         self.offline = (
             offline
             if offline is not None
-            else OfflineTTS()
+            else WinRTTTS(persistent=True)
         )
 
         self.enabled = enabled
@@ -61,13 +64,7 @@ class TTSManager:
     @staticmethod
     def detect_language(text: str) -> str:
 
-        for character in text:
-
-            if "\u0900" <= character <= "\u097F":
-
-                return "hi"
-
-        return "en"
+        return detect_language(text)
 
     def speak(
         self,
@@ -85,6 +82,12 @@ class TTSManager:
         if not isinstance(text, str):
 
             return None
+
+        # Inspect provenance before strip() converts a str subclass to str.
+        if isinstance(text, MemoryResponse):
+            return None
+        if isinstance(text, LocalSpeechResponse):
+            sensitive = True
 
         text = text.strip()
 
@@ -105,6 +108,9 @@ class TTSManager:
             or self.detect_language(text)
         )
 
+        if isinstance(language, str) and language.lower().strip() in {"hinglish", "hi-en"}:
+            language = "hinglish"
+
         use_online = (
             self.online_enabled
             and not sensitive
@@ -114,10 +120,11 @@ class TTSManager:
 
             try:
 
-                self.last_result = self.online.speak(
-                    text,
-                    language
-                )
+                online_text = normalize_hinglish(text) if language == "hinglish" else text
+                online_language = "hi" if language == "hinglish" else language
+                if len(online_text) > config.tts_max_text_length:
+                    online_text, online_language = text, "en"
+                self.last_result = self.online.speak(online_text, online_language)
 
                 return self.last_result
 

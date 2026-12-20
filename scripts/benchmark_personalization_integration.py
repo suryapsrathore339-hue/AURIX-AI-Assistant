@@ -8,6 +8,7 @@ from aurix.memory import MemoryController
 from aurix.personalization import ProfileController, ContextRetriever
 from aurix.handlers.personalization import PersonalizationHandler
 from aurix.handlers.memory import MemoryResponse
+from aurix.handlers.response_types import LocalSpeechResponse
 
 
 def main():
@@ -23,7 +24,8 @@ def main():
                                 ("personal context my coding language", "Python")):
             def operation():
                 result = handler.handle(command, typed=True)
-                assert isinstance(result, MemoryResponse) and marker in result
+                expected = LocalSpeechResponse if command == "hello" else MemoryResponse
+                assert type(result) is expected and marker in result
             for _ in range(5):
                 operation()
             timings = []

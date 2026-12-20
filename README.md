@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.15.0-blue)
+![Version](https://img.shields.io/badge/version-0.16.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-1967%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-2073%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.15.0 — Adaptive Personality and Personal Context Intelligence
+**Current Version:** 0.16.0 — Multilingual Voice and Conversational Intelligence
 
 ## Project Objectives
 
@@ -109,7 +109,11 @@ AURIX supports both offline and online speech synthesis.
 
 #### Offline Speech Synthesis
 
-- Native Windows SAPI5 integration.
+- Native Windows Runtime (WinRT) speech synthesis through a local Windows PowerShell 5.1 helper.
+- Reusable WinRT worker for reduced warm synthesis latency; one-shot WinRT remains available for comparison.
+- Native Windows SAPI5 fallback for synthesis failures before playback.
+- Indian English (Heera) and Hindi (Kalpana) voice preference when installed and compatible with configuration.
+- WAV validation and synchronous in-memory playback compatible with Python 3.12.
 - Female voice preference.
 - Configurable speech rate and volume.
 - Local speech generation.
@@ -307,10 +311,22 @@ The new commands are handled separately from ML suggestions. Hardware access is 
 - Constructive correction prompts; technical content, permission requests and security warnings are preserved by the policy engine.
 - Explicit, typed-only personal context retrieval with fixed topic/field allowlists, lexical relevance, ambiguity abstention, bounded results, memory opt-outs and duplicate suppression.
 - Pre-confirmation expected-record checks and existing post-confirmation revision/generation checks protect preference updates and resets against concurrent changes.
-- Local-only rendering of personalized replies, profile and context data; no automatic speech synthesis or ML/automation fallback for reserved commands.
+- Profile and context management responses remain local text only. Bounded trusted social replies can be spoken offline (v0.16.0); no ML/automation fallback for reserved commands.
 - All personalization features are opt-in. No new dependencies, external model, background monitoring or automatic execution introduced.
 
 Response detail and proactive preferences are exposed by the policy engine for future consumers; the current assistant does not automatically shorten arbitrary responses, proactively recommend actions or perform general-purpose reasoning. The original personality, automation and system commands remain available outside the limited typed personalization routes.
+
+### 18. Multilingual Voice and Conversational Intelligence (v0.16.0)
+
+- Distinct response provenance: trusted social templates may use offline TTS; memory/profile/context responses remain text only, including when the online switch is enabled.
+- Conservative English, Devanagari Hindi and Roman Hinglish detection using lexical and grammatical signals.
+- Speech-only normalization of known Roman Hindi vocabulary; visible response text and protected technical tokens remain unchanged.
+- Exact allowlist of 62 social phrases across greeting, casual conversation, gratitude, correction and readiness. Three original response variants per language/intent (45 templates), selected with bounded, synchronized session counters.
+- Local WinRT synthesis in a fixed PowerShell helper via structured stdin/stdout JSON, without dynamic execution of speech text, registry edits, new dependencies or administrator privileges for operation.
+- Native Indian female voices verified on the Windows development laptop; one-shot and persistent synthesis use the same language-aware voice selection.
+- Persistent worker serializes requests, validates WAV output, bounds I/O waits, recovers from failed workers and releases the child process on shutdown. SAPI fallback is limited to pre-playback synthesis failures; failed playback is not replayed.
+- Python 3.12-compatible synchronous in-memory playback without a newer-version winsound flag.
+- No general-purpose LLM reasoning, unrestricted translation, spoken personalization access, task history retention or neural-style emotional delivery introduced.
 
 ## Machine Learning Architecture
 
@@ -842,6 +858,34 @@ python -m scripts.benchmark_personalization_integration
 python -m scripts.benchmark_personalization_hardening
 ```
 
+## Multilingual Voice and Conversational Performance (v0.16.0)
+
+Measured locally on the Windows development laptop, Python 3.12.10. Speech timings exclude sound playback and include process and synthesis work. The comparison alternated one-shot and persistent methods, discarding the first measurement for each language in the reported medians.
+
+| Speech language | One-shot median | Persistent median | Speedup | Voice match |
+|---|---:|---:|---:|---|
+| English | 478.20 ms | 19.05 ms | 25.10x | Yes (Heera, en-IN) |
+| Hindi | 475.92 ms | 18.23 ms | 26.10x | Yes (Kalpana, hi-IN) |
+| Hinglish | 480.98 ms | 8.97 ms | 53.60x | Yes (Kalpana, hi-IN) |
+
+Cold worker startup remains measurable: 504.17 ms in the English comparison; 412.00 ms in the separate live playback demonstration. Subsequent alternating English/Hinglish live synthesis requests took 27.37–43.82 ms; all five completed with the intended WinRT voices. Playback time depends on utterance length and is not included in the speedup. Both benchmark backends closed successfully.
+
+| Lightweight operation | Median | P95 |
+|---|---:|---:|
+| Language detection | 0.0019 ms | 0.0038 ms |
+| Hinglish normalization | 0.0039 ms | 0.0065 ms |
+| Social intent recognition | 0.0003 ms | 0.0004 ms |
+| Social response selection | 0.0004 ms | 0.0004 ms |
+
+Benchmarks use bounded synthetic inputs and one development machine. They do not establish universal latency guarantees or general language accuracy.
+
+```powershell
+python -m scripts.benchmark_tts_language
+python -m scripts.benchmark_social_conversation
+python -m scripts.benchmark_winrt_speech
+python -m scripts.benchmark_winrt_comparison
+```
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -898,7 +942,7 @@ Text input / Voice input (wake word, audio, Whisper)
 
 ### Command Processing Priority
 
-Reserved memory requests are intercepted before general normalization and hybrid routing. Explicit typed provenance is required, even for read-only memory commands. Memory modifications use operation-specific confirmation. Memory values are data and are never executed as commands. Reserved profile and personal context requests also bypass general routing and require explicit typed input. When opted in, exact typed social phrases load a fresh communication profile and produce local text responses. Other requests continue through the existing routing paths.
+Reserved memory requests are intercepted before general normalization and hybrid routing. Explicit typed provenance is required, even for read-only memory commands. Memory modifications use operation-specific confirmation. Memory values are data and are never executed as commands. Reserved profile and personal context requests also bypass general routing and require explicit typed input. When opted in, exact typed social phrases load a fresh communication profile and produce local text responses with offline-only speech when enabled. Profile and memory values remain text-only. Other requests continue through the existing routing paths.
 
 System-control requests use a separate deterministic handler before hybrid routing, with typed-only modifications and confirmation-gated power simulations.
 
@@ -932,9 +976,9 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Neural model inference | ONNX Runtime |
 | Neural network training | PyTorch |
 | Audio capture | SoundDevice |
-| Offline speech synthesis | Windows SAPI5, PyWin32 |
+| Offline speech synthesis | Windows WinRT, Windows PowerShell 5.1, SAPI5, PyWin32 |
 | Online speech synthesis | Edge TTS |
-| Audio playback | Pygame |
+| Audio playback | Pygame, Windows winsound |
 | System monitoring | psutil |
 | Native system control | Pycaw, Core Audio, PyWin32, WMI, PDH |
 | Desktop automation | subprocess, psutil, PyWin32 |
@@ -1116,6 +1160,24 @@ Copy-Item .env.example .env
 ```
 
 Edit the `.env` file according to your requirements.
+
+### Optional Indian voice installation (Windows)
+
+Install India English and Hindi text-to-speech components via Windows Settings / language options or administrator Windows PowerShell:
+
+```powershell
+Add-WindowsCapability -Online -Name "Language.TextToSpeech~~~en-IN~0.0.1.0"
+Add-WindowsCapability -Online -Name "Language.TextToSpeech~~~hi-IN~0.0.1.0"
+```
+
+Restart if installation is pending. Verify the capabilities report Installed, then enumerate Windows Runtime voices in normal Windows PowerShell 5.1:
+
+```powershell
+[Windows.Media.SpeechSynthesis.SpeechSynthesizer, Windows.Media.SpeechSynthesis, ContentType=WindowsRuntime]::AllVoices |
+    Select-Object DisplayName, Language, Gender
+```
+
+Normal AURIX operation does not require elevation. The helper obeys existing PowerShell execution policy; do not bypass organizational restrictions. Installed voices differ across machines; explicit offline voice configuration can override preference, and lack of a compatible WinRT voice or failed synthesis uses the SAPI fallback.
 
 ### Configure the Custom Wake Word Model
 
@@ -1345,6 +1407,8 @@ Use a fresh, explicit `YES` for each write. Use dotted keys if a key contains a 
 | `personal context my coding language` | Retrieve explicitly shared, relevant local context |
 | `personal context my coding without using memory` | Suppress context retrieval |
 | `hello`, `good morning`, `how are you`, `thank you` | Supported social replies |
+| `hey AURIX!`, `kya haal hai?`, `shukriya AURIX`, `are you ready?` | Additional bounded social variants (v0.16.0) |
+| `what do you think about my approach?` | Prompt for reasoning, not an automatic evaluation |
 | `challenge my reasoning` | Invite reasoning for constructive evaluation |
 
 | Field | Supported values |
@@ -1558,7 +1622,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-1967 passed, 3 skipped, 331 subtests passed in 11.11s
+2073 passed, 3 skipped, 349 subtests passed in 9.74s
 ```
 
 ### Test Coverage Areas
@@ -1699,6 +1763,7 @@ python -m scripts.benchmark_system_processes
 | Browser and hardware intelligence | 1645 |
 | Persistent memory intelligence | 1826 |
 | Adaptive personality and personal context | 1967 |
+| Multilingual voice and conversational intelligence | 2073 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -1748,6 +1813,22 @@ python -m pytest tests/test_personalization_profile.py tests/test_personalizatio
 python -m scripts.benchmark_personalization_hardening
 ```
 
+### Multilingual voice and conversational testing (v0.16.0)
+
+| Stage | Additional passing tests | Cumulative |
+|---|---:|---:|
+| Trusted social speech routing | 24 | 1991 |
+| Multilingual language intelligence and detection correction | 25 | 2016 |
+| Conversational variants and bounded rotation | 25 | 2041 |
+| WinRT synthesis and playback adapter | 19 | 2060 |
+| Persistent worker and compatibility hardening | 13 | 2073 |
+
+Windows regression after worker implementation: 2073 passed, 3 skipped, 349 subtests passed in 9.74 seconds; no broken requirements. Targeted speech/conversation suite: 126 passed and 18 subtests passed in 2.12 seconds. Live tests verified actual Heera/Kalpana synthesis and playback, language switching and worker closure. The persistent worker was benchmarked explicitly before enabling it as the manager default; repeat the full suite and main.py smoke test after changing the default.
+
+```powershell
+python -m pytest tests/test_tts_winrt_worker.py tests/test_tts_winrt.py tests/test_tts_language_intelligence.py tests/test_tts_manager.py tests/test_tts_offline.py tests/test_personalization_voice.py tests/test_social_conversation.py -q
+```
+
 ## Privacy and Security
 
 AURIX is designed with a local-first approach.
@@ -1770,7 +1851,7 @@ AURIX is designed with a local-first approach.
 - Persistent memory is typed-only, with consent for writes and text-only presentation. Underlying audio recognition, terminal history, backups and other clients are not covered by this guarantee.
 - Memory data is not encrypted; heuristic sensitive-data rejection does not make it a credential vault.
 - Contextual and speech-recovery suggestions cannot directly execute handlers.
-- Profile and personal context access use independent opt-in flags and explicit typed provenance; profile mutations require confirmation. Personalized data is not sent to speech synthesis.
+- Profile and personal context access use independent opt-in flags and explicit typed provenance; profile mutations require confirmation. Memory/profile/context response values remain text-only. Trusted social templates may be spoken only through the local backend.
 - Personal context lookup uses fixed keys and explicit query intent; memory content is never an executable instruction. No automatic capture or context cache is introduced.
 
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
@@ -1804,6 +1885,8 @@ Future automation capabilities will continue to follow permission-based executio
 | Persistent facts and preferences | Implemented — opt-in, typed-only |
 | Automatic personalized context retrieval | Planned |
 | Adaptive personality and explicit personal context | Implemented — bounded, opt-in templates |
+| Native Indian multilingual voice and social variants | Implemented — Windows, bounded lexical processing |
+| Expressive local multilingual neural speech | Planned |
 | General conversational reasoning and broader personality integration | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
@@ -1811,6 +1894,15 @@ Future automation capabilities will continue to follow permission-based executio
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.16.0 — Multilingual Voice and Conversational Intelligence
+
+- Enabled offline-only speech for trusted personalized social replies without exposing private memory/profile/context output to TTS.
+- Added conservative lexical Hinglish detection and speech normalization, 62 social phrases and bounded response rotation.
+- Integrated WinRT India English/Hindi speech through local PowerShell; retained SAPI fallback and corrected Python 3.12 playback compatibility.
+- Implemented reusable worker with local process recovery and cleanup; warm synthesis speedups of 25.10x–53.60x on synthetic language samples.
+- Added 106 passing tests (5.39% growth over v0.15.0); Windows worker-validation regression: 2073 passed, 3 skipped, 349 subtests.
+- No new Python dependencies. Conventional Indian voices are clearer but still robotic; expressive local neural speech remains planned.
 
 ### v0.15.0 — Adaptive Personality and Personal Context Intelligence
 
@@ -2045,10 +2137,19 @@ Future automation capabilities will continue to follow permission-based executio
 - Typed social interactions use an exact phrase allowlist; informal variations such as "how are u" may fall through to the legacy unsupported-command response.
 - General-purpose conversation, reasoning, free-form multilingual translation and autonomous proactive recommendations are not implemented by the personalization layer.
 - Startup greetings, goodbye messages, non-personalized system commands and spoken social interactions retain legacy behavior.
-- Profile and context data remain in the unencrypted local database. Spoken personalization and personalized TTS remain disabled; the explicit local output boundary does not cover OS access, terminal history, underlying speech recognition or backups.
+- Profile and context data remain in the unencrypted local database. Spoken personalization commands remain disabled; bounded typed social templates can be spoken offline, but profile/context values remain text-only; the explicit local output boundary does not cover OS access, terminal history, underlying speech recognition or backups.
 - Lexical context selection is limited to fixed topics/fields and supported opt-out phrasings. It is not semantic retrieval.
 - Humor cooldown is in-process, not persisted across restarts. No cache of personal context is used.
 - Context retrieval has variable tail latency; results reflect a single development machine, not broad deployment validation.
+
+### Multilingual voice and conversational limitations
+
+- Current Roman Hindi normalization is a finite lexical map with heuristic detection. Unsupported spellings, code-switching and technical terms can be misclassified or pronounced awkwardly.
+- WinRT Indian voice availability and speech quality depend on installed Windows language components and configuration. Heera/Kalpana are intelligible but robotic; the project does not provide expressive neural voice synthesis offline yet.
+- First synthesis still incurs process initialization. Persistent warm speedups were measured on one laptop with short synthetic phrases; long text, driver behavior and device changes may differ.
+- Worker timeout covers request I/O after process creation; OS process launch, cleanup and synchronous audio playback do not have a universal wall-clock deadline. Application-level process isolation is not an OS security boundary.
+- Social phrase recognition is a bounded, typed-only opt-in route; it does not implement arbitrary LLM reasoning, task follow-ups or autonomous actions. Compound non-social inputs continue through existing routing/security policies.
+- No audio cache or conversation history is retained by the worker. This does not protect against OS memory inspection, terminal history or independently enabled logging/backups.
 
 ## Author
 

@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.15.0"
+    version: str = "0.16.0"
 
     environment: str = "development"
     debug: bool = False

@@ -1,8 +1,8 @@
-
 from time import perf_counter
 
 from aurix.config import config
 from aurix.tts.base import TTSBackend
+from aurix.tts.language import normalize_hinglish
 from aurix.tts.models import SpeechResult
 from aurix.core.logger import get_logger
 
@@ -90,41 +90,23 @@ class OfflineTTS(TTSBackend):
         ]
 
     @staticmethod
-    def matches_language(
-        voice,
-        language: str
-    ) -> bool:
-
+    def language_ids(voice):
         try:
-
-            language_codes = str(
-                voice.GetAttribute("Language")
-            ).lower().split(";")
-
-            requested = language.lower()
-
-            primary_language = (
-                0x39
-                if requested.startswith("hi")
-                else 0x09
-            )
-
-            for code in language_codes:
-
+            result = []
+            for code in str(voice.GetAttribute("Language")).split(";"):
                 try:
-
-                    language_id = int(code.strip(), 16)
-
-                    if language_id & 0x3FF == primary_language:
-                        return True
-
+                    result.append(int(code.strip(), 16))
                 except ValueError:
                     continue
-
+            return tuple(result)
         except Exception:
-            pass
+            return ()
 
-        return False
+    @staticmethod
+    def matches_language(voice, language: str) -> bool:
+        requested = language.lower().strip()
+        primary = 0x39 if requested.startswith("hi") else 0x09
+        return any(code & 0x3FF == primary for code in OfflineTTS.language_ids(voice))
 
     @staticmethod
     def is_female_voice(voice) -> bool:
@@ -189,11 +171,15 @@ class OfflineTTS(TTSBackend):
         candidates = matching or voices
 
         if config.tts_prefer_female:
+            female = [voice for voice in candidates if self.is_female_voice(voice)]
+            if female:
+                candidates = female
 
-            for voice in candidates:
-
-                if self.is_female_voice(voice):
-                    return voice
+        # Prefer Indian locale within the compatible gender/language set.
+        indian = 0x0439 if language.lower().strip().startswith("hi") else 0x4009
+        for voice in candidates:
+            if indian in self.language_ids(voice):
+                return voice
 
         return candidates[0]
 
@@ -233,7 +219,20 @@ class OfflineTTS(TTSBackend):
 
             self.initialize()
 
-            voice = self.select_voice(language)
+            mixed = language.lower().strip() == "hinglish"
+            selected_language = "hi" if mixed else language
+            voice = self.select_voice(selected_language)
+            if mixed:
+                if self.matches_language(voice, "hi"):
+                    candidate = normalize_hinglish(text)
+                    if len(candidate) <= config.tts_max_text_length:
+                        text = candidate
+                        language = "hi"
+                    else:
+                        language = "hinglish"
+                else:
+                    # Without Hindi support, preserve Roman pronunciation input.
+                    language = "en" if self.matches_language(voice, "en") else "hinglish"
 
             self._engine.Voice = voice
 

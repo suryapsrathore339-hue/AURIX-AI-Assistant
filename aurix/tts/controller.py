@@ -2,6 +2,8 @@ from rich.console import Console
 from rich.text import Text
 
 from aurix.config import config
+from aurix.handlers.memory import MemoryResponse
+from aurix.handlers.response_types import LocalSpeechResponse
 from aurix.tts.manager import TTSManager
 from aurix.tts.models import SpeechResult
 from aurix.core.logger import get_logger
@@ -44,6 +46,12 @@ class ResponseController:
         output.append(message)
 
         self.console.print(output)
+
+        # Enforce application provenance even if a caller forgets the flags.
+        if isinstance(message, MemoryResponse):
+            return None
+        if isinstance(message, LocalSpeechResponse):
+            sensitive = True
 
         if not speak:
 

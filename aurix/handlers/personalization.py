@@ -1,33 +1,17 @@
-"""Local-only explicit profile management, personal context and social replies."""
+"""Local profile management, private context and offline-only social replies."""
 import re
 import unicodedata
 
 from aurix.handlers.memory import MemoryResponse
+from aurix.handlers.response_types import LocalSpeechResponse
 from aurix.personalization import OPTIONS, PersonalityEngine, Situation
+from aurix.personalization.conversation import parse_social, SocialResponseSelector
 
 HELP = ("Personalization (typed only, opt-in): profile status; show profile; "
         "set profile FIELD to VALUE; reset profile FIELD; personal context QUERY; "
-        "hello; how are you; thank you. Local text only.")
+        "hello; hey AURIX; how are you; kya haal hai; thank you; are you ready; "
+        "challenge my reasoning. Profile/context text only; social replies offline voice.")
 _RESERVED = re.compile(r"^(?:profile\b|show\s+profile\b|set\s+profile\b|reset\s+profile\b|personal\s+context\b)",re.I)
-_SOCIAL = {
-    "hello":"greeting","hi":"greeting","namaste":"greeting","good morning":"greeting",
-    "good afternoon":"greeting","good evening":"greeting","how are you":"casual",
-    "kaise ho":"casual","kaisi ho":"casual","thank you":"thanks","thanks":"thanks","shukriya":"thanks",
-    "challenge my reasoning":"correction",
-    "नमस्ते":"greeting","कैसे हो":"casual","कैसी हो":"casual","धन्यवाद":"thanks",
-}
-_HINDI_PHRASES = frozenset(("नमस्ते","कैसे हो","कैसी हो","धन्यवाद"))
-_HINGLISH_PHRASES = frozenset(("namaste","kaise ho","kaisi ho","shukriya"))
-_BASE = {
-    "english": {"greeting":"How may I help you?", "casual":"I'm ready to help. What shall we work on?",
-                "thanks":"You're welcome.", "correction":"Share your reasoning and the problem; we can evaluate assumptions and alternatives."},
-    "hinglish": {"greeting":"Bataiye, aaj kis kaam se shuru karein?",
-                 "casual":"Main madad ke liye ready hoon. Aaj kya plan hai?",
-                 "thanks":"Aapka swagat hai; jab zarurat ho, bataiyega.",
-                 "correction":"Apni reasoning aur problem share kijiye; assumptions aur alternatives ko check karenge."},
-    "hindi": {"greeting":"बताइए, आज किस काम से शुरू करें?", "casual":"मैं मदद के लिए तैयार हूँ। आज क्या योजना है?",
-              "thanks":"आपका स्वागत है।", "correction":"अपना तर्क और समस्या बताइए; हम मान्यताओं और विकल्पों की जाँच करेंगे।"},
-}
 _STATUS = {
     "disabled":"Personalization is disabled, Sir.",
     "rejected":"Invalid personalization request, Sir.",
@@ -47,7 +31,7 @@ def is_personalization_command(text):
 
 
 def is_social_command(text):
-    return isinstance(text,str) and text.strip().casefold() in _SOCIAL
+    return parse_social(text) is not None
 
 
 class PersonalizationHandler:
@@ -55,6 +39,7 @@ class PersonalizationHandler:
         self.profile=profile
         self.context=context
         self.engine=engine if engine is not None else PersonalityEngine()
+        self._social=SocialResponseSelector()
 
     @property
     def enabled(self):
@@ -83,27 +68,30 @@ class PersonalizationHandler:
             if result.status!="completed":
                 return MemoryResponse(_STATUS.get(result.status,_STATUS["unavailable"]))
             profile=result.profile
-            phrase=text.casefold()
-            kind=_SOCIAL[phrase]
-            hint = "hindi" if phrase in _HINDI_PHRASES else ("hinglish" if phrase in _HINGLISH_PHRASES else "english")
+            intent=parse_social(text)
+            if intent is None:
+                return MemoryResponse(_STATUS["rejected"])
+            kind=intent.kind
+            hint=intent.language
             language=profile.language if profile.language!="adaptive" else hint
-            base=_BASE[language][kind]
+            base=self._social.next(language,kind)
             formal_greetings = {"good morning": ("Good morning", "सुप्रभात"),
                                 "good afternoon": ("Good afternoon", "शुभ दोपहर"),
                                 "good evening": ("Good evening", "शुभ संध्या")}
-            if text.casefold() in formal_greetings:
-                greeting = formal_greetings[text.casefold()][language == "hindi"]
+            if intent.formal_greeting:
+                greeting = formal_greetings[intent.formal_greeting][language == "hindi"]
                 title = profile.title_for(formal=True)
                 if title:
                     greeting += ", " + title
-                return MemoryResponse(greeting + ". " + base)
+                return LocalSpeechResponse(greeting + ". " + base)
             if kind=="thanks":
                 # Gratitude is not a successful execution event.
-                return MemoryResponse(base)
-            return MemoryResponse(self.engine.compose(base,profile,Situation(kind=kind,language=hint)).text)
+                return LocalSpeechResponse(base)
+            situation_kind = "casual" if kind == "readiness" else kind
+            return LocalSpeechResponse(self.engine.compose(base,profile,Situation(kind=situation_kind,language=hint)).text)
         if re.fullmatch(r"profile +status",text,re.I):
             # Status read does not load personal data.
-            return MemoryResponse("Personalization enabled; context retrieval "+("enabled" if self.context is not None else "disabled")+". Local text only.")
+            return MemoryResponse("Personalization enabled; context retrieval "+("enabled" if self.context is not None else "disabled")+". Profile/context text only; social replies offline voice.")
         if re.fullmatch(r"show +profile",text,re.I):
             result=self.profile.snapshot(typed=True)
             if result.status!="completed":
