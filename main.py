@@ -11,6 +11,7 @@ from aurix.core.logger import setup_logging
 from aurix.core.security import SecurityManager
 from aurix.handlers.desktop import desktop_allowed_actions
 from aurix.handlers.memory import MemoryHandler, MemoryResponse, is_memory_command
+from aurix.handlers.response_types import GeneratedResponse
 from aurix.handlers.personalization import PersonalizationHandler, is_personalization_command, is_social_command
 
 from aurix.core.exceptions import (
@@ -323,6 +324,8 @@ def present_answer(answer, response, output_console):
         # Literal local rendering, bypassing TTS and normal response handling.
         output_console.print(Text(f"AURIX > {answer}"))
     else:
+        if isinstance(answer, GeneratedResponse):
+            output_console.print(Text("Local AI | Advisory response; no actions executed.", style="dim"))
         response.respond(answer, sensitive=True)
 
 
@@ -412,6 +415,7 @@ def main():
 
             "Interface: Text and Voice\n"
             "Security: Enabled\n"
+            f"Local AI: {'Enabled (typed advisory)' if config.generative_enabled else 'Disabled'}\n"
             "Wake word monitoring: Disabled\n\n"
 
             "[bold cyan]Voice Input[/]\n"
@@ -581,7 +585,7 @@ def main():
             if spoken and config.speech_recovery_enabled:
                 answer = assistant.process_command(user_input, spoken=True)
             else:
-                answer = assistant.process_command(user_input) if spoken else assistant.process_command(user_input, typed=True)
+                answer = assistant.process_command(user_input) if spoken else assistant.process_command(raw_input, typed=True)
 
             if spoken:
                 assistant.clear_context()

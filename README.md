@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.16.0-blue)
+![Version](https://img.shields.io/badge/version-0.17.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-2073%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-2108%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.16.0 — Multilingual Voice and Conversational Intelligence
+**Current Version:** 0.17.0 — Local Generative Intelligence and Advisory Conversation
 
 ## Project Objectives
 
@@ -314,7 +314,7 @@ The new commands are handled separately from ML suggestions. Hardware access is 
 - Profile and context management responses remain local text only. Bounded trusted social replies can be spoken offline (v0.16.0); no ML/automation fallback for reserved commands.
 - All personalization features are opt-in. No new dependencies, external model, background monitoring or automatic execution introduced.
 
-Response detail and proactive preferences are exposed by the policy engine for future consumers; the current assistant does not automatically shorten arbitrary responses, proactively recommend actions or perform general-purpose reasoning. The original personality, automation and system commands remain available outside the limited typed personalization routes.
+Response detail and proactive preferences are exposed by the policy engine for future consumers; the current assistant does not automatically shorten arbitrary responses, proactively recommend actions or perform general-purpose reasoning. The original personality, automation and system commands remain available outside the limited typed personalization routes; v0.17.0 adds a separate advisory generative path.
 
 ### 18. Multilingual Voice and Conversational Intelligence (v0.16.0)
 
@@ -327,6 +327,17 @@ Response detail and proactive preferences are exposed by the policy engine for f
 - Persistent worker serializes requests, validates WAV output, bounds I/O waits, recovers from failed workers and releases the child process on shutdown. SAPI fallback is limited to pre-playback synthesis failures; failed playback is not replayed.
 - Python 3.12-compatible synchronous in-memory playback without a newer-version winsound flag.
 - No general-purpose LLM reasoning, unrestricted translation, spoken personalization access, task history retention or neural-style emotional delivery introduced.
+
+### 19. Local Generative Intelligence (v0.17.0)
+
+- Opt-in, typed-only single-turn advisory conversation through a local Ollama service at the fixed loopback endpoint `127.0.0.1:11434`.
+- Primary model: Qwen3.5 4B Q4_K_M; Qwen3 4B Q4_K_M also supported by explicit provider configuration. Model weights and Ollama are external prerequisites, not bundled.
+- Existing deterministic handlers, recognized commands, read-only suggestions and clarifications retain priority. A conservative admission filter selects eligible conversational questions; `/ask QUESTION` provides an explicit advisory path.
+- Only the validated language preference enum can influence the generated prompt. No memory records, conversation history, system telemetry, external tools or automatic personal context are sent.
+- Model output is displayed as advisory text and may be spoken through the existing offline TTS path. Generated text cannot execute registered actions.
+- Bounded context (4096 tokens by default), output budget (384), model residency (5 minutes by default, configurable 0–15), streamed transport with buffered presentation, and malformed/incomplete response handling. Socket timeouts and elapsed checks are not an absolute deadline.
+- Natural language and supportive communication prompts are experimental; they do not guarantee accuracy, language fidelity, emotional understanding or natural pronunciation.
+- A 14-case AI-assisted synthetic multilingual evaluation seed and reproducible local benchmark begin the process of human-reviewed response quality evaluation. No model training or independent quality-validation claim.
 
 ## Machine Learning Architecture
 
@@ -886,6 +897,28 @@ python -m scripts.benchmark_winrt_speech
 python -m scripts.benchmark_winrt_comparison
 ```
 
+## Local Generative Intelligence Performance (v0.17.0)
+
+Development machine: Lenovo LOQ, Intel Core i5-13450HX, 16 GB RAM, NVIDIA RTX 3050 laptop GPU (6 GB VRAM), Windows 11, Python 3.12.10. Local model: `qwen3.5:4b-q4_K_M`; context 4096, output budget 384, temperature 0.3.
+
+| Metric | Evaluation run 1 | Evaluation run 2 |
+|---|---:|---:|
+| Completed requests | 14/14 | 14/14 |
+| First request (residency unknown) | 6.868 s | 1.738 s |
+| Subsequent completed median latency | 2.2848 s | 2.2405 s |
+| Subsequent median first-content latency | 195.3 ms | 204.5 ms |
+| Subsequent median throughput | 49.27 tokens/s | 49.12 tokens/s |
+
+An earlier Phase 4 demonstration observed 22.439 s on its first request and approximately 49 tokens/s thereafter. The Phase 6 runs did not force model unloading, so first-request timings are not controlled cold-start measurements.
+
+Completion is a transport/protocol metric, not factual accuracy. In the first evaluation run, a Hindi recursion prompt was misinterpreted as an astrology-related request. The second run identified the programming topic but was awkwardly worded. English answers were generally clearer; Hinglish grammar and voice pronunciation remain inconsistent. The model also produced unnecessary follow-up questions and one unsupported reference to prior discussion. No accuracy percentage is claimed.
+
+```powershell
+python -m scripts.benchmark_generative_quality
+```
+
+The benchmark uses synthetic prompts, calls the provider directly, measures inference rather than GUI/TTS latency, and optionally saves a fresh local JSON report. Do not commit personal transcripts or local memory databases.
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -955,7 +988,9 @@ For explicitly typed filesystem requests, a separate deterministic parser and sc
 5. Attempt speech recovery for spoken input when enabled.
 6. Attempt ML classification when enabled.
 7. Validate suggestions against the registered canonical read-only command mapping.
-8. Return a suggestion, clarification or unknown-command response.
+8. Preserve suggestions and clarifications. When local generation is explicitly enabled, eligible unmatched typed questions can use advisory generation; otherwise return the unknown-command response.
+
+Explicit `/ask` requests are checked after dedicated native handlers but before fuzzy routing; the model has no execution capability. No generated response is sent back into the command registry.
 
 Suggestions never directly execute handlers. A separate explicit registered command is required. Context is cleared at voice session boundaries and on relevant invalidation paths.
 
@@ -984,6 +1019,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Desktop automation | subprocess, psutil, PyWin32 |
 | Filesystem intelligence | pathlib, os.scandir, heapq, re, Python standard library |
 | Persistent memory | SQLite, FTS5, Python sqlite3 |
+| Local generative inference | Ollama, Qwen3.5 4B Q4_K_M, Python http.client |
 | Terminal interface | Rich |
 | Configuration | python-dotenv |
 | Testing | pytest |
@@ -1424,6 +1460,18 @@ Use a fresh, explicit `YES` for each write. Use dotted keys if a key contains a 
 
 To demonstrate explicit context retrieval, save a nonsensitive synthetic preference using `remember preference context.coding.language as Python`, confirm the write, then request `personal context my coding language`. Remove the demonstration record using `forget context.coding.language` and confirm. Supported context topics are coding, study, productivity and fitness, with fixed field schemas. Other context, arbitrary queries and ambiguous multi-topic requests are not automatically retrieved.
 
+### Local advisory conversation
+
+Enable explicitly in the current PowerShell session after installing Ollama, downloading the supported local model, disabling Ollama cloud features and ensuring the service is bound to loopback.
+
+```powershell
+ollama list
+$env:AURIX_GENERATIVE_ENABLED = "true"
+python main.py
+```
+
+Examples: `Explain recursion in English`, `Recursion kya hota hai?`, `/ask Compare Python and C++`. Native commands such as `cpu` retain their deterministic path. The filtering policy intentionally declines action-like or ambiguous requests and can reject legitimate educational questions. Generative voice input is not enabled; typed model replies can use offline voice output.
+
 ## Multilingual Intent Interaction
 
 When experimental ML intelligence is enabled and the required local model is available, AURIX can attempt to recognize natural language requests.
@@ -1510,6 +1558,7 @@ AURIX_FILESYSTEM_ROOTS={}
 AURIX_MEMORY_ENABLED=false
 AURIX_PERSONALIZATION_ENABLED=false
 AURIX_PERSONAL_CONTEXT_ENABLED=false
+AURIX_GENERATIVE_ENABLED=false
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -1622,7 +1671,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-2073 passed, 3 skipped, 349 subtests passed in 9.74s
+2108 passed, 3 skipped, 467 subtests passed in 9.81s
 ```
 
 ### Test Coverage Areas
@@ -1764,6 +1813,7 @@ python -m scripts.benchmark_system_processes
 | Persistent memory intelligence | 1826 |
 | Adaptive personality and personal context | 1967 |
 | Multilingual voice and conversational intelligence | 2073 |
+| Local generative intelligence | 2108 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -1854,6 +1904,8 @@ AURIX is designed with a local-first approach.
 - Profile and personal context access use independent opt-in flags and explicit typed provenance; profile mutations require confirmation. Memory/profile/context response values remain text-only. Trusted social templates may be spoken only through the local backend.
 - Personal context lookup uses fixed keys and explicit query intent; memory content is never an executable instruction. No automatic capture or context cache is introduced.
 
+- Local generation is opt-in and restricted to the configured loopback service and allowlisted models. The application does not provide the model with tools, memory records, or real-time system data. Model output is advisory only; existing native authorization remains independent. Local server configuration and OS trust are still required; this is not an OS-level sandbox.
+
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
 
 ## Development Roadmap
@@ -1887,13 +1939,23 @@ Future automation capabilities will continue to follow permission-based executio
 | Adaptive personality and explicit personal context | Implemented — bounded, opt-in templates |
 | Native Indian multilingual voice and social variants | Implemented — Windows, bounded lexical processing |
 | Expressive local multilingual neural speech | Planned |
-| General conversational reasoning and broader personality integration | Planned |
+| General conversational reasoning | Implemented — experimental, single-turn typed advisory |
+| Multi-turn generative context and secure tool orchestration | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
 | Animated assistant interface | Planned |
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.17.0 — Local Generative Intelligence and Advisory Conversation
+
+- Added bounded local inference with Qwen3.5/Qwen3 4B allowlist and an opt-in single-turn advisory fallback.
+- Preserved native command routing, permission checks and protected memory/profile handling; offline-only generated voice.
+- Added multilingual prompting, configurable bounded model residency, malformed stream rejection and an AI-assisted synthetic evaluation seed.
+- Added 35 passing tests: 2108 passed, 3 skipped, 467 subtests in 9.81 seconds; 35 focused tests and 118 subtests in 0.26 seconds. No broken Python requirements.
+- Two 14-case inference runs completed 28/28 requests; subsequent median latency 2.24–2.28 seconds and throughput approximately 49 tokens/s. Completion does not establish answer quality.
+- No new Python dependencies; external Ollama and model weights required. Hindi factual consistency, Hinglish pronunciation, multi-turn context and expressive speech remain development priorities.
 
 ### v0.16.0 — Multilingual Voice and Conversational Intelligence
 
@@ -2151,6 +2213,16 @@ Future automation capabilities will continue to follow permission-based executio
 - Social phrase recognition is a bounded, typed-only opt-in route; it does not implement arbitrary LLM reasoning, task follow-ups or autonomous actions. Compound non-social inputs continue through existing routing/security policies.
 - No audio cache or conversation history is retained by the worker. This does not protect against OS memory inspection, terminal history or independently enabled logging/backups.
 
+### Local generative intelligence limitations
+
+- Single-turn typed advisory generation only. No LLM tool calling, automatic memory retrieval, multimodal reasoning, live streamed presentation or LLM voice input.
+- The fallback admission filter is heuristic and intentionally conservative. It cannot reliably distinguish every intent.
+- Model responses may hallucinate, misinterpret Hindi technical vocabulary, switch languages, use awkward grammar or make unsupported claims. They are not authoritative.
+- Emotional support is prompt-based, not validated emotion recognition, diagnosis, or human-like emotional awareness.
+- Offline TTS still uses finite Hinglish normalization and conventional Windows speech voices; long replies may exceed the speech length limit.
+- The 14-case synthetic evaluation seed is not independent human-validated data and was not used to train a model. Performance results are from one machine and two runs; no quality accuracy percentage or universal latency guarantee.
+- Local residency, hardware utilization, token generation and first-request performance vary. Transport deadline checks do not guarantee a hard wall-clock deadline.
+
 ## Author
 
 **Kunwar Surya Pratap Singh Rathore**
@@ -2169,6 +2241,8 @@ Areas of interest:
 - Open Source Development
 
 GitHub: https://github.com/suryapsrathore339-hue
+
+Surya Rathore leads the AURIX project and its local testing and engineering decisions. AI-assisted development and synthetic evaluation contributions are acknowledged; the project does not claim sole human authorship of generated code or datasets, or authorship of third-party models. Ollama, Qwen models, Windows components and other dependencies retain their respective upstream ownership and license terms; model weights are not redistributed here.
 
 ## Project Status
 

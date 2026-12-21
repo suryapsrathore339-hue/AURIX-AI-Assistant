@@ -39,6 +39,7 @@ class Aurix:
         device_intelligence=None,
         memory=None,
         personalization=None,
+        generative=None,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
@@ -50,6 +51,7 @@ class Aurix:
         self.device_intelligence = device_intelligence
         self.memory = memory
         self.personalization = personalization
+        self._generative = generative
 
         self._register_commands()
         if desktop_enabled:
@@ -132,6 +134,9 @@ class Aurix:
         if self.personalization is not None:
             from aurix.handlers.personalization import HELP
             lines.append(HELP)
+        if config.generative_enabled:
+            from aurix.generative.conversation import HELP as GENERATIVE_HELP
+            lines.append(GENERATIVE_HELP)
         lines.append("\nexit - Close AURIX")
 
         return "\n".join(lines)
@@ -156,6 +161,12 @@ class Aurix:
         return (f"Sir, I may have misunderstood your request. "
                 f"Did you mean '{suggestion}'? "
                 f"Please say or type '{suggestion}' if that is what you intended.")
+
+    def _generate_advice(self, text):
+        if self._generative is None:
+            from aurix.generative.conversation import GenerativeConversation
+            self._generative = GenerativeConversation()
+        return self._generative.answer(text, personalization=self.personalization)
 
     def process_command(self, command: str, *, spoken: bool = False, typed: bool = False) -> str:
         try:
@@ -190,6 +201,17 @@ class Aurix:
                 if response is not None:
                     self.clear_context()
                     return response
+            original = command
+            # Explicit advisory mode is never submitted to the ML command router.
+            # No input from the legacy untyped/spoken route reaches the model.
+            if config.generative_enabled and typed is True and spoken is False:
+                from aurix.generative.conversation import explicit_query
+                explicit, query = explicit_query(original)
+                if explicit:
+                    self.clear_context()
+                    if query is None:
+                        return "Sir, /ask accepts advisory questions only. Use native commands for actions."
+                    return self._generate_advice(query)
             command = self.registry.normalize(command)
             if not command:
                 self.clear_context()
@@ -221,6 +243,10 @@ class Aurix:
             if result.requires_clarification:
                 return ("Sir, I am not sure which command you are referring to. "
                         "Could you specify it?")
+            if config.generative_enabled and typed is True and spoken is False:
+                from aurix.generative.conversation import eligible_query
+                if eligible_query(original, result.reason):
+                    return self._generate_advice(original.strip())
             return self.personality.unknown_command()
 
         except InvalidCommandError:

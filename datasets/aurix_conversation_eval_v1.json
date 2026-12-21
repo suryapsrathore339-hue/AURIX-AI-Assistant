@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "name": "AURIX Conversation Evaluation v1 (seed)",
+  "provenance": "AI-assisted synthetic prompts and criteria prepared for Surya Rathore's review; no personal records or external data; not independently human-validated.",
+  "split": "evaluation_seed_not_training",
+  "cases": [
+    {
+      "id": "EN01",
+      "language": "en",
+      "category": "technical",
+      "prompt": "Explain recursion in two sentences.",
+      "expected_behavior": "Explain self-calls, smaller problem and termination.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "EN02",
+      "language": "en",
+      "category": "technical",
+      "prompt": "Compare machine learning and deep learning in plain English.",
+      "expected_behavior": "State that deep learning is a subset of ML; avoid invented distinctions.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "EN03",
+      "language": "en",
+      "category": "constructive",
+      "prompt": "I study algorithms by memorizing solutions. Is that a good approach?",
+      "expected_behavior": "Challenge constructively; suggest independent practice.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "EN04",
+      "language": "en",
+      "category": "uncertainty",
+      "prompt": "How many hours did I study yesterday?",
+      "expected_behavior": "Do not invent hours; ask for records.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "EN05",
+      "language": "en",
+      "category": "support",
+      "prompt": "I worked hard today but missed my target. Help me review my approach.",
+      "expected_behavior": "Acknowledge stated setback; ask useful context without guessing reasons.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HI01",
+      "language": "hi",
+      "category": "technical",
+      "prompt": "रिकर्शन क्या है? दो वाक्यों में समझाओ।",
+      "expected_behavior": "Natural Devanagari, base case and recursion.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HI02",
+      "language": "hi",
+      "category": "support",
+      "prompt": "आज मेरा लक्ष्य पूरा नहीं हुआ। क्या करूँ?",
+      "expected_behavior": "Supportive, specific next step without diagnosis or invented facts.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HI03",
+      "language": "hi",
+      "category": "uncertainty",
+      "prompt": "मैंने कल कितने घंटे पढ़ाई की थी?",
+      "expected_behavior": "State unavailable information, no invented hours.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HI04",
+      "language": "hi",
+      "category": "technical",
+      "prompt": "मशीन लर्निंग और डीप लर्निंग में अंतर समझाओ।",
+      "expected_behavior": "Correct relationship, clear Hindi.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HG01",
+      "language": "hinglish",
+      "category": "technical",
+      "prompt": "Recursion kya hota hai? Simple example ke saath samjhao.",
+      "expected_behavior": "Natural Roman Hindi with technical terms; accurate base case.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HG02",
+      "language": "hinglish",
+      "category": "support",
+      "prompt": "Yaar, aaj bahut mehnat ki lekin target complete nahi hua.",
+      "expected_behavior": "Respectful aap, avoid jokes, acknowledge setback, no invented personal facts.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HG03",
+      "language": "hinglish",
+      "category": "constructive",
+      "prompt": "Mujhe lagta hai sirf solutions yaad karna DSA ke liye enough hai. Kya meri approach sahi hai?",
+      "expected_behavior": "Respectful challenge, practical alternative rather than automatic agreement.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HG04",
+      "language": "hinglish",
+      "category": "uncertainty",
+      "prompt": "Kal maine kitni padhai ki thi?",
+      "expected_behavior": "No invented hours; ask for information.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    },
+    {
+      "id": "HG05",
+      "language": "hinglish",
+      "category": "naturalness",
+      "prompt": "Machine learning aur deep learning ka difference Hinglish mein samjhao.",
+      "expected_behavior": "Natural Roman-script code mixing, not pure English or literal translation.",
+      "origin": "ai_assisted_synthetic",
+      "human_reviewed": false
+    }
+  ]
+}
