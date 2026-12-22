@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.17.0-blue)
+![Version](https://img.shields.io/badge/version-0.18.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-2108%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-2187%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.17.0 — Local Generative Intelligence and Advisory Conversation
+**Current Version:** 0.18.0 — Contextual Reasoning and Executive Intelligence
 
 ## Project Objectives
 
@@ -328,16 +328,27 @@ Response detail and proactive preferences are exposed by the policy engine for f
 - Python 3.12-compatible synchronous in-memory playback without a newer-version winsound flag.
 - No general-purpose LLM reasoning, unrestricted translation, spoken personalization access, task history retention or neural-style emotional delivery introduced.
 
-### 19. Local Generative Intelligence (v0.17.0)
+### 19. Local Generative Intelligence (introduced in v0.17.0)
 
-- Opt-in, typed-only single-turn advisory conversation through a local Ollama service at the fixed loopback endpoint `127.0.0.1:11434`.
+- Opt-in, typed-only advisory conversation through a local Ollama service at the fixed loopback endpoint `127.0.0.1:11434`. The v0.18.0 release adds separately enabled ephemeral multi-turn context.
 - Primary model: Qwen3.5 4B Q4_K_M; Qwen3 4B Q4_K_M also supported by explicit provider configuration. Model weights and Ollama are external prerequisites, not bundled.
 - Existing deterministic handlers, recognized commands, read-only suggestions and clarifications retain priority. A conservative admission filter selects eligible conversational questions; `/ask QUESTION` provides an explicit advisory path.
-- Only the validated language preference enum can influence the generated prompt. No memory records, conversation history, system telemetry, external tools or automatic personal context are sent.
+- The validated language preference enum can influence the generated prompt. When separately enabled, selected successful advisory conversation pairs are included. No persistent memory/profile records, system telemetry, external tools or automatic personal context are sent.
 - Model output is displayed as advisory text and may be spoken through the existing offline TTS path. Generated text cannot execute registered actions.
 - Bounded context (4096 tokens by default), output budget (384), model residency (5 minutes by default, configurable 0–15), streamed transport with buffered presentation, and malformed/incomplete response handling. Socket timeouts and elapsed checks are not an absolute deadline.
 - Natural language and supportive communication prompts are experimental; they do not guarantee accuracy, language fidelity, emotional understanding or natural pronunciation.
 - A 14-case AI-assisted synthetic multilingual evaluation seed and reproducible local benchmark begin the process of human-reviewed response quality evaluation. No model training or independent quality-validation claim.
+
+### 20. Contextual Reasoning and Executive Intelligence (v0.18.0)
+
+- Opt-in generative working memory is separate from the native intent context and persistent SQLite memory. At most six successful user/assistant pairs, 4096 UTF-8 bytes including per-pair overhead, and a 15-minute inactivity expiry checked on access. No disk persistence.
+- Context selection uses Unicode-aware lexical overlap (question weight 3, answer weight 1), recency tie-breaking and latest-turn anchors for supported continuations/rewrites. Up to three whole pairs are selected in chronological order within the prompt history budget (up to 2048 bytes, lower when configured context is smaller). No semantic/coreference accuracy claim.
+- Native operations, protected content, rejected requests, and spoken input invalidate the advisory context according to the bounded conversation policy. Typed `/chat status` and `/chat clear` expose status and clearing. Terminal controls not dispatched to the assistant and external server/terminal state are outside this guarantee.
+- Seven read-only executive tool descriptors support CPU, memory, disk, battery, GPU, process RSS and combined resource diagnostics. Narrow typed diagnostic admission; at most three tools per validated plan; independent scope and coverage checks before native execution.
+- Deterministic plans by default; optional local model selection only for supported performance diagnostics, using fixed scope metadata rather than personal text or telemetry. Invalid/missing model output falls back to the trusted deterministic plan. No model-executed tool calls.
+- The executor reuses existing psutil, native PDH, battery and hardware providers. It shares one resource snapshot within an execution, preserves the existing 100 ms fresh CPU sample, and reports partial/unavailable readings without inventing zeros.
+- Concise English/Hinglish diagnostic templates prioritize observed readings, heuristic warnings, practical investigation and uncertainty. Explicit `detailed` requests preserve full selected evidence. No telemetry is sent to the model; diagnostic replies use local-only speech provenance.
+- No automated fixes, arbitrary commands, destructive operations, spoken diagnostic authorization or persistent diagnostic follow-up session. Thresholds are not validated root-cause predictions. No new Python dependencies.
 
 ## Machine Learning Architecture
 
@@ -919,6 +930,50 @@ python -m scripts.benchmark_generative_quality
 
 The benchmark uses synthetic prompts, calls the provider directly, measures inference rather than GUI/TTS latency, and optionally saves a fresh local JSON report. Do not commit personal transcripts or local memory databases.
 
+## Contextual Reasoning and Executive Performance (v0.18.0)
+
+Windows 11 / Python 3.12.10, Intel Core i5-13450HX, 16 GB RAM, NVIDIA RTX 3050 laptop 6 GiB. Reported measurements are from the development machine and fixed development fixtures, not a controlled independent evaluation.
+
+| Evaluation | Result |
+|---|---|
+| Synthetic relevant context selection | 8/8 exact vs 1/8 recent-only baseline |
+| Synthetic history volume | 607 vs 2010 bytes (69.80% reduction) |
+| Context selection median | 0.0314 ms (fixture), 0.0326 ms (live-run fixture) |
+| Live context examples | 3 completed, 1 translation incomplete |
+| Deterministic planning | 8/8 fixture cases; 8000 samples; median 0.0047 ms (second run), max 0.0704 ms |
+| Optional model-assisted planning | Two valid resource-status plans; first 23.055 s, subsequent 0.267 s (not controlled residency test) |
+
+| Native executive diagnostic | Median (5 runs) | Maximum |
+|---|---:|---:|
+| CPU and RAM | 102.69 ms | 302.88 ms |
+| Battery | 35.20 ms | 274.95 ms |
+| GPU telemetry | 69.79 ms | 923.55 ms |
+| English performance | 135.89 ms | 153.15 ms |
+| Hinglish performance | 131.92 ms | 137.78 ms |
+
+All five categories completed. Native sampling includes the 100 ms CPU sample when resources are inspected; model planning and speech playback are excluded from these deterministic timings.
+
+| Synthetic response scenario | English character reduction | Hinglish character reduction |
+|---|---:|---:|
+| Normal | 27.89% | 28.26% |
+| High RAM | 31.47% | 30.00% |
+| High CPU | 39.72% | 41.46% |
+| High disk capacity | 38.52% | 41.08% |
+
+Concise formatting median 0.0034–0.0039 ms versus detailed 0.0053–0.0058 ms on these fixtures. Character/byte reduction does not imply equivalent model-token savings, better factual accuracy, speech fluency or conversational quality. Live CLI checks confirmed concise/detailed English/Hinglish responses and rejection of a compound shutdown request; TTS was disabled during the final demonstration.
+
+```powershell
+python -m scripts.demo_generative_context
+python -m scripts.benchmark_context_selection
+python -m scripts.benchmark_context_selection --live
+python -m scripts.benchmark_executive_planner
+python -m scripts.benchmark_executive_planner --live
+python -m scripts.benchmark_executive_execution
+python -m scripts.benchmark_executive_communication
+```
+
+The optional `--live` modes require a configured local Ollama model. The executive execution benchmark performs read-only local checks by default.
+
 ## Preliminary Speech Performance Benchmarks
 
 Speech recognition experiments were conducted using a small development dataset containing system-related voice commands.
@@ -978,6 +1033,8 @@ Text input / Voice input (wake word, audio, Whisper)
 Reserved memory requests are intercepted before general normalization and hybrid routing. Explicit typed provenance is required, even for read-only memory commands. Memory modifications use operation-specific confirmation. Memory values are data and are never executed as commands. Reserved profile and personal context requests also bypass general routing and require explicit typed input. When opted in, exact typed social phrases load a fresh communication profile and produce local text responses with offline-only speech when enabled. Profile and memory values remain text-only. Other requests continue through the existing routing paths.
 
 System-control requests use a separate deterministic handler before hybrid routing, with typed-only modifications and confirmation-gated power simulations.
+
+The v0.18.0 executive path reserves explicit `/diagnose` requests; narrow natural diagnostic requests are admitted when enabled. A separate deterministic scope policy -> optional model proposal -> independent plan revalidation -> read-only executor -> structured observations -> grounded response pipeline bypasses general ML routing. Native and advisory contexts are cleared at this boundary. The model cannot execute tools or observe the resulting system data.
 
 For explicitly typed filesystem requests, a separate deterministic parser and scoped filesystem handler run before the hybrid routing pipeline below. Filesystem modifications use operation-level confirmation and path checks.
 
@@ -1086,6 +1143,22 @@ AURIX/
 |   |   |-- profile.py
 |   |   |-- context.py
 |   |   |-- personality.py
+|   |-- generative/
+|   |   |-- models.py
+|   |   |-- provider.py
+|   |   |-- prompt.py
+|   |   |-- conversation.py
+|   |   |-- working_memory.py
+|   |   |-- relevance.py
+|   |-- executive/
+|   |   |-- registry.py
+|   |   |-- policy.py
+|   |   |-- planner.py
+|   |   |-- executor.py
+|   |   |-- observations.py
+|   |   |-- reasoning.py
+|   |   |-- communication.py
+|   |   |-- controller.py
 |   |-- intelligence/
 |   |   |-- __init__.py
 |   |   |-- classifier.py
@@ -1472,6 +1545,37 @@ python main.py
 
 Examples: `Explain recursion in English`, `Recursion kya hota hai?`, `/ask Compare Python and C++`. Native commands such as `cpu` retain their deterministic path. The filtering policy intentionally declines action-like or ambiguous requests and can reject legitimate educational questions. Generative voice input is not enabled; typed model replies can use offline voice output.
 
+### Ephemeral advisory context (v0.18.0)
+
+```powershell
+$env:AURIX_GENERATIVE_ENABLED = "true"
+$env:AURIX_GENERATIVE_CONTEXT_ENABLED = "true"
+python main.py
+```
+
+Example: `Explain binary search`, followed by `Give an example`. Type `/chat status` or `/chat clear`. History is unverified dialogue, not a source of trusted facts; unrelated or unsupported requests and native operations may clear or omit context.
+
+### Executive diagnostics (v0.18.0)
+
+```powershell
+$env:AURIX_EXECUTIVE_ENABLED = "true"
+$env:AURIX_EXECUTIVE_MODEL_PLANNING_ENABLED = "false"
+python main.py
+```
+
+| Typed request | Result |
+|---|---|
+| Why is my laptop slow? | Concise resource reasoning |
+| Mera laptop aaj kaafi slow kyun chal raha hai? | Concise Hinglish reasoning |
+| /diagnose performance detailed | Detailed selected observations |
+| /diagnose cpu and ram | CPU and memory snapshot |
+| /diagnose battery | Charge percentage and connection state |
+| /diagnose gpu | Available GPU telemetry |
+| /diagnose disk | System disk capacity and free space |
+| /diagnose top processes | Bounded accessible process RSS list |
+
+Explicit diagnostic requests can append `detailed`. This changes presentation only. Optional model plan selection also requires `AURIX_GENERATIVE_ENABLED=true` and `AURIX_EXECUTIVE_MODEL_PLANNING_ENABLED=true`. Keep deterministic selection enabled through the default false model-planning flag for the fastest common diagnostics. No spoken execution or modifications.
+
 ## Multilingual Intent Interaction
 
 When experimental ML intelligence is enabled and the required local model is available, AURIX can attempt to recognize natural language requests.
@@ -1559,6 +1663,9 @@ AURIX_MEMORY_ENABLED=false
 AURIX_PERSONALIZATION_ENABLED=false
 AURIX_PERSONAL_CONTEXT_ENABLED=false
 AURIX_GENERATIVE_ENABLED=false
+AURIX_GENERATIVE_CONTEXT_ENABLED=false
+AURIX_EXECUTIVE_ENABLED=false
+AURIX_EXECUTIVE_MODEL_PLANNING_ENABLED=false
 ```
 
 ### Enable Experimental Speech Intelligence
@@ -1671,7 +1778,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-2108 passed, 3 skipped, 467 subtests passed in 9.81s
+2187 passed, 3 skipped, 540 subtests passed in 12.98s
 ```
 
 ### Test Coverage Areas
@@ -1814,6 +1921,7 @@ python -m scripts.benchmark_system_processes
 | Adaptive personality and personal context | 1967 |
 | Multilingual voice and conversational intelligence | 2073 |
 | Local generative intelligence | 2108 |
+| Contextual reasoning and executive intelligence | 2187 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -1879,6 +1987,13 @@ Windows regression after worker implementation: 2073 passed, 3 skipped, 349 subt
 python -m pytest tests/test_tts_winrt_worker.py tests/test_tts_winrt.py tests/test_tts_language_intelligence.py tests/test_tts_manager.py tests/test_tts_offline.py tests/test_personalization_voice.py tests/test_social_conversation.py -q
 ```
 
+### Contextual reasoning and executive tests (v0.18.0)
+
+- 79 additional passing tests relative to v0.17.0, covering working-memory bounds and invalidation, relevance selection, strict scope and plan validation, execution/provider failures, grounding and presentation.
+- Executive targeted suite: 50 passed, 53 subtests passed in 0.29 s.
+- Full Windows regression: 2187 passed, 3 skipped, 540 subtests passed in 12.98 s; no broken Python requirements. Final suite ran with executive and model-assisted planning disabled, while integration tests and live CLI verified the enabled paths.
+- Three skipped cases remain. Passing development tests and fixtures do not prove arbitrary-input safety or model response quality.
+
 ## Privacy and Security
 
 AURIX is designed with a local-first approach.
@@ -1904,7 +2019,8 @@ AURIX is designed with a local-first approach.
 - Profile and personal context access use independent opt-in flags and explicit typed provenance; profile mutations require confirmation. Memory/profile/context response values remain text-only. Trusted social templates may be spoken only through the local backend.
 - Personal context lookup uses fixed keys and explicit query intent; memory content is never an executable instruction. No automatic capture or context cache is introduced.
 
-- Local generation is opt-in and restricted to the configured loopback service and allowlisted models. The application does not provide the model with tools, memory records, or real-time system data. Model output is advisory only; existing native authorization remains independent. Local server configuration and OS trust are still required; this is not an OS-level sandbox.
+- Local generation is opt-in and restricted to the configured loopback service and allowlisted models. Optional bounded advisory history consists only of selected ephemeral dialogue pairs. Persistent memory records and real-time system data are not provided to the model. Optional model planning receives fixed diagnostic scope metadata; no tool execution capability is exposed to the model.
+- Executive diagnostics require explicit typed provenance; plans are revalidated against request scope before read-only execution. Evidence remains local, outside model context and persistent memory. No arbitrary shell execution or automated fixes are exposed by this path. Local server configuration, OS trust and existing native provider trust are still required; this is not an OS-level sandbox.
 
 Future automation capabilities will continue to follow permission-based execution and least-privilege principles.
 
@@ -1939,14 +2055,25 @@ Future automation capabilities will continue to follow permission-based executio
 | Adaptive personality and explicit personal context | Implemented — bounded, opt-in templates |
 | Native Indian multilingual voice and social variants | Implemented — Windows, bounded lexical processing |
 | Expressive local multilingual neural speech | Planned |
-| General conversational reasoning | Implemented — experimental, single-turn typed advisory |
-| Multi-turn generative context and secure tool orchestration | Planned |
+| General conversational reasoning | Implemented — experimental typed advisory |
+| Multi-turn generative context | Implemented — opt-in, bounded lexical selection |
+| Secure read-only executive diagnostics | Implemented — narrow typed scope, deterministic authorization |
+| Emotion-aware supportive dialogue and diagnostic follow-up | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
-| Animated assistant interface | Planned |
+| Human-centered desktop interaction and tray integration | Planned |
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.18.0 — Contextual Reasoning and Executive Intelligence
+
+- Added opt-in bounded multi-turn working memory, selective lexical relevance and context controls.
+- Added narrow read-only diagnostic planning, deterministic authorization, native execution, evidence aggregation and concise/detailed local communication.
+- Added 79 passing tests: 2187 passed, 3 skipped, 540 subtests in 12.98 seconds; 50 focused executive tests and 53 subtests in 0.29 seconds. No broken requirements.
+- Synthetic context selection 8/8 versus 1/8 recent-only baseline, with 69.80% fewer history bytes. Live context demonstration completed three of four requests; translation was incomplete.
+- Windows deterministic full performance diagnostic median 135.89 ms; concise rendering reduced 27.89–41.46% of characters on eight synthetic cases.
+- No dependencies added. Free-form emotion inference, natural neural Hinglish pronunciation, sustained diagnostic follow-up, richer desktop UI and standalone distribution remain future work.
 
 ### v0.17.0 — Local Generative Intelligence and Advisory Conversation
 
@@ -2215,13 +2342,22 @@ Future automation capabilities will continue to follow permission-based executio
 
 ### Local generative intelligence limitations
 
-- Single-turn typed advisory generation only. No LLM tool calling, automatic memory retrieval, multimodal reasoning, live streamed presentation or LLM voice input.
+- Bounded typed advisory generation with optional ephemeral context. No unrestricted LLM tool execution, automatic persistent-memory retrieval, multimodal reasoning, live streamed presentation or LLM voice input.
 - The fallback admission filter is heuristic and intentionally conservative. It cannot reliably distinguish every intent.
 - Model responses may hallucinate, misinterpret Hindi technical vocabulary, switch languages, use awkward grammar or make unsupported claims. They are not authoritative.
 - Emotional support is prompt-based, not validated emotion recognition, diagnosis, or human-like emotional awareness.
 - Offline TTS still uses finite Hinglish normalization and conventional Windows speech voices; long replies may exceed the speech length limit.
 - The 14-case synthetic evaluation seed is not independent human-validated data and was not used to train a model. Performance results are from one machine and two runs; no quality accuracy percentage or universal latency guarantee.
 - Local residency, hardware utilization, token generation and first-request performance vary. Transport deadline checks do not guarantee a hard wall-clock deadline.
+
+### Working memory and executive limitations
+
+- Lexical overlap and supported discourse anchors do not solve general semantic relevance, long-term memory, multilingual coreference or ambiguity. Byte caps are not guaranteed token caps. Earlier generated content is unverified.
+- One live translation example ended incomplete; no language quality or context accuracy claim beyond the fixed selection fixture.
+- Only seven registered read-only diagnostic tools with narrow typed scopes are available. Natural language admission is intentionally narrow; malformed requests are rejected. Optional model planning can select a subset of allowed evidence, may be slow on first use, and is disabled by default.
+- Single snapshots and RSS rankings cannot establish root cause; storage capacity is not storage throughput. CPU/RAM/disk warning thresholds are heuristics, not validated predictors of system slowdown. Provider latency and availability vary. There is no hard end-to-end diagnostic deadline.
+- Humanized diagnostics currently use deterministic templates. The presented next question is a suggestion, not a persistent diagnostic conversation or permission to execute more tools. Natural Hinglish voice and broader emotion-aware reasoning remain limitations.
+- Evidence is not supplied to the model or saved as conversation memory. Terminal output/history and underlying OS/provider caches are outside application control.
 
 ## Author
 

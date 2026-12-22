@@ -1,12 +1,15 @@
 """Conservative, typed-only advisory fallback. Never execute generated text."""
 import re
 import unicodedata
+from threading import Lock
+from aurix.generative.working_memory import Turn, WorkingMemory
+from aurix.generative.relevance import select_relevant
 
 from aurix.generative.models import GenerationResult
 from aurix.handlers.response_types import GeneratedResponse, LocalSpeechResponse
 
 HELP = ("Local AI (typed, opt-in, advisory): ask a general question, "
-        "or /ask QUESTION. No tool execution or automatic memory access.")
+        "or /ask QUESTION. No tool execution or automatic persistent memory access.")
 UNAVAILABLE = "Sir, my local reasoning model is unavailable. Native commands are still available."
 _INCOMPLETE = "Sir, the local model did not finish its answer. Try a shorter question."
 # Advisory routing policy, not a general-purpose security classifier.
@@ -71,8 +74,24 @@ def eligible_query(text, reason):
     return not _blocked(candidate) and bool(_QUESTION.search(candidate))
 
 
+_FOLLOWUP = re.compile(
+    r"^(?:what about|and what about|how about|can you explain (?:that|it)|"
+    r"explain (?:that|it)|give (?:me )?(?:an? |another )?example|"
+    r"continue|go on|tell me more|why is that|how so|"
+    r"make it (?:shorter|simpler)|(?:in )?(?:english|hindi|hinglish)(?: mein| me)?(?: samjhao)?"
+    r"|(?:aur|phir|iska|uska)\b)(?:[ ?.!,]|$)", re.I)
+
+
+def eligible_followup(text, reason):
+    return (reason in _ELIGIBLE_REASONS and _valid(text)
+            and not _blocked(text.strip()) and bool(_FOLLOWUP.search(text.strip())))
+
+
 def select_language(text, preference="english"):
     # Explicit language instructions take precedence over stored enum.
+    plain = text.strip().casefold().rstrip(".?!")
+    if plain in ("english", "hindi", "hinglish"):
+        return {"english": "en", "hindi": "hi", "hinglish": "hinglish"}[plain]
     if re.search(r"\b(?:hinglish (?:mein|me)|in hinglish|roman[- ]script)\b", text, re.I):
         return "hinglish"
     if re.search(r"\b(?:in hindi|hindi (?:mein|me)|devanagari)\b", text, re.I):
@@ -87,15 +106,36 @@ def select_language(text, preference="english"):
 
 
 class GenerativeConversation:
-    def __init__(self, provider=None):
+    def __init__(self, provider=None, *, context_enabled=False, memory=None):
+        if type(context_enabled) is not bool:
+            raise ValueError("Context opt-in must be Boolean")
         self._provider = provider
+        self._memory = (memory if memory is not None else WorkingMemory()) if context_enabled else None
+        self._generation_lock = Lock()
+
+    def clear(self):
+        if self._memory is not None:
+            self._memory.clear()
+
+    def has_context(self):
+        return self._memory is not None and bool(self._memory.snapshot()[0])
+
+    def status(self):
+        if self._memory is None:
+            return "Working memory disabled, Sir."
+        count, size = self._memory.status()
+        return f"Working memory: {count}/6 pairs, {size} bytes; expires after 15 minutes of inactivity."
 
     def answer(self, text, *, personalization=None):
+        with self._generation_lock:
+            return self._answer(text, personalization=personalization)
+
+    def _answer(self, text, *, personalization=None):
         if not _valid(text) or _blocked(text.strip()):
             return LocalSpeechResponse("Sir, that request is outside local advisory mode.")
         preference = "english"
-        # Read only validated language enum; no memory values, context,
-        # system snapshot, history, or tools are supplied to the model.
+        # Read only validated language enum from the profile. No persistent memory
+        # values, system snapshot or tools are supplied to the model.
         if personalization is not None:
             try:
                 if personalization.enabled:
@@ -110,7 +150,12 @@ class GenerativeConversation:
             if self._provider is None:
                 from aurix.generative import OllamaProvider
                 self._provider = OllamaProvider()
-            result = self._provider.generate(text, language=select_language(text, preference))
+            history, revision = self._memory.snapshot() if self._memory is not None else ((), None)
+            kwargs = {"language": select_language(text, preference)}
+            selected = select_relevant(text, history)
+            if selected:
+                kwargs["history"] = selected
+            result = self._provider.generate(text, **kwargs)
             if not isinstance(result, GenerationResult):
                 return LocalSpeechResponse(UNAVAILABLE)
             if result.status == "incomplete":
@@ -119,7 +164,10 @@ class GenerativeConversation:
                     or not result.text.strip() or len(result.text) > 16000
                     or any(not c.isprintable() and c not in "\n\r\t" for c in result.text)):
                 return LocalSpeechResponse(UNAVAILABLE)
-            return GeneratedResponse(result.text.strip())
+            answer = result.text.strip()
+            if self._memory is not None:
+                self._memory.append(Turn(text.strip(), answer), expected_revision=revision)
+            return GeneratedResponse(answer)
         except Exception:
             # Do not expose transport exceptions or log prompt contents.
             return LocalSpeechResponse(UNAVAILABLE)

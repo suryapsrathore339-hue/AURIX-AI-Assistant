@@ -515,6 +515,7 @@ def main():
 
             spoken = user_input.lower() == "/voice"
             if spoken:
+                assistant.clear_generative_context()
 
                 console.print(
                     f"Listening for "
@@ -602,6 +603,7 @@ def main():
     finally:
 
         assistant.clear_context()
+        assistant.clear_generative_context()
 
         try:
 

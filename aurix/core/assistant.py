@@ -40,6 +40,7 @@ class Aurix:
         memory=None,
         personalization=None,
         generative=None,
+        executive=None,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
@@ -52,6 +53,7 @@ class Aurix:
         self.memory = memory
         self.personalization = personalization
         self._generative = generative
+        self._executive = executive
 
         self._register_commands()
         if desktop_enabled:
@@ -137,6 +139,10 @@ class Aurix:
         if config.generative_enabled:
             from aurix.generative.conversation import HELP as GENERATIVE_HELP
             lines.append(GENERATIVE_HELP)
+            lines.append("/chat status; /chat clear — temporary conversation context")
+        if config.executive_enabled:
+            from aurix.executive.controller import HELP as EXECUTIVE_HELP
+            lines.append(EXECUTIVE_HELP)
         lines.append("\nexit - Close AURIX")
 
         return "\n".join(lines)
@@ -162,18 +168,28 @@ class Aurix:
                 f"Did you mean '{suggestion}'? "
                 f"Please say or type '{suggestion}' if that is what you intended.")
 
-    def _generate_advice(self, text):
+    def _get_generative(self):
         if self._generative is None:
             from aurix.generative.conversation import GenerativeConversation
-            self._generative = GenerativeConversation()
-        return self._generative.answer(text, personalization=self.personalization)
+            self._generative = GenerativeConversation(context_enabled=config.generative_context_enabled)
+        return self._generative
+
+    def clear_generative_context(self):
+        if self._generative is not None:
+            self._generative.clear()
+
+    def _generate_advice(self, text):
+        return self._get_generative().answer(text, personalization=self.personalization)
 
     def process_command(self, command: str, *, spoken: bool = False, typed: bool = False) -> str:
         try:
             if not isinstance(command, str):
                 raise InvalidCommandError("Command must be a string.")
+            if not typed or spoken:
+                self.clear_generative_context()
             if is_memory_command(command):
                 self.clear_context()
+                self.clear_generative_context()
                 handler = self.memory if self.memory is not None else MemoryHandler()
                 return handler.handle(command, typed=typed, spoken=spoken)
             if is_personalization_command(command) or (
@@ -181,27 +197,64 @@ class Aurix:
                 and typed is True and spoken is False and is_social_command(command)
             ):
                 self.clear_context()
+                self.clear_generative_context()
                 handler = self.personalization if self.personalization is not None else PersonalizationHandler()
                 return handler.handle(command, typed=typed, spoken=spoken)
             if len(command) > 500:
                 self.clear_context()
+                self.clear_generative_context()
                 return "Sir, that command is too long. Please keep it concise."
+            # Reserved explicit diagnostics never fall through to ML routing.
+            # Natural performance requests are claimed only when opted in.
+            from aurix.executive.policy import classify_request
+            import unicodedata
+            explicit_diagnostic = unicodedata.normalize("NFKC", command).strip().casefold().startswith("/diagnose")
+            if explicit_diagnostic or (config.executive_enabled and classify_request(command) is not None):
+                self.clear_context()
+                self.clear_generative_context()
+                if not config.executive_enabled:
+                    return "Executive diagnostics disabled, Sir."
+                if typed is not True or spoken is not False:
+                    return "Sir, type the diagnostic request explicitly."
+                if self._executive is None:
+                    from aurix.executive.controller import ExecutiveController
+                    self._executive = ExecutiveController()
+                return self._executive.handle(command, typed=typed, spoken=spoken,
+                    use_model=config.generative_enabled and config.executive_model_planning_enabled)
             if self.device_intelligence is not None:
                 response = self.device_intelligence.handle(command, typed=typed, spoken=spoken)
                 if response is not None:
                     self.clear_context()
+                    self.clear_generative_context()
                     return response
             if self.system_control is not None:
                 response = self.system_control.handle(command, typed=typed, spoken=spoken)
                 if response is not None:
                     self.clear_context()
+                    self.clear_generative_context()
                     return response
             if typed is True and not spoken and self.filesystem is not None:
                 response = self.filesystem.handle(command)
                 if response is not None:
                     self.clear_context()
+                    self.clear_generative_context()
                     return response
             original = command
+            if original.strip().casefold().split(maxsplit=1)[:1] == ["/chat"]:
+                self.clear_context()
+                if typed is not True or spoken is not False:
+                    return "Sir, type /chat controls explicitly."
+                if any(not c.isprintable() for c in original):
+                    return "Sir, invalid /chat command."
+                control = original.strip().casefold()
+                if control == "/chat clear":
+                    self.clear_generative_context()
+                    return "Temporary conversation cleared, Sir."
+                if control == "/chat status":
+                    if not config.generative_enabled or not config.generative_context_enabled:
+                        return "Working memory disabled, Sir."
+                    return self._get_generative().status()
+                return "Use /chat status or /chat clear, Sir."
             # Explicit advisory mode is never submitted to the ML command router.
             # No input from the legacy untyped/spoken route reaches the model.
             if config.generative_enabled and typed is True and spoken is False:
@@ -210,11 +263,13 @@ class Aurix:
                 if explicit:
                     self.clear_context()
                     if query is None:
+                        self.clear_generative_context()
                         return "Sir, /ask accepts advisory questions only. Use native commands for actions."
                     return self._generate_advice(query)
             command = self.registry.normalize(command)
             if not command:
                 self.clear_context()
+                self.clear_generative_context()
                 return "Sir, please enter a command."
             enabled = config.conversation_context_enabled
             if not enabled:
@@ -225,6 +280,7 @@ class Aurix:
                 context_enabled=enabled, ml_enabled=config.ml_intent_enabled,
             )
             if result.is_matched:
+                self.clear_generative_context()
                 response = self.registry.execute(command)
                 if response is None:
                     self.clear_context()
@@ -236,21 +292,28 @@ class Aurix:
                     )
                 return response
             if result.is_suggestion:
+                self.clear_generative_context()
                 if result.source is not IntentSource.CONTEXT:
                     self.clear_context()
                 return self._format_suggestion(result)
             self.clear_context()
             if result.requires_clarification:
+                self.clear_generative_context()
                 return ("Sir, I am not sure which command you are referring to. "
                         "Could you specify it?")
             if config.generative_enabled and typed is True and spoken is False:
-                from aurix.generative.conversation import eligible_query
-                if eligible_query(original, result.reason):
+                from aurix.generative.conversation import eligible_query, eligible_followup
+                if eligible_query(original, result.reason) or (
+                    config.generative_context_enabled and self._generative is not None
+                    and self._generative.has_context() and eligible_followup(original, result.reason)
+                ):
                     return self._generate_advice(original.strip())
+            self.clear_generative_context()
             return self.personality.unknown_command()
 
         except InvalidCommandError:
             self.clear_context()
+            self.clear_generative_context()
 
             logger.warning("Invalid command format.")
 
@@ -258,6 +321,7 @@ class Aurix:
 
         except CommandExecutionError:
             self.clear_context()
+            self.clear_generative_context()
 
             logger.warning(
             "Command execution failure handled."
@@ -271,6 +335,7 @@ class Aurix:
 
         except PermissionDeniedError:
             self.clear_context()
+            self.clear_generative_context()
 
             logger.warning(
                 "Restricted command blocked."
@@ -284,6 +349,7 @@ class Aurix:
 
         except ConfirmationRequiredError:
             self.clear_context()
+            self.clear_generative_context()
 
             logger.info(
                 "Sensitive command not approved."

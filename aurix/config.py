@@ -31,7 +31,7 @@ class Config:
 
     assistant_name: str = "AURIX"
     user_title: str = "Sir"
-    version: str = "0.17.0"
+    version: str = "0.18.0"
 
     environment: str = "development"
     debug: bool = False
@@ -115,6 +115,9 @@ class Config:
     personalization_enabled: bool = False
     personal_context_enabled: bool = False
     generative_enabled: bool = False
+    generative_context_enabled: bool = False
+    executive_enabled: bool = False
+    executive_model_planning_enabled: bool = False
 
     def __post_init__(self):
 
@@ -164,8 +167,11 @@ class Config:
         if type(self.personalization_enabled) is not bool or type(self.personal_context_enabled) is not bool:
             raise ConfigurationError("Personalization opt-in flags must be Boolean.")
 
-        if type(self.generative_enabled) is not bool:
+        if type(self.generative_enabled) is not bool or type(self.generative_context_enabled) is not bool:
             raise ConfigurationError("Generative opt-in flag must be a Boolean.")
+
+        if type(self.executive_enabled) is not bool or type(self.executive_model_planning_enabled) is not bool:
+            raise ConfigurationError("Executive opt-in flags must be Boolean.")
 
         if type(self.memory_enabled) is not bool:
             raise ConfigurationError("Memory opt-in flag must be a Boolean.")
@@ -314,6 +320,9 @@ class Config:
             personalization_enabled=parse_bool(os.getenv("AURIX_PERSONALIZATION_ENABLED", "false")),
             personal_context_enabled=parse_bool(os.getenv("AURIX_PERSONAL_CONTEXT_ENABLED", "false")),
             generative_enabled=parse_bool(os.getenv("AURIX_GENERATIVE_ENABLED", "false")),
+            generative_context_enabled=parse_bool(os.getenv("AURIX_GENERATIVE_CONTEXT_ENABLED", "false")),
+            executive_enabled=parse_bool(os.getenv("AURIX_EXECUTIVE_ENABLED", "false")),
+            executive_model_planning_enabled=parse_bool(os.getenv("AURIX_EXECUTIVE_MODEL_PLANNING_ENABLED", "false")),
             speech_context_enabled=parse_bool(os.getenv("AURIX_SPEECH_CONTEXT_ENABLED", "false")),
             speech_recovery_enabled=parse_bool(os.getenv("AURIX_SPEECH_RECOVERY_ENABLED", "false")),
             tts_enabled=parse_bool(

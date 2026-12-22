@@ -41,13 +41,26 @@ class OllamaProvider:
     def __init__(self, config: GenerationConfig | None = None):
         self.config = config if config is not None else GenerationConfig()
 
-    def generate(self, text: str, *, language: str = "en") -> GenerationResult:
+    def generate(self, text: str, *, language: str = "en", history=()) -> GenerationResult:
         cfg = self.config
         try:
-            messages = build_messages(text, language)
+            messages = build_messages(text, language, history=history,
+                                      history_byte_budget=min(2048, cfg.num_ctx // 2))
         except ValueError:
             return GenerationResult("invalid", reason="Invalid input or language", model=cfg.model)
 
+        return self._request(messages)
+
+    def generate_plan(self, text: str) -> GenerationResult:
+        from aurix.executive.planner import build_plan_messages
+        try:
+            messages = build_plan_messages(text)
+        except ValueError:
+            return GenerationResult("invalid", reason="Outside diagnostic scope", model=self.config.model)
+        return self._request(messages, planning=True)
+
+    def _request(self, messages, *, planning=False):
+        cfg = self.config
         payload = {
             "model": cfg.model,
             "messages": messages,
@@ -56,8 +69,8 @@ class OllamaProvider:
             "keep_alive": f"{cfg.keep_alive_minutes}m",
             "options": {
                 "num_ctx": cfg.num_ctx,
-                "num_predict": cfg.num_predict,
-                "temperature": cfg.temperature,
+                "num_predict": min(cfg.num_predict, 128) if planning else cfg.num_predict,
+                "temperature": 0.0 if planning else cfg.temperature,
                 "top_p": 0.9,
                 "repeat_penalty": 1.1,
             },
