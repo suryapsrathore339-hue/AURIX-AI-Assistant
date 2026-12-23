@@ -1,9 +1,9 @@
 # AURIX — Autonomous Unified Response and Intelligence eXecutive
 
-![Version](https://img.shields.io/badge/version-0.18.0-blue)
+![Version](https://img.shields.io/badge/version-0.19.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-2187%20passed-brightgreen)
+![Tests](https://img.shields.io/badge/tests-2234%20passed-brightgreen)
 ![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
 ![Status](https://img.shields.io/badge/status-active%20development-orange)
 
@@ -15,7 +15,7 @@ The project aims to develop a hybrid AI assistant that combines local processing
 
 AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
 
-**Current Version:** 0.18.0 — Contextual Reasoning and Executive Intelligence
+**Current Version:** 0.19.0 — Emotional Intelligence and Humanized Communication
 
 ## Project Objectives
 
@@ -349,6 +349,16 @@ Response detail and proactive preferences are exposed by the policy engine for f
 - The executor reuses existing psutil, native PDH, battery and hardware providers. It shares one resource snapshot within an execution, preserves the existing 100 ms fresh CPU sample, and reports partial/unavailable readings without inventing zeros.
 - Concise English/Hinglish diagnostic templates prioritize observed readings, heuristic warnings, practical investigation and uncertainty. Explicit `detailed` requests preserve full selected evidence. No telemetry is sent to the model; diagnostic replies use local-only speech provenance.
 - No automated fixes, arbitrary commands, destructive operations, spoken diagnostic authorization or persistent diagnostic follow-up session. Thresholds are not validated root-cause predictions. No new Python dependencies.
+
+### 21. Affect-aware dialogue and grounded communication (v0.19.0)
+
+- Bounded, deterministic English, Hindi and Hinglish text cue recognition with explicit, situational, ambiguous and absent evidence labels; tentative sarcasm indicators and abstention for conflicting signals.
+- Stateless affect-informed advisory prompt guidance, using the existing opt-in local generative route; no additional model call, diagnosis, background emotion monitoring or persistent emotion profile.
+- Respectful address normalization, constructive feedback, situational humor restraint and clarification when information is missing. Other communication preferences are not yet fully wired into generative prompts.
+- Exact supported task-progress forms use validated counts and deterministic local rendering, including completion percentage and remaining tasks. A narrowly supported follow-up can use the immediately preceding user report in optional temporary context. Missing context requests clarification.
+- Expanded speech-only Roman Hindi lexical normalization and WinRT Hindi technical vocabulary pronunciation map. Display text and memory remain unchanged. English speech is unchanged by the new phonetic layer.
+- No new dependencies, additional model weights, tool permissions or automatic actions. General advisory replies remain generated and may contain factual and linguistic mistakes.
+- AI-assisted synthetic regression seed (58 cases) in `datasets/aurix_affect/phase2_seed.jsonl`; not an independently labelled benchmark, not model training data, and not evidence of human emotion recognition accuracy.
 
 ## Machine Learning Architecture
 
@@ -973,6 +983,22 @@ python -m scripts.benchmark_executive_communication
 ```
 
 The optional `--live` modes require a configured local Ollama model. The executive execution benchmark performs read-only local checks by default.
+
+## Affect-aware communication performance (v0.19.0)
+
+Measured on the development Windows 11 laptop (Intel Core i5-13450HX, 16 GB RAM, RTX 3050 Laptop GPU 6 GB, Python 3.12.10).
+
+| Experiment | Result |
+|---|---|
+| Affect signal synthetic fixture | 58/58 (English 20/20, Hindi 18/18, Hinglish 20/20) |
+| Affect signal inference, 10,000 samples | Median 0.0147 ms; P95 0.0220 ms |
+| Pronunciation normalization | Median 0.0106 ms; P95 0.0182 ms |
+| Grounded progress rendering, 10,000 samples | Median 0.0247 ms; P95 0.0258 ms; max 1.4507 ms |
+| Grounded rendering, live-demo run | Median 0.0248 ms; P95 0.0282 ms; max 1.6074 ms |
+| Targeted Phase 6 regression | 72 passed, 184 subtests; 1.21 s |
+| Full Windows regression | 2234 passed, 3 skipped, 702 subtests; 12.74 s |
+
+The progress demo correctly rendered 2/5 = 40%, three remaining, a contextual follow-up, a clarification after context cleared, and Hinglish output. The compound shutdown example was rejected without action in advisory mode. Model-generated follow-ups took approximately 8.21 s and 2.26 s in the supplied run; the first incorrectly implied something went wrong with the two completed tasks. General factual grounding remains incomplete. The latency benchmark excludes speech and playback. Pronunciation A/B audio was synthesized with Kalpana and Heera; listening scores are not yet supplied and timing is not a controlled speed comparison. All measurements are development results, not independent quality or deployment guarantees.
 
 ## Preliminary Speech Performance Benchmarks
 
@@ -1778,7 +1804,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-2187 passed, 3 skipped, 540 subtests passed in 12.98s
+2234 passed, 3 skipped, 702 subtests passed in 12.74s
 ```
 
 ### Test Coverage Areas
@@ -1922,6 +1948,7 @@ python -m scripts.benchmark_system_processes
 | Multilingual voice and conversational intelligence | 2073 |
 | Local generative intelligence | 2108 |
 | Contextual reasoning and executive intelligence | 2187 |
+| Affect-aware dialogue and grounded communication | 2234 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -1994,6 +2021,19 @@ python -m pytest tests/test_tts_winrt_worker.py tests/test_tts_winrt.py tests/te
 - Full Windows regression: 2187 passed, 3 skipped, 540 subtests passed in 12.98 s; no broken Python requirements. Final suite ran with executive and model-assisted planning disabled, while integration tests and live CLI verified the enabled paths.
 - Three skipped cases remain. Passing development tests and fixtures do not prove arbitrary-input safety or model response quality.
 
+### Affect-aware communication tests (v0.19.0)
+
+```powershell
+python -m pytest tests/test_affect_release.py tests/test_generative_refinement.py tests/test_affect_signals.py tests/test_affect_advisory.py tests/test_generative_context_integration.py tests/test_generative_hardening.py tests/test_tts_pronunciation.py tests/test_tts_winrt_worker.py -q
+python -m scripts.benchmark_affect_signals
+python -m scripts.benchmark_hinglish_pronunciation
+python -m scripts.demo_affect_release
+# With the local Ollama model available:
+python -m scripts.demo_affect_release --live
+```
+
+Full regression adds 47 passing tests over v0.18.0. No broken Python requirements. Three skips retained. Independent held-out evaluation, consented human ratings, fresh-clone and cross-machine reproduction remain pending.
+
 ## Privacy and Security
 
 AURIX is designed with a local-first approach.
@@ -2058,13 +2098,23 @@ Future automation capabilities will continue to follow permission-based executio
 | General conversational reasoning | Implemented — experimental typed advisory |
 | Multi-turn generative context | Implemented — opt-in, bounded lexical selection |
 | Secure read-only executive diagnostics | Implemented — narrow typed scope, deterministic authorization |
-| Emotion-aware supportive dialogue and diagnostic follow-up | Planned |
+| Affect-aware supportive dialogue | Implemented — bounded text cues, experimental |
+| Sustained diagnostic follow-up | Planned |
 | Proactive recommendations | Planned |
 | Graphical user interface | Planned |
 | Human-centered desktop interaction and tray integration | Planned |
 | Final optimization and deployment | Planned |
 
 ## Version History
+
+### v0.19.0 — Emotional Intelligence and Humanized Communication
+
+- Added uncertainty-aware multilingual affect signals and bounded advisory guidance.
+- Refined respectful dialogue, exact progress rendering and contextual clarification.
+- Expanded local Hinglish speech pronunciation mapping while preserving displayed content.
+- Added 47 passing tests: 2234 passed, 3 skipped, 702 subtests in 12.74 seconds. No broken requirements.
+- 58/58 synthetic fixture agreement; independent affect accuracy, naturalness and general reasoning quality remain unverified.
+- Native desktop GUI, interruption and expressive local neural voices remain planned.
 
 ### v0.18.0 — Contextual Reasoning and Executive Intelligence
 
@@ -2345,7 +2395,7 @@ Future automation capabilities will continue to follow permission-based executio
 - Bounded typed advisory generation with optional ephemeral context. No unrestricted LLM tool execution, automatic persistent-memory retrieval, multimodal reasoning, live streamed presentation or LLM voice input.
 - The fallback admission filter is heuristic and intentionally conservative. It cannot reliably distinguish every intent.
 - Model responses may hallucinate, misinterpret Hindi technical vocabulary, switch languages, use awkward grammar or make unsupported claims. They are not authoritative.
-- Emotional support is prompt-based, not validated emotion recognition, diagnosis, or human-like emotional awareness.
+- Emotional support combines bounded text-cue heuristics and prompt guidance, not validated emotion recognition, diagnosis, or human-like emotional awareness.
 - Offline TTS still uses finite Hinglish normalization and conventional Windows speech voices; long replies may exceed the speech length limit.
 - The 14-case synthetic evaluation seed is not independent human-validated data and was not used to train a model. Performance results are from one machine and two runs; no quality accuracy percentage or universal latency guarantee.
 - Local residency, hardware utilization, token generation and first-request performance vary. Transport deadline checks do not guarantee a hard wall-clock deadline.
@@ -2358,6 +2408,14 @@ Future automation capabilities will continue to follow permission-based executio
 - Single snapshots and RSS rankings cannot establish root cause; storage capacity is not storage throughput. CPU/RAM/disk warning thresholds are heuristics, not validated predictors of system slowdown. Provider latency and availability vary. There is no hard end-to-end diagnostic deadline.
 - Humanized diagnostics currently use deterministic templates. The presented next question is a suggestion, not a persistent diagnostic conversation or permission to execute more tools. Natural Hinglish voice and broader emotion-aware reasoning remain limitations.
 - Evidence is not supplied to the model or saved as conversation memory. Terminal output/history and underlying OS/provider caches are outside application control.
+
+### Affect-aware dialogue limitations
+
+- Cue matching is heuristic and stateless; it cannot establish emotion, reliably identify sarcasm or distress, diagnose a condition or replace human support. Evidence labels are not calibrated probabilities.
+- Exact progress grammar supports limited English and Hinglish user reports; counts are user-reported and not independently verified. Unsupported arithmetic and free-form follow-ups can still be wrong.
+- Affect hints guide tone only. They never grant permissions. General generation can misinterpret even correct context, as observed in the live follow-up about completed tasks.
+- Finite phonetic mappings cannot guarantee arbitrary Hinglish pronunciation, pacing or emotional expressiveness. Windows Heera and Kalpana remain conventional synthetic voices. Human listening ratings are pending.
+- The 58-case seed and regression code include AI-assisted contributions. Do not publish private conversation or emotion logs without explicit informed consent and de-identification. Independent human-authored evaluation remains planned.
 
 ## Author
 

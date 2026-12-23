@@ -3,6 +3,9 @@ import re
 import unicodedata
 from threading import Lock
 from aurix.generative.working_memory import Turn, WorkingMemory
+from aurix.affect.advisory import advisory_signal
+from aurix.generative.refinement import (normalize_address, parse_progress,
+                                         is_progress_question, grounded_progress_reply)
 from aurix.generative.relevance import select_relevant
 
 from aurix.generative.models import GenerationResult
@@ -71,7 +74,11 @@ def eligible_query(text, reason):
     if reason not in _ELIGIBLE_REASONS or not _valid(text):
         return False
     candidate = text.strip()
-    return not _blocked(candidate) and bool(_QUESTION.search(candidate))
+    # Existing typed-only assistant boundary and action/private/current/compound
+    # exclusions remain upstream; this only broadens advisory-eligible wording.
+    return not _blocked(candidate) and bool(_QUESTION.search(candidate) or advisory_signal(candidate)
+                                            or parse_progress(candidate) is not None
+                                            or is_progress_question(candidate))
 
 
 _FOLLOWUP = re.compile(
@@ -100,7 +107,7 @@ def select_language(text, preference="english"):
         return "en"
     if re.search(r"[\u0900-\u097f]", text):
         return "hi"
-    if re.search(r"\b(?:kya|kaise|samjhao|aaj|mujhe|yaar|nahi|mera|meri)\b", text, re.I):
+    if re.search(r"\b(?:kya|kaise|samjhao|aaj|mujhe|yaar|nahi|mera|meri|hoon|udaas|gussa|baar|ghabra|maine|kitne|baaki)\b", text, re.I):
         return "hinglish"
     return {"english": "en", "hindi": "hi", "hinglish": "hinglish"}.get(preference, "en")
 
@@ -147,11 +154,19 @@ class GenerativeConversation:
             except Exception:
                 pass
         try:
+            history, revision = self._memory.snapshot() if self._memory is not None else ((), None)
+            kwargs = {"language": select_language(text, preference)}
+            # Only a current exact report or the immediately preceding user
+            # report in opt-in temporary memory can supply a count answer.
+            previous = history[-1].question if history else None
+            grounded = grounded_progress_reply(text, kwargs["language"], previous=previous)
+            if grounded is not None:
+                if self._memory is not None:
+                    self._memory.append(Turn(text.strip(), grounded), expected_revision=revision)
+                return LocalSpeechResponse(grounded)
             if self._provider is None:
                 from aurix.generative import OllamaProvider
                 self._provider = OllamaProvider()
-            history, revision = self._memory.snapshot() if self._memory is not None else ((), None)
-            kwargs = {"language": select_language(text, preference)}
             selected = select_relevant(text, history)
             if selected:
                 kwargs["history"] = selected
@@ -164,7 +179,7 @@ class GenerativeConversation:
                     or not result.text.strip() or len(result.text) > 16000
                     or any(not c.isprintable() and c not in "\n\r\t" for c in result.text)):
                 return LocalSpeechResponse(UNAVAILABLE)
-            answer = result.text.strip()
+            answer = normalize_address(result.text.strip(), kwargs["language"])
             if self._memory is not None:
                 self._memory.append(Turn(text.strip(), answer), expected_revision=revision)
             return GeneratedResponse(answer)

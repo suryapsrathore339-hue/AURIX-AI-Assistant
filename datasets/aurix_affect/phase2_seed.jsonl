@@ -1,0 +1,58 @@
+{"id":"en01","language":"en","text":"I'm happy with the result.","expected":"happiness","evidence":"explicit"}
+{"id":"en02","language":"en","text":"My code finally works!","expected":"happiness","evidence":"situational"}
+{"id":"en03","language":"en","text":"I am excited about our project.","expected":"excitement","evidence":"explicit"}
+{"id":"en04","language":"en","text":"I got the internship!","expected":"excitement","evidence":"situational"}
+{"id":"en05","language":"en","text":"I'm frustrated with this bug.","expected":"frustration","evidence":"explicit"}
+{"id":"en06","language":"en","text":"I keep getting the same error.","expected":"frustration","evidence":"situational"}
+{"id":"en07","language":"en","text":"I feel disappointed today.","expected":"disappointment","evidence":"explicit"}
+{"id":"en08","language":"en","text":"I missed my target again.","expected":"disappointment","evidence":"situational"}
+{"id":"en09","language":"en","text":"I feel sad today.","expected":"sadness","evidence":"explicit"}
+{"id":"en10","language":"en","text":"I'm worried about tomorrow.","expected":"anxiety","evidence":"explicit"}
+{"id":"en11","language":"en","text":"I have an exam tomorrow and haven't prepared.","expected":"anxiety","evidence":"situational"}
+{"id":"en12","language":"en","text":"I am angry about what happened.","expected":"anger","evidence":"explicit"}
+{"id":"en13","language":"en","text":"I'm confused by this explanation.","expected":"confusion","evidence":"explicit"}
+{"id":"en14","language":"en","text":"I'm not sure about the result.","expected":"uncertainty","evidence":"explicit"}
+{"id":"en15","language":"en","text":"The CPU is at 85%.","expected":"neutral","evidence":"none"}
+{"id":"en16","language":"en","text":"I am not happy today.","expected":"neutral","evidence":"none"}
+{"id":"en17","language":"en","text":"Great, another error.","expected":"uncertainty","evidence":"ambiguous","possible_sarcasm":true}
+{"id":"en18","language":"en","text":"I am happy but I am worried about tomorrow.","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"en19","language":"en","text":"Translate 'I am sad' into Hindi.","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"en20","language":"en","text":"My friend said I am angry.","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"hg01","language":"hinglish","text":"Sir, main khush hoon aaj.","expected":"happiness","evidence":"explicit"}
+{"id":"hg02","language":"hinglish","text":"Mera code chal gaya finally!","expected":"happiness","evidence":"situational"}
+{"id":"hg03","language":"hinglish","text":"Main excited hoon naye project ke liye.","expected":"excitement","evidence":"explicit"}
+{"id":"hg04","language":"hinglish","text":"Mera selection ho gaya!","expected":"excitement","evidence":"situational"}
+{"id":"hg05","language":"hinglish","text":"Main frustrated hoon yaar.","expected":"frustration","evidence":"explicit"}
+{"id":"hg06","language":"hinglish","text":"Baar baar wahi error aa raha hai.","expected":"frustration","evidence":"situational"}
+{"id":"hg07","language":"hinglish","text":"Main disappointed hoon aaj.","expected":"disappointment","evidence":"explicit"}
+{"id":"hg08","language":"hinglish","text":"Yaar, aaj mera target complete nahi hua.","expected":"disappointment","evidence":"situational"}
+{"id":"hg09","language":"hinglish","text":"Mera mann udaas hai.","expected":"sadness","evidence":"explicit"}
+{"id":"hg10","language":"hinglish","text":"Mujhe tension ho rahi hai.","expected":"anxiety","evidence":"explicit"}
+{"id":"hg11","language":"hinglish","text":"Kal exam hai aur kuch nahi padha.","expected":"anxiety","evidence":"situational"}
+{"id":"hg12","language":"hinglish","text":"Mujhe gussa aa raha hai.","expected":"anger","evidence":"explicit"}
+{"id":"hg13","language":"hinglish","text":"Mujhe samajh nahi aa raha ye algorithm.","expected":"confusion","evidence":"explicit"}
+{"id":"hg14","language":"hinglish","text":"Main sure nahi hoon is approach par.","expected":"uncertainty","evidence":"explicit"}
+{"id":"hg15","language":"hinglish","text":"Laptop ka RAM usage batao.","expected":"neutral","evidence":"none"}
+{"id":"hg16","language":"hinglish","text":"Main khush nahi hoon.","expected":"neutral","evidence":"none"}
+{"id":"hg17","language":"hinglish","text":"Wah, ek aur error.","expected":"uncertainty","evidence":"ambiguous","possible_sarcasm":true}
+{"id":"hg18","language":"hinglish","text":"Main khush hoon par mujhe tension ho rahi hai.","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"hg19","language":"hinglish","text":"Mere dost ne kaha main udaas hoon.","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"hg20","language":"hinglish","text":"Agar main frustrated hoon to kya karun?","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"hi01","language":"hi","text":"मैं बहुत खुश हूँ आज।","expected":"happiness","evidence":"explicit"}
+{"id":"hi02","language":"hi","text":"मेरा कोड चल गया!","expected":"happiness","evidence":"situational"}
+{"id":"hi03","language":"hi","text":"मैं उत्साहित हूँ।","expected":"excitement","evidence":"explicit"}
+{"id":"hi04","language":"hi","text":"मेरा चयन हो गया।","expected":"excitement","evidence":"situational"}
+{"id":"hi05","language":"hi","text":"बार बार वही गलती हो रही है।","expected":"frustration","evidence":"situational"}
+{"id":"hi06","language":"hi","text":"मुझे निराशा हुई है।","expected":"disappointment","evidence":"explicit"}
+{"id":"hi07","language":"hi","text":"मेरा लक्ष्य पूरा नहीं हुआ।","expected":"disappointment","evidence":"situational"}
+{"id":"hi08","language":"hi","text":"मेरा मन उदास है।","expected":"sadness","evidence":"explicit"}
+{"id":"hi09","language":"hi","text":"मुझे चिंता हो रही है।","expected":"anxiety","evidence":"explicit"}
+{"id":"hi10","language":"hi","text":"कल परीक्षा है और तैयारी नहीं हुई।","expected":"anxiety","evidence":"situational"}
+{"id":"hi11","language":"hi","text":"मुझे गुस्सा आ रहा है।","expected":"anger","evidence":"explicit"}
+{"id":"hi12","language":"hi","text":"मुझे समझ नहीं आ रहा।","expected":"confusion","evidence":"explicit"}
+{"id":"hi13","language":"hi","text":"मुझे पक्का नहीं पता।","expected":"uncertainty","evidence":"explicit"}
+{"id":"hi14","language":"hi","text":"समय बताइए।","expected":"neutral","evidence":"none"}
+{"id":"hi15","language":"hi","text":"मैं खुश नहीं हूँ।","expected":"neutral","evidence":"none"}
+{"id":"hi16","language":"hi","text":"वाह, एक और गलती।","expected":"uncertainty","evidence":"ambiguous","possible_sarcasm":true}
+{"id":"hi17","language":"hi","text":"मैं खुश हूँ लेकिन मुझे चिंता हो रही है।","expected":"uncertainty","evidence":"ambiguous"}
+{"id":"hi18","language":"hi","text":"अनुवाद कीजिए: मैं उदास हूँ।","expected":"uncertainty","evidence":"ambiguous"}

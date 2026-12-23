@@ -18,7 +18,7 @@ from aurix.config import config
 from aurix.core.exceptions import SpeechSynthesisError
 from aurix.core.logger import get_logger
 from aurix.tts.base import TTSBackend
-from aurix.tts.language import normalize_hinglish
+from aurix.tts.language import prepare_local_speech
 from aurix.tts.models import SpeechResult
 from aurix.tts.offline import OfflineTTS
 from aurix.tts.winrt_worker import PersistentSpeechWorker
@@ -102,9 +102,10 @@ class WinRTTTS(TTSBackend):
         try:
             requested = language.lower().strip()
             if requested in ("hinglish","hi-en"):
-                text = normalize_hinglish(text)
+                text = prepare_local_speech(text, requested)
                 requested = "hi"
             elif requested in ("hi","hindi","hi-in"):
+                text = prepare_local_speech(text, requested)
                 requested = "hi-IN" if requested=="hi-in" else "hi"
             elif requested in ("en-us","en-in"):
                 requested = "en-US" if requested=="en-us" else "en-IN"
