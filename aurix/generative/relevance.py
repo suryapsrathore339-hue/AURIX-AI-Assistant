@@ -27,7 +27,7 @@ _REWRITE = re.compile(
     r"|(?:make|say|explain) (?:it|that) (?:shorter|simpler|in (?:english|hindi|hinglish))"
     r"|summarize (?:it|that|the last answer)|translate (?:it|that))\s*[?.!]*\s*$", re.I)
 _CONTINUE = re.compile(
-    r"^(?:give (?:me )?(?:an? |another )?example|continue|go on|tell me more|"
+    r"^(?:give (?:me )?(?:an? |another )?(?:simple |practical |short )?example|continue|go on|tell me more|"
     r"explain (?:that|it)|why is that|how so|(?:aur|phir)\b)", re.I)
 MAX_SELECTED = 3
 

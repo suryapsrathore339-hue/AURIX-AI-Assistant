@@ -37,3 +37,34 @@ models/
 *.wav
 *.mp3
 experiments/
+
+# AURIX production build artifacts
+/build/
+/dist/
+/release/
+*.exe
+*.zip
+*.mp4
+*.bak
+
+# Local evaluation artifacts
+/audit_results/
+/desktop_intelligence_results/
+/expanded_acceptance_results/
+/model_selection_results/
+/phase79_results/
+/voice_benchmark/
+
+# Temporary development source exports
+/aurix_*_source.txt
+/aurix_*_integration.txt
+/aurix_*_testing.txt
+/aurix_*_tests.txt
+/day*_source.txt
+/day*_profile.txt
+/day*_demo.txt
+/day*_evaluation.json
+/day*_language_control.json
+/day*_model_comparison.txt
+/guard_import_profile.txt
+/wakeword_fix_source.txt

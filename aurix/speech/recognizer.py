@@ -1,4 +1,5 @@
 from time import perf_counter
+import os
 from typing import Callable, Any
 
 from aurix.config import config
@@ -25,13 +26,13 @@ class SpeechRecognitionEngine:
 
     def __init__(
         self,
-        model_name: str = config.speech_model,
+        model_name: str | None = None,
         device: str = config.speech_device,
         threads: int = config.speech_threads,
         model_loader: Callable[..., Any] | None = None
     ):
 
-        self.model_name = model_name
+        self.model_name = model_name or os.getenv("AURIX_SPEECH_MODEL", config.speech_model)
         self.device = device
         self.threads = threads
 
@@ -128,13 +129,12 @@ class SpeechRecognitionEngine:
 
             start = perf_counter()
 
-            options = {}
+            options = {"temperature": 0, "beam_size": 5}
             if config.speech_context_enabled and language in (None, "en"):
                 options["initial_prompt"] = (
-                    "AURIX desktop assistant. CPU, GPU, RAM, battery, "
-                    "storage, system status, memory usage."
+                    "English and Hindi conversation. CPU, GPU, RAM, battery, storage, machine learning."
                 )
-                language = "en"
+                options.update(temperature=0, beam_size=5)
 
             result = self._model.transcribe(
                 audio,

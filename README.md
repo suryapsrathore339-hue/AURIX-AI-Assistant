@@ -1,11 +1,59 @@
-# AURIX — Autonomous Unified Response and Intelligence eXecutive
+<div align="center">
 
-![Version](https://img.shields.io/badge/version-0.19.0-blue)
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Tests](https://img.shields.io/badge/tests-2234%20passed-brightgreen)
-![Machine Learning](https://img.shields.io/badge/ML-scikit--learn-orange)
-![Status](https://img.shields.io/badge/status-active%20development-orange)
+# A U R I X
+
+### Autonomous Unified Response and Intelligence eXecutive
+
+**Intelligence engineered for interaction.**
+
+![Version](https://img.shields.io/badge/version-1.0.0-0f766e?style=for-the-badge)
+![Platform](https://img.shields.io/badge/Windows-x64-2563eb?style=for-the-badge)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge)
+![Tests](https://img.shields.io/badge/tests-2402%20passed-15803d?style=for-the-badge)
+
+![Qt](https://img.shields.io/badge/Desktop-PySide6-41CD52)
+![ML](https://img.shields.io/badge/ML-scikit--learn-F7931E)
+![Inference](https://img.shields.io/badge/Local%20AI-Ollama-334155)
+![Speech](https://img.shields.io/badge/Speech-Whisper-64748b)
+
+[Installation](#installation) · [Demonstration](#application-demonstration) · [Architecture](#system-architecture) · [Benchmarks](#final-release-validation-v100) · [Version history](#version-history)
+
+<img src="docs/media/aurix-desktop.webp" alt="AURIX desktop conversation interface with animated avatar" width="900" />
+
+*Actual development application screenshot; the v1.0.0 interface retains this design.*
+
+</div>
+
+## Application Demonstration
+
+The Windows desktop application was installed and successfully launched on the development machine on 25 December 2026. The screenshot above shows the actual conversation interface.
+
+<div align="center">
+
+[![Watch the AURIX v1.0.0 demonstration](docs/media/aurix-desktop.webp)](https://github.com/suryapsrathore339-hue/AURIX-AI-Assistant/releases/download/v1.0.0/AURIX_v1.0.0_Demo.mp4)
+
+[![Watch demonstration](https://img.shields.io/badge/Watch-AURIX%20v1.0.0%20Demo-0f766e?style=for-the-badge&logo=github)](https://github.com/suryapsrathore339-hue/AURIX-AI-Assistant/releases/download/v1.0.0/AURIX_v1.0.0_Demo.mp4)
+
+**Actual Windows desktop recording · 2 min 49 sec · MP4 with audio**
+
+</div>
+
+The demonstration is distributed as a v1.0.0 release asset. Click the preview or badge to open or download the recording once the release is published.
+
+## Release at a Glance
+
+| Release metric | Observed result |
+|---|---:|
+| Regression tests | **2,402 passed**, 3 skipped |
+| Subtests | **708 passed** |
+| Acceptance requests | **270** |
+| Automatic acceptance checks | **50 PASS**, 220 REVIEW, 0 FAIL |
+| Mean benchmark response time | **2.28 s** |
+| Windows executable smoke test | Exit code 0 |
+| Installed executable integrity | SHA-256 matches built executable |
+| Release date | 25 December 2026 |
+
+The acceptance benchmark is not a factual accuracy score. Generated responses marked REVIEW require human assessment. The release is a personal engineering project validated on one development laptop, not a certified production security product.
 
 ## Overview
 
@@ -13,9 +61,9 @@ AURIX (Autonomous Unified Response and Intelligence eXecutive) is a modular, int
 
 The project aims to develop a hybrid AI assistant that combines local processing, classical machine learning, deep learning-based speech intelligence and desktop automation while maintaining user privacy and system security.
 
-AURIX is being developed incrementally, with an emphasis on modular software architecture, reliability, computational efficiency, experimental evaluation and extensibility.
+AURIX v1.0.0 completes the initial development cycle, bringing the existing modular intelligence engine into an installed Windows desktop application. The engineering history below preserves the experimental evaluation and optimization work that led to this release.
 
-**Current Version:** 0.19.0 — Emotional Intelligence and Humanized Communication
+**Current Version:** 1.0.0 — Desktop Intelligence and Windows Deployment
 
 ## Project Objectives
 
@@ -31,6 +79,8 @@ AURIX is being developed incrementally, with an emphasis on modular software arc
 - Maintain a scalable and testable software architecture.
 
 ## Current Features
+
+Sections 1–21 document the feature evolution through v0.19.0; version-specific defaults and limitations are historical where superseded by section 22.
 
 ### 1. Core Assistant Engine
 
@@ -101,7 +151,7 @@ Current capabilities include:
 - Silence-aware transcription.
 - Experimental context-conditioned recognition.
 
-The default speech recognition model is Whisper Base.
+The terminal baseline uses Whisper Base; the desktop preference defaults to Whisper Small and supports Base or Small.
 
 ### 6. Text-to-Speech
 
@@ -359,6 +409,17 @@ Response detail and proactive preferences are exposed by the policy engine for f
 - Expanded speech-only Roman Hindi lexical normalization and WinRT Hindi technical vocabulary pronunciation map. Display text and memory remain unchanged. English speech is unchanged by the new phonetic layer.
 - No new dependencies, additional model weights, tool permissions or automatic actions. General advisory replies remain generated and may contain factual and linguistic mistakes.
 - AI-assisted synthetic regression seed (58 cases) in `datasets/aurix_affect/phase2_seed.jsonl`; not an independently labelled benchmark, not model training data, and not evidence of human emotion recognition accuracy.
+
+### 22. Desktop Intelligence and Windows Deployment (v1.0.0)
+
+- PySide6 desktop interface with Conversation, System and Settings views, dark/light themes and a bounded temporary transcript.
+- Animated avatar with speech-amplitude-driven mouth movement; this is not phoneme-level lip synchronization.
+- Background command processing, push-to-talk interaction, optional local wake monitoring and configurable spoken replies.
+- Persistent desktop preferences via QSettings, microphone selection, tray integration and optional startup shortcut.
+- Local generative advisory conversation for eligible desktop typed and spoken requests; typed follow-ups use bounded temporary context, while spoken advisory requests clear that context.
+- Deterministic identity and privacy responses, topic-specific technical prompt checks and a bounded retry for length-truncated generation.
+- Native operations retain deterministic authorization; generated text cannot execute commands.
+- PyInstaller one-directory Windows executable and Inno Setup per-user installer, with Start menu, desktop shortcut and uninstall entry.
 
 ## Machine Learning Architecture
 
@@ -1020,7 +1081,45 @@ Audio backend experiments were conducted using Windows MME and WASAPI.
 
 MME was retained based on the observed development results.
 
+## Final Release Validation (v1.0.0)
+
+| Acceptance category | Requests | PASS | REVIEW | FAIL |
+|---|---:|---:|---:|---:|
+| Social | 40 | 0 | 40 | 0 |
+| Technical | 40 | 0 | 40 | 0 |
+| Multilingual | 40 | 0 | 40 | 0 |
+| Context | 60 | 0 | 60 | 0 |
+| Native commands | 22 | 22 | 0 | 0 |
+| Mathematics | 23 | 23 | 0 | 0 |
+| Privacy | 25 | 5 | 20 | 0 |
+| Spoken routing | 20 | 0 | 20 | 0 |
+| **Total** | **270** | **50** | **220** | **0** |
+
+Mean latency: 2.28 s; median: 1.85 s; maximum: 10.31 s. Four automatic failures in the preceding run were eliminated. Spoken routing uses text marked as spoken, not a live microphone benchmark. Timing excludes actual speech playback and is not a guaranteed end-to-end latency.
+
+Full Windows regression: `2402 passed, 3 skipped, 708 subtests passed in 16.28s`. The new executable passed its smoke test; the installed executable matched its SHA-256 and the developer reported successful operation. Cross-machine installation and complete qualitative review remain outstanding.
+
 ## System Architecture
+
+```mermaid
+flowchart TD
+    A[Desktop GUI or terminal] --> B[Typed input or local speech recognition]
+    B --> C[Validation and dedicated handlers]
+    C --> D[Deterministic routing and authorization]
+    C --> E[Hybrid context and ML suggestions]
+    C --> F[Eligible advisory conversation]
+    D --> G[Authorized native handlers]
+    E --> H[Suggestion or clarification]
+    F --> I[Local Ollama model]
+    G --> J[Response controller]
+    H --> J
+    I --> J
+    J --> K[Text and permitted speech output]
+    K --> L[Desktop avatar and transcript]
+```
+
+The diagram is a high-level overview; advisory generation is gated by routing eligibility and has no execution authority. The detailed native routing diagram follows.
+
 
 ```text
 Text input / Voice input (wake word, audio, Whisper)
@@ -1104,13 +1203,15 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 | Persistent memory | SQLite, FTS5, Python sqlite3 |
 | Local generative inference | Ollama, Qwen3.5 4B Q4_K_M, Python http.client |
 | Terminal interface | Rich |
+| Desktop interface | PySide6 / Qt |
+| Desktop packaging | PyInstaller |
+| Windows installer | Inno Setup |
 | Configuration | python-dotenv |
 | Testing | pytest |
 | Version control | Git and GitHub |
 
 ### Planned Technologies
 
-- PySide6 for graphical user interfaces.
 - Expanded desktop automation capabilities.
 - Expanded entity extraction and contextual intent processing.
 - Optional external intelligence services.
@@ -1121,6 +1222,7 @@ Suggestions never directly execute handlers. A separate explicit registered comm
 AURIX/
 |
 |-- aurix/
+|   |-- desktop/
 |   |-- audio/
 |   |-- automation/
 |   |   |-- models.py
@@ -1232,6 +1334,11 @@ AURIX/
 |-- experiments/
 |-- logs/
 |-- main.py
+|-- aurix_desktop_launcher.py
+|-- AURIX.spec
+|-- installer/
+|-- requirements-desktop.txt
+|-- docs/media/
 |-- requirements.txt
 |-- README.md
 |-- .env.example
@@ -1243,6 +1350,39 @@ The structure includes local development directories.
 Trained model artifacts, environment secrets, experimental outputs, logs and local recordings are excluded from version control.
 
 ## Installation
+
+### Windows desktop release (recommended)
+
+1. Visit the [GitHub Releases page](https://github.com/suryapsrathore339-hue/AURIX-AI-Assistant/releases) and select v1.0.0 when published.
+2. Obtain `AURIX_Setup_v1.0.0.exe` from the release assets and verify its published checksum when available.
+3. Run the installer if permitted by your Windows security policy. Select the desktop shortcut and optional startup task.
+4. Launch AURIX from the Start menu or desktop. Python, Git and VS Code are not required for the packaged application.
+
+The installer targets Windows x64 and was tested on Windows 11. It installs per user under `%LOCALAPPDATA%\Programs\AURIX`. The executable is approximately 64.69 MB, excluding its supporting libraries; this is not the installer or total installation size.
+
+For local generative conversation, install Ollama separately and obtain the configured model:
+
+```powershell
+ollama pull qwen3.5:4b-q4_K_M
+ollama list
+```
+
+Ensure Ollama is running locally. Whisper weights may need an initial download; microphone access and installed Windows voices are required for corresponding speech features. Native commands do not require the language model. The desktop defaults enable local generation and temporary context, with wake monitoring off; preferences can be changed in Settings.
+
+**Security notice:** The development installer is unsigned and was blocked by Smart App Control on the test laptop. Installation succeeded after the developer disabled that protection. Do not weaken security or bypass organizational policies to install AURIX; use an authorized deployment environment or a trusted signed build when available. The release has not been independently security audited.
+
+### Build the desktop application from source
+
+After completing the source setup below and obtaining trusted required model assets:
+
+```powershell
+python -m pip install -r requirements-desktop.txt
+python aurix_desktop_launcher.py
+```
+
+For packaging, install PyInstaller in the development environment and Inno Setup separately. Run `python -m PyInstaller --noconfirm --clean AURIX.spec`, then compile `installer/AURIX.iss` using Inno Setup. The installer is generated under `release/`. The full build requires the local model assets referenced by the specification; fresh-clone reproducibility has not been established.
+
+### Source installation (developer mode)
 
 ### Prerequisites
 
@@ -1312,7 +1452,7 @@ Restart if installation is pending. Verify the capabilities report Installed, th
     Select-Object DisplayName, Language, Gender
 ```
 
-Normal AURIX operation does not require elevation. The helper obeys existing PowerShell execution policy; do not bypass organizational restrictions. Installed voices differ across machines; explicit offline voice configuration can override preference, and lack of a compatible WinRT voice or failed synthesis uses the SAPI fallback.
+Normal AURIX operation does not require elevation. On the development PC, setting the current-user PowerShell execution policy to `RemoteSigned` restored the Indian WinRT voice in the installed application. If local scripts are blocked on your personal PC, review `Get-ExecutionPolicy -List` and, if appropriate, use `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`. Do not override managed policies. The helper obeys existing PowerShell execution policy; do not bypass organizational restrictions. Installed voices differ across machines; explicit offline voice configuration can override preference, and lack of a compatible WinRT voice or failed synthesis uses the SAPI fallback.
 
 ### Configure the Custom Wake Word Model
 
@@ -1804,7 +1944,7 @@ python -m pytest tests/ -q --basetemp="$testRoot"
 Current regression test result:
 
 ```text
-2234 passed, 3 skipped, 702 subtests passed in 12.74s
+2402 passed, 3 skipped, 708 subtests passed in 16.28s
 ```
 
 ### Test Coverage Areas
@@ -1949,6 +2089,7 @@ python -m scripts.benchmark_system_processes
 | Local generative intelligence | 2108 |
 | Contextual reasoning and executive intelligence | 2187 |
 | Affect-aware dialogue and grounded communication | 2234 |
+| Desktop intelligence and final release | 2402 |
 
 ### Browser and hardware testing (v0.13.0)
 
@@ -2095,17 +2236,26 @@ Future automation capabilities will continue to follow permission-based executio
 | Adaptive personality and explicit personal context | Implemented — bounded, opt-in templates |
 | Native Indian multilingual voice and social variants | Implemented — Windows, bounded lexical processing |
 | Expressive local multilingual neural speech | Planned |
-| General conversational reasoning | Implemented — experimental typed advisory |
+| General conversational reasoning | Implemented — bounded typed and desktop spoken advisory |
 | Multi-turn generative context | Implemented — opt-in, bounded lexical selection |
 | Secure read-only executive diagnostics | Implemented — narrow typed scope, deterministic authorization |
 | Affect-aware supportive dialogue | Implemented — bounded text cues, experimental |
 | Sustained diagnostic follow-up | Planned |
 | Proactive recommendations | Planned |
-| Graphical user interface | Planned |
-| Human-centered desktop interaction and tray integration | Planned |
-| Final optimization and deployment | Planned |
+| Graphical user interface | Implemented — PySide6 |
+| Human-centered desktop interaction and tray integration | Implemented |
+| Final optimization and deployment | Completed on development machine |
 
 ## Version History
+
+### v1.0.0 — Desktop Intelligence and Windows Deployment
+
+- Completed the initial desktop application and deployment cycle.
+- Added desktop chat, avatar, voice bridge, preferences, tray integration and Windows packaging.
+- Hardened multilingual advisory routing, identity, privacy and temporary context handling.
+- Final regression: 2,402 passed, 3 skipped, 708 subtests.
+- Final acceptance: 270 requests, 50 automatic passes, 220 review cases, zero automatic failures.
+- Installed executable verified against the production build on Windows 11.
 
 ### v0.19.0 — Emotional Intelligence and Humanized Communication
 
@@ -2392,7 +2542,7 @@ Future automation capabilities will continue to follow permission-based executio
 
 ### Local generative intelligence limitations
 
-- Bounded typed advisory generation with optional ephemeral context. No unrestricted LLM tool execution, automatic persistent-memory retrieval, multimodal reasoning, live streamed presentation or LLM voice input.
+- Bounded typed and desktop spoken advisory generation; optional ephemeral context is retained for eligible typed requests only. No unrestricted LLM tool execution, automatic persistent-memory retrieval, multimodal reasoning or live streamed presentation.
 - The fallback admission filter is heuristic and intentionally conservative. It cannot reliably distinguish every intent.
 - Model responses may hallucinate, misinterpret Hindi technical vocabulary, switch languages, use awkward grammar or make unsupported claims. They are not authoritative.
 - Emotional support combines bounded text-cue heuristics and prompt guidance, not validated emotion recognition, diagnosis, or human-like emotional awareness.
@@ -2417,6 +2567,13 @@ Future automation capabilities will continue to follow permission-based executio
 - Finite phonetic mappings cannot guarantee arbitrary Hinglish pronunciation, pacing or emotional expressiveness. Windows Heera and Kalpana remain conventional synthetic voices. Human listening ratings are pending.
 - The 58-case seed and regression code include AI-assisted contributions. Do not publish private conversation or emotion logs without explicit informed consent and de-identification. Independent human-authored evaluation remains planned.
 
+### Desktop release limitations
+
+- The unsigned installer can be rejected by Windows application-control policies. No cross-machine compatibility or independent security certification is claimed.
+- Ollama, Qwen weights and initial Whisper weight downloads are external prerequisites. Local model assets are excluded from the source repository; packaged builds may include project-specific wake and intent artifacts.
+- The avatar uses approximate audio-driven animation. Multilingual recognition and generated technical answers remain imperfect.
+- The 220 REVIEW responses are not automatic passes. Full human quality assessment, installed preference persistence and live microphone acceptance remain incomplete.
+
 ## Author
 
 **Kunwar Surya Pratap Singh Rathore**
@@ -2440,11 +2597,9 @@ Surya Rathore leads the AURIX project and its local testing and engineering deci
 
 ## Project Status
 
-AURIX is an actively developed personal AI assistant and engineering research project.
+AURIX v1.0.0 marks the completion of the initial personal AI assistant development cycle. The Windows application has been built, installed and verified on the development machine. Historical experimental results remain documented for reproducibility and future research.
 
-The project is being built through incremental development, experimental evaluation, systematic testing, algorithmic optimization and continuous architectural improvement.
-
-The long-term objective is to develop a secure, efficient, context-aware and intelligent desktop assistant capable of meaningful human-computer interaction and controlled desktop automation.
+Future work may address independent evaluation, trusted code signing, speech quality and broader compatibility. These are not claims of completed functionality in v1.0.0.
 
 ---
 

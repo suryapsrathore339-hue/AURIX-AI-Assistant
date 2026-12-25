@@ -74,7 +74,7 @@ def progress_hint(text, selected=()):
 
 # Only correct the undesired form of direct address at the start of the answer.
 # Never replace quoted text, arbitrary names or occurrences inside explanations.
-_BAD_ADDRESS = re.compile(r"\A(?:sir[ \t]+rathore|सर[ \t]+राठौर)[ \t]*([,:!?।])", re.I)
+_BAD_ADDRESS = re.compile(r"\A(?:sir[ \t]+rathore|सर[ \t]+राठौर|bhai|yaar|भाई|यार)[ \t]*([,:!?।])", re.I)
 
 def normalize_address(answer, language):
     if type(answer) is not str:

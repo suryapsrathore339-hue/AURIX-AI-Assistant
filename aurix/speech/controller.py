@@ -1,4 +1,5 @@
 import re
+import os
 
 from aurix.config import config
 
@@ -36,9 +37,15 @@ class VoiceController:
 
             manager = AudioDeviceManager()
 
-            microphone = (
-                manager.get_default_input_device()
-            )
+            preferred = os.getenv("AURIX_DESKTOP_MICROPHONE", "")
+            if preferred:
+                matches = [d for d in manager.list_input_devices() if d.name == preferred]
+                if len(matches) != 1:
+                    from aurix.core.exceptions import AudioDeviceError
+                    raise AudioDeviceError("Selected microphone unavailable or ambiguous.")
+                microphone = matches[0]
+            else:
+                microphone = manager.get_default_input_device()
 
             self._recorder = AudioRecorder(
                 sample_rate=int(

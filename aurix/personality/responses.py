@@ -24,18 +24,7 @@ class Personality:
         )
 
     def unknown_command(self):
-        responses = [
-            "Interesting request, Sir. "
-            "Unfortunately, I haven't evolved that far yet.",
-
-            "That feature is still under development, Sir. "
-            "Even intelligence takes time.",
-
-            "My intelligence has limits, Sir. "
-            "Unlike your expectations, apparently."
-        ]
-
-        return random.choice(responses)
+        return "Sir, I couldn't identify that request. Could you rephrase it or type help for supported commands?"
 
     def goodbye(self):
         return (

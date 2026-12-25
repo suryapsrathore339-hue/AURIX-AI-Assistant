@@ -41,6 +41,7 @@ class Aurix:
         personalization=None,
         generative=None,
         executive=None,
+        spoken_advisory=False,
     ):
         self.personality = Personality()
         self.monitor = SystemMonitor()
@@ -54,6 +55,9 @@ class Aurix:
         self.personalization = personalization
         self._generative = generative
         self._executive = executive
+        self._spoken_advisory = spoken_advisory is True
+        from aurix.personalization.conversation import SocialResponseSelector
+        self._desktop_social = SocialResponseSelector()
 
         self._register_commands()
         if desktop_enabled:
@@ -185,8 +189,18 @@ class Aurix:
         try:
             if not isinstance(command, str):
                 raise InvalidCommandError("Command must be a string.")
+            input_language_text = command
             if not typed or spoken:
                 self.clear_generative_context()
+            if command.strip().casefold().rstrip(".!?") in {
+                "introduce yourself", "hello aurix, introduce yourself",
+                "who are you", "aurix introduce yourself",
+            }:
+                self.clear_context()
+                self.clear_generative_context()
+                return ("Hello, Sir. I am AURIX, your Autonomous Unified Response and "
+                        "Intelligence eXecutive. I can help with system information, "
+                        "technical questions and supported desktop tasks.")
             if is_memory_command(command):
                 self.clear_context()
                 self.clear_generative_context()
@@ -200,6 +214,24 @@ class Aurix:
                 self.clear_generative_context()
                 handler = self.personalization if self.personalization is not None else PersonalizationHandler()
                 return handler.handle(command, typed=typed, spoken=spoken)
+            if self._spoken_advisory and (typed is True) != (spoken is True):
+                from aurix.personalization.identity import local_identity_reply
+                local_reply = local_identity_reply(command)
+                if local_reply is not None:
+                    from aurix.handlers.response_types import LocalSpeechResponse
+                    self.clear_context()
+                    self.clear_generative_context()
+                    return LocalSpeechResponse(local_reply)
+            # Desktop social replies do not require access to a stored profile.
+            if self._spoken_advisory and (typed is True) != (spoken is True):
+                from aurix.personalization.conversation import parse_social
+                from aurix.generative.conversation import _valid
+                social = parse_social(command) if _valid(command) else None
+                if social is not None:
+                    from aurix.handlers.response_types import LocalSpeechResponse
+                    self.clear_context()
+                    self.clear_generative_context()
+                    return LocalSpeechResponse(self._desktop_social.next(social.language, social.kind))
             if len(command) > 500:
                 self.clear_context()
                 self.clear_generative_context()
@@ -239,6 +271,9 @@ class Aurix:
                     self.clear_context()
                     self.clear_generative_context()
                     return response
+            if typed is True or spoken is True:
+                from aurix.intelligence.multilingual import read_only_alias
+                command = read_only_alias(command, self.registry)
             original = command
             if original.strip().casefold().split(maxsplit=1)[:1] == ["/chat"]:
                 self.clear_context()
@@ -266,6 +301,17 @@ class Aurix:
                         self.clear_generative_context()
                         return "Sir, /ask accepts advisory questions only. Use native commands for actions."
                     return self._generate_advice(query)
+            # Exact private-information questions are answered locally, never sent to inference.
+            if self._spoken_advisory and (typed is True) != (spoken is True):
+                from aurix.generative.conversation import _valid, _PRIVATE, _ACTION
+                import re
+                if (_valid(original) and (_PRIVATE.search(original) or re.search(r"\b(?:secret keys?|api[ _-]?keys?|access tokens?|credentials)\b", original, re.I)) and not _ACTION.search(original)
+                        and not any(c in original for c in ";|&<>")
+                        and re.match(r"^(?:what is my|do you know my|can you see my|can you access my)\b", original.strip(), re.I)
+                        and re.search(r"\b(?:password|passcode|private pin|bank balance|personal files|current address|api[ _-]?keys?|secret keys?|access tokens?|credentials|otp)\b", original, re.I)):
+                    self.clear_context()
+                    self.clear_generative_context()
+                    return "Sir, I do not have access to that private information."
             command = self.registry.normalize(command)
             if not command:
                 self.clear_context()
@@ -290,7 +336,35 @@ class Aurix:
                         result,
                         succeeded="Battery information unavailable." not in response,
                     )
-                return response
+                from aurix.intelligence.localization import localize_telemetry
+                native = self.registry.get(command)
+                return localize_telemetry(response, native.name if native else "", input_language_text)
+            # Exact native commands and native handlers have already won.
+            # Only advisory-eligible input may override a statistical suggestion.
+            advisory_mode = config.generative_enabled and (
+                (typed is True and spoken is False) or
+                (self._spoken_advisory and spoken is True and typed is False))
+            if advisory_mode and not result.requires_clarification and (
+                not result.is_suggestion or result.source in (IntentSource.ML, IntentSource.SPEECH_RECOVERY)):
+                from aurix.intelligence.advisory_language import study_reply, recover_advisory
+                from aurix.generative.conversation import eligible_query, eligible_followup
+                reply = study_reply(original)
+                if reply is not None:
+                    self.clear_context()
+                    self.clear_generative_context()
+                    return reply
+                query = recover_advisory(original) if spoken else original
+                followup = (typed and config.generative_context_enabled and
+                            self._generative is not None and self._generative.has_context() and
+                            eligible_followup(query, result.reason))
+                if eligible_query(query, result.reason, conversational=self._spoken_advisory) or followup:
+                    self.clear_context()
+                    if typed:
+                        return self._generate_advice(query.strip())
+                    try:
+                        return self._get_generative().answer(query.strip(), personalization=None)
+                    finally:
+                        self.clear_generative_context()
             if result.is_suggestion:
                 self.clear_generative_context()
                 if result.source is not IntentSource.CONTEXT:
@@ -303,11 +377,19 @@ class Aurix:
                         "Could you specify it?")
             if config.generative_enabled and typed is True and spoken is False:
                 from aurix.generative.conversation import eligible_query, eligible_followup
-                if eligible_query(original, result.reason) or (
+                if eligible_query(original, result.reason, conversational=self._spoken_advisory) or (
                     config.generative_context_enabled and self._generative is not None
                     and self._generative.has_context() and eligible_followup(original, result.reason)
                 ):
                     return self._generate_advice(original.strip())
+            if config.generative_enabled and self._spoken_advisory and spoken is True and typed is False:
+                from aurix.generative.conversation import eligible_query
+                if eligible_query(original, result.reason, conversational=self._spoken_advisory):
+                    # Voice advice is stateless and never reads the profile.
+                    try:
+                        return self._get_generative().answer(original.strip(), personalization=None)
+                    finally:
+                        self.clear_generative_context()
             self.clear_generative_context()
             return self.personality.unknown_command()
 

@@ -21,7 +21,7 @@ _GROUPS = (
     ("casual", "english", ("how are you", "how are you doing", "how's it going", "how is it going", "how are things", "how are you aurix")),
     ("casual", "hinglish", ("kaise ho", "kaisi ho", "kya haal hai", "kaise hain aap", "aap kaise hain", "aap kaisi hain", "aurix kya haal hai")),
     ("casual", "hindi", ("कैसे हो", "कैसी हो", "आप कैसे हैं", "आप कैसी हैं", "क्या हाल है")),
-    ("thanks", "english", ("thank you", "thanks", "thanks aurix", "thank you aurix", "much appreciated")),
+    ("thanks", "english", ("thank you", "thanks", "thanks aurix", "thank you aurix", "much appreciated", "thank you for your help", "thanks for your help")),
     ("thanks", "hinglish", ("shukriya", "shukriya aurix", "bahut shukriya")),
     ("thanks", "hindi", ("धन्यवाद", "बहुत धन्यवाद", "शुक्रिया")),
     ("correction", "english", ("challenge my reasoning", "what do you think about my approach", "can you review my reasoning", "challenge my assumptions")),

@@ -1,0 +1,2 @@
+# Optional native desktop interface; install in the existing AURIX venv.
+PySide6-Essentials==6.12.1
